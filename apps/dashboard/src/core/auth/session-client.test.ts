@@ -1,10 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createSessionGraphqlClient } from "./session-client";
+import { createSessionEdgeFunctionClient, createSessionGraphqlClient } from "./session-client";
 
-const mocks = vi.hoisted(() => ({ createGraphqlClient: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  createGraphqlClient: vi.fn(),
+  createEdgeFunctionClient: vi.fn(),
+}));
 
 vi.mock("@config/graphql-client", () => ({ createGraphqlClient: mocks.createGraphqlClient }));
+vi.mock("@config/edge-function-client", () => ({
+  createEdgeFunctionClient: mocks.createEdgeFunctionClient,
+}));
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
@@ -34,5 +40,17 @@ describe("createSessionGraphqlClient", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
 
     expect(() => createSessionGraphqlClient("t")).toThrow("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  });
+});
+
+describe("createSessionEdgeFunctionClient", () => {
+  it("should build an edge function client that sends the given access token", () => {
+    createSessionEdgeFunctionClient("user-token");
+
+    expect(mocks.createEdgeFunctionClient).toHaveBeenCalledWith({
+      supabaseUrl: "http://127.0.0.1:54321",
+      anonKey: "anon-key",
+      accessToken: "user-token",
+    });
   });
 });

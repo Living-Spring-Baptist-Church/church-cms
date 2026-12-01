@@ -11,6 +11,15 @@ export const APP_ERROR_CODES = [
   "invalid_code",
   "rate_limited",
   "session_expired",
+  "staff_last_super_admin",
+  "staff_inactive",
+  "staff_role_already_granted",
+  "staff_already_exists",
+  "staff_invite_rate_limited",
+  "staff_invite_unavailable",
+  "invite_link_invalid",
+  "weak_password",
+  "invite_session_ended",
 ] as const;
 
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];

@@ -25,6 +25,12 @@ describe("decideAccess", () => {
     });
   });
 
+  it("should let an invitee without a session open the invite acceptance page", () => {
+    expect(
+      decideAccess({ ...SIGNED_IN, pathname: ROUTES.acceptInvite, isSignedIn: false }),
+    ).toEqual({ kind: "allow" });
+  });
+
   it("should let a signed in user without two-factor through at aal1", () => {
     expect(decideAccess(SIGNED_IN)).toEqual({ kind: "allow" });
   });
@@ -64,9 +70,10 @@ describe("decideAccess", () => {
 });
 
 describe("isPublicRoute", () => {
-  it("should name the login and session end routes and nothing else", () => {
+  it("should name the login, session end and invite acceptance routes and nothing else", () => {
     expect(isPublicRoute(ROUTES.login)).toBe(true);
     expect(isPublicRoute(ROUTES.sessionEnd)).toBe(true);
+    expect(isPublicRoute(ROUTES.acceptInvite)).toBe(true);
     expect(isPublicRoute(ROUTES.home)).toBe(false);
     expect(isPublicRoute("/login/other")).toBe(false);
   });

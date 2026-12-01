@@ -11,8 +11,25 @@ export const ACTIVITY_COOKIE_NAME = "lbc_last_activity";
 /** Query parameter on the login page that explains why the visitor is there. */
 export const LOGIN_REASON_PARAM = "reason";
 export const LOGIN_REASON_IDLE = "idle";
+export const LOGIN_REASON_PASSWORD_SET = "password_set";
+
+/** Query parameters of the invite email link (supabase/templates/invite.html). */
+export const INVITE_TOKEN_PARAM = "token_hash";
+export const INVITE_TYPE_PARAM = "type";
+export const INVITE_LINK_TYPE = "invite";
+
+/**
+ * httpOnly cookie naming the user whose invite link was already exchanged for a session, so a
+ * refused password can be retried without the single use link.
+ */
+export const INVITE_PENDING_COOKIE_NAME = "lbc_invite_pending";
 
 export const TOTP_CODE_LENGTH = 6;
+
+/** The password policy in supabase/config.toml (minimum_password_length, lower_upper_letters_digits). */
+export const MIN_PASSWORD_LENGTH = 12;
+// Supabase rejects longer passwords.
+export const MAX_PASSWORD_LENGTH = 72;
 
 export const REQUEST_ID_HEADER = "x-request-id";
 export const FORWARDED_PROTO_HEADER = "x-forwarded-proto";

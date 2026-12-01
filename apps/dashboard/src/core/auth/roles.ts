@@ -30,6 +30,12 @@ export function hasRole(
 /** Roles that may see finance figures: the PRD matrix gives Offerings to super admin and pastor (view) and treasurer (edit). */
 export const FINANCE_ROLES: readonly StaffRoleName[] = ["super_admin", "pastor", "treasurer"];
 
+/** SET-02: only a super admin manages staff and settings. */
+export const SUPER_ADMIN_ROLES: readonly StaffRoleName[] = ["super_admin"];
+
+/** The one role that is held for a department, so granting it needs a department. */
+export const DEPARTMENT_SCOPED_ROLE: StaffRoleName = "department_head";
+
 /** Keeps the entries that at least one held role may use. An empty list of held roles keeps nothing. */
 export function filterByRoles<TEntry extends { readonly allowedRoles: readonly StaffRoleName[] }>(
   entries: readonly TEntry[],
