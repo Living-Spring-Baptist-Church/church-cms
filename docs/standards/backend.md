@@ -128,6 +128,10 @@ raise exception using
 | `STAFF_LAST_SUPER_ADMIN` | Change would leave the system with no active super admin |
 | `STAFF_INACTIVE` | Target staff member is deactivated (for example granting them a role) |
 | `STAFF_ROLE_ALREADY_GRANTED` | Staff member already holds this role (for this department) |
+| `STAFF_ALREADY_EXISTS` | The email or auth user being invited already has an account or staff profile (`check_staff_invite`, `add_invited_staff`, `invite-staff`) |
+| `STAFF_INVITE_RATE_LIMITED` | The auth service refused to send another invite email for now (`invite-staff` edge function only); try again later |
+| `STAFF_INVITE_UNAVAILABLE` | The auth service could not be reached or failed while inviting (`invite-staff` edge function only) |
+| `INTERNAL_ERROR` | An edge function hit an unexpected fault; the detail is in its log (map to the generic error message) |
 | `AUDIT_LOG_IMMUTABLE` | Someone tried to update, delete or truncate `audit.log` (never reaches a user in normal use; map to the generic error message) |
 
 ## 8. Security
@@ -170,6 +174,7 @@ raise exception using
 - Jobs are idempotent: running twice never sends a message twice or double-publishes. Use row status transitions (`queued` to `sent`) guarded in SQL.
 - Database jobs (pg_cron, extension created with `create extension if not exists pg_cron with schema pg_catalog`): the logic is a plain function in `private` that returns a count, with no execute grant to any app role, so pgTAP can run it directly; the migration then calls `cron.schedule('<job-name>', '<schedule>', 'select private.<function>()')`, which updates the job of that name instead of adding a second. The job name and schedule are `private` constants. The job runs as the migration owner with no signed-in user, so its audit rows have a null `actor_id`. Visibility rules never depend on a job: a job only keeps stored statuses truthful (`private.archive_expired_content`). The test checks the `cron.job` row (name, schedule, command, user) and runs the stored command.
 - Batch reads and writes; never one query per row.
+- Edge functions form the `@lbc/functions` workspace (`supabase/functions/package.json`), so `pnpm verify` lints, typechecks and tests them with Vitest. Shared helpers (logger, environment check) live in `supabase/functions/_shared/`. Deno needs explicit `.ts` extensions on relative imports, including the `packages/providers` adapters a function imports (`src/auth-admin`), and each function maps its npm packages in its own `deno.json`. A function that acts for a user calls the GraphQL API with that user's access token, so RLS, the role helpers and the audit actor all apply; the service role key is used only for the auth admin call itself (LBC-19 `invite-staff`).
 - Providers: one interface per capability, one free demo implementation that writes to the outbox or logs, and a test. A real vendor implementation is added only after the church approves the cost, recorded in an ADR.
 
 ## 12. Logging and observability
@@ -189,6 +194,8 @@ SUPABASE_SERVICE_ROLE_KEY       edge functions only, never in the apps
 APP_ENV                         local | staging | production
 SENTRY_DSN                      optional, error tracking
 ```
+
+Edge functions read `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`, which Supabase injects into every function locally and when hosted, and check them at startup (`_shared/environment.ts`).
 
 ## 14. Commands
 

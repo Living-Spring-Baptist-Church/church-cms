@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - supabase/functions
 
 # pnpm refuses releases younger than minimumReleaseAge (default 1440 minutes, one day) to limit
 # supply chain attacks. turbo 2.11.4 and vitest 5.0.2 were published on 2026-09-24 and 2026-09-25,

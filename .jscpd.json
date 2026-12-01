@@ -1,5 +1,5 @@
 {
-  "path": ["apps", "packages", "scripts"],
+  "path": ["apps", "packages", "scripts", "supabase/functions"],
   "format": ["typescript", "tsx", "javascript", "jsx"],
   "ignore": [
     "**/generated/**",
