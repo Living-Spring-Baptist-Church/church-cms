@@ -1,0 +1,11 @@
+<!-- Staff invite email (LBC-19). Supabase Auth fills the Go template fields. The link goes to the
+     dashboard page that exchanges the token hash for a session, so no token ever sits in a URL fragment.
+     The hosted project needs this same body in Authentication, Email Templates, Invite user (README). -->
+<h2>You have been invited to the church dashboard</h2>
+<p>A church administrator has created a staff account for you.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/accept-invite?token_hash={{ .TokenHash }}&amp;type=invite">
+    Accept the invite and choose your password
+  </a>
+</p>
+<p>The link works once and expires after 24 hours. If you did not expect this email, ignore it.</p>

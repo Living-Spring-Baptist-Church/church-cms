@@ -10,6 +10,7 @@ export type {
   AuthPort,
   AuthResult,
   AuthState,
+  InviteAcceptanceFailureCode,
   PasswordCredentials,
   SignedInState,
   TotpEnrolment,

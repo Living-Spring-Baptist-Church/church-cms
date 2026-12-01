@@ -18,6 +18,8 @@ type FakeOverrides = {
   readonly verifyError?: unknown;
   readonly signInError?: unknown;
   readonly signOutError?: unknown;
+  readonly verifyOtpError?: unknown;
+  readonly updateUserError?: unknown;
 };
 
 const FAKE_DEFAULTS = {
@@ -34,6 +36,8 @@ const FAKE_DEFAULTS = {
   verifyError: null,
   signInError: null,
   signOutError: null,
+  verifyOtpError: null,
+  updateUserError: null,
 };
 
 function createFakeAuth(overrides: FakeOverrides = {}) {
@@ -43,9 +47,13 @@ function createFakeAuth(overrides: FakeOverrides = {}) {
   const challengeAndVerify = vi.fn().mockResolvedValue({ data: {}, error: fake.verifyError });
   const signInWithPassword = vi.fn().mockResolvedValue({ data: {}, error: fake.signInError });
   const signOut = vi.fn().mockResolvedValue({ error: fake.signOutError });
+  const verifyOtp = vi.fn().mockResolvedValue({ data: {}, error: fake.verifyOtpError });
+  const updateUser = vi.fn().mockResolvedValue({ data: {}, error: fake.updateUserError });
   const auth = {
     signInWithPassword,
     signOut,
+    verifyOtp,
+    updateUser,
     getUser: vi.fn().mockResolvedValue({ data: { user: fake.user }, error: fake.userError }),
     getSession: vi.fn().mockResolvedValue({ data: { session: fake.session }, error: null }),
     mfa: {
@@ -61,7 +69,17 @@ function createFakeAuth(overrides: FakeOverrides = {}) {
   const port = createSupabaseAuthPort(auth, {
     totpIssuer: TOTP_ISSUER,
   });
-  return { port, auth, enroll, unenroll, challengeAndVerify, signInWithPassword, signOut };
+  return {
+    port,
+    auth,
+    enroll,
+    unenroll,
+    challengeAndVerify,
+    signInWithPassword,
+    signOut,
+    verifyOtp,
+    updateUser,
+  };
 }
 
 describe("signInWithPassword", () => {
@@ -249,5 +267,53 @@ describe("signOut", () => {
     const { port } = createFakeAuth({ signOutError: FAILURE });
 
     await expect(port.signOut()).resolves.toMatchObject({ ok: false, code: "unavailable" });
+  });
+});
+
+describe("verifyInviteToken", () => {
+  it("should exchange the token hash as an invite and succeed", async () => {
+    const { port, verifyOtp } = createFakeAuth();
+
+    await expect(port.verifyInviteToken("hash-1")).resolves.toEqual({ ok: true, data: undefined });
+    expect(verifyOtp).toHaveBeenCalledWith({ token_hash: "hash-1", type: "invite" });
+  });
+
+  it("should report a used or expired link as an invalid link", async () => {
+    const { port } = createFakeAuth({
+      verifyOtpError: {
+        name: "AuthApiError",
+        message: "expired",
+        status: 403,
+        code: "otp_expired",
+      },
+    });
+
+    await expect(port.verifyInviteToken("hash-1")).resolves.toMatchObject({
+      ok: false,
+      code: "invalid_link",
+    });
+  });
+});
+
+describe("setPassword", () => {
+  it("should set the password of the signed-in user", async () => {
+    const { port, updateUser } = createFakeAuth();
+
+    await expect(port.setPassword("A-new-passw0rd")).resolves.toEqual({
+      ok: true,
+      data: undefined,
+    });
+    expect(updateUser).toHaveBeenCalledWith({ password: "A-new-passw0rd" });
+  });
+
+  it("should report a password that breaks the policy as weak", async () => {
+    const { port } = createFakeAuth({
+      updateUserError: { name: "AuthWeakPasswordError", message: "weak", status: 422 },
+    });
+
+    await expect(port.setPassword("short")).resolves.toMatchObject({
+      ok: false,
+      code: "weak_password",
+    });
   });
 });
