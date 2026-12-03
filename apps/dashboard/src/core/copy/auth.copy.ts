@@ -1,4 +1,9 @@
-import { IDLE_TIMEOUT_MINUTES, TOTP_CODE_LENGTH } from "@core/data/auth.data";
+import {
+  IDLE_TIMEOUT_MINUTES,
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+  TOTP_CODE_LENGTH,
+} from "@core/data/auth.data";
 
 export const AUTH_COPY = {
   logoAlt: "Living Spring Baptist Church",
@@ -42,6 +47,26 @@ export const AUTH_COPY = {
     submit: "Finish setup",
     submitting: "Checking",
   },
+  acceptInvite: {
+    pageTitle: "Accept your invite",
+    heading: "Choose your password",
+    description: "Set the password you will use to sign in to the staff dashboard.",
+    invalidHeading: "This invite link cannot be used",
+    invalidDescription: "Invite links work once and expire after 24 hours.",
+    passwordLabel: "New password",
+    passwordHint: `At least ${String(MIN_PASSWORD_LENGTH)} characters, with upper and lower case letters and a number.`,
+    confirmLabel: "Confirm password",
+    submit: "Set password",
+    submitting: "Setting password",
+    goToLogin: "Go to sign in",
+    passwordTooShort: `Use at least ${String(MIN_PASSWORD_LENGTH)} characters.`,
+    passwordTooLong: `Use at most ${String(MAX_PASSWORD_LENGTH)} characters.`,
+    passwordNeedsLowercase: "Add a lower case letter.",
+    passwordNeedsUppercase: "Add an upper case letter.",
+    passwordNeedsDigit: "Add a number.",
+    passwordsDoNotMatch: "The passwords do not match.",
+  },
+  passwordSetNotice: "Password set. Sign in to continue.",
   idleNotice: `You were signed out after ${String(IDLE_TIMEOUT_MINUTES)} minutes without activity. Sign in again to continue.`,
   logout: {
     label: "Sign out",

@@ -94,6 +94,9 @@ create table staff_roles (
 - `department_head` rows must name a department; other roles must not (check constraint).
 - Deactivating staff sets `is_active = false` and revokes sessions; the row stays for audit history.
 - Only `super_admin` can write `staff_roles`, and cannot remove the last super admin (enforced in the `grant_role` / `revoke_role` functions).
+- Inviting (LBC-19) runs through the `invite-staff` edge function, because creating an auth user needs the service role key. It calls `check_staff_invite` as the signed-in super admin (no email is sent for a refused invite), sends Supabase Auth's built-in invite email, then calls `add_invited_staff` as the same super admin, so the rules and the audit actor come from the database. If the profile cannot be created the new auth user is deleted again. The invite email (`supabase/templates/invite.html`) links to `/auth/accept-invite?token_hash=...&type=invite`; the dashboard server exchanges the hash for a session (`AuthPort.verifyInviteToken`), the invitee sets a password (`AuthPort.setPassword`, Supabase password policy) and then goes through the normal sign in and two-factor flow.
+- Deactivation (`deactivate_staff`, or any update that sets `is_active = false`) deletes the account's `auth.sessions` and with them its refresh tokens in the same transaction (trigger `staff_end_sessions_on_deactivation`). The access token it still holds reads nothing, because inactive staff hold no roles. Reactivation is a super admin update of `is_active` back to true.
+- `Staff.email` and `Staff.lastSignInAt` are computed fields read from `auth.users`, visible to a super admin only (null for everyone else). A null `lastSignInAt` means the invite has not been accepted yet.
 
 ## Congregation
 
@@ -574,6 +577,11 @@ comment on schema public is e'@graphql({"inflect_names": true})';
 | `queueMessages(templateId, audience)` | Mutation | function: expands audience, skips opt-outs, fills outbox | MSG-01, MSG-04 |
 | `publishContent(id)` / `approveContent(id)` | Mutation | functions | CNT-07 |
 | `listAuditLog(filters)` | Query | stable function, admin/pastor only | AUD-02 |
+| `staffCollection { email lastSignInAt staffRolesCollection { role department } }` | Query | `staff` + RLS, computed fields (super admin only) (LBC-19) | SET-02 |
+| `grantRole(staffId, role, departmentId)` / `revokeRole(staffId, role, departmentId)` | Mutation | functions, super admin only; never removes the last super admin (LBC-17) | SET-02 |
+| `deactivateStaff(staffId)` | Mutation | function: sets `is_active = false` and ends all sessions (LBC-19) | SET-02 |
+| `checkStaffInvite(email, fullName, roles, departmentId)` / `addInvitedStaff(staffId, fullName, roles, departmentId)` | Query / Mutation | functions the `invite-staff` edge function calls as the super admin (LBC-19) | SET-02 |
+| `POST /functions/v1/invite-staff` | Edge function | invites by email and creates the staff profile and roles (LBC-19) | SET-02 |
 
 **Example: dashboard member profile**
 

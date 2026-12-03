@@ -55,6 +55,8 @@ export function setup(options: SetupOptions = {}) {
     listUnverifiedTotpFactorIds: vi.fn().mockResolvedValue({ ok: true, data: [FACTOR_ID] }),
     verifyTotp: vi.fn().mockResolvedValue(options.verify ?? OK),
     signOut: vi.fn().mockResolvedValue(OK),
+    verifyInviteToken: vi.fn().mockResolvedValue(OK),
+    setPassword: vi.fn().mockResolvedValue(OK),
   } satisfies Record<keyof AuthPort, unknown>;
   const loadStaffProfile = vi
     .fn()

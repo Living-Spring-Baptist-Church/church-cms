@@ -1,11 +1,9 @@
 import { z } from "zod";
 
 import { AUTH_COPY } from "@core/copy/auth.copy";
-import { TOTP_CODE_LENGTH } from "@core/data/auth.data";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, TOTP_CODE_LENGTH } from "@core/data/auth.data";
 
 const MAX_EMAIL_LENGTH = 254;
-// Supabase rejects longer passwords; stopping them here keeps oversized input out of the request.
-const MAX_PASSWORD_LENGTH = 72;
 const WHITESPACE_PATTERN = /\s/g;
 const TOTP_CODE_PATTERN = new RegExp(`^\\d{${String(TOTP_CODE_LENGTH)}}$`);
 
@@ -34,6 +32,31 @@ export const enrolmentCodeSchema = z.object({
   code: codeSchema,
 });
 
+const LOWERCASE_PATTERN = /[a-z]/;
+const UPPERCASE_PATTERN = /[A-Z]/;
+const DIGIT_PATTERN = /\d/;
+
+/** Mirrors the auth password policy, so a weak password never spends the single use invite link. */
+const newPasswordSchema = z
+  .string()
+  .min(MIN_PASSWORD_LENGTH, { error: AUTH_COPY.acceptInvite.passwordTooShort })
+  .max(MAX_PASSWORD_LENGTH, { error: AUTH_COPY.acceptInvite.passwordTooLong })
+  .regex(LOWERCASE_PATTERN, { error: AUTH_COPY.acceptInvite.passwordNeedsLowercase })
+  .regex(UPPERCASE_PATTERN, { error: AUTH_COPY.acceptInvite.passwordNeedsUppercase })
+  .regex(DIGIT_PATTERN, { error: AUTH_COPY.acceptInvite.passwordNeedsDigit });
+
+export const acceptInviteSchema = z
+  .object({
+    tokenHash: z.string().trim().min(1),
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((input) => input.password === input.confirmPassword, {
+    path: ["confirmPassword"],
+    error: AUTH_COPY.acceptInvite.passwordsDoNotMatch,
+  });
+
 export type LoginInput = z.input<typeof loginSchema>;
 export type TotpCodeInput = z.input<typeof totpCodeSchema>;
 export type EnrolmentCodeInput = z.input<typeof enrolmentCodeSchema>;
+export type AcceptInviteInput = z.input<typeof acceptInviteSchema>;

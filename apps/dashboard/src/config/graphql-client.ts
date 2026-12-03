@@ -8,12 +8,8 @@ import {
   type OperationResult,
 } from "@urql/core";
 
-import {
-  createAppError,
-  type AppError,
-  type AppErrorCode,
-  type Result,
-} from "@core/errors/app-error";
+import { createAppError, type AppError, type Result } from "@core/errors/app-error";
+import { classifyBackendCode, classifyHttpStatus } from "@core/errors/backend-error-codes";
 
 const GRAPHQL_PATH = "/graphql/v1";
 const API_KEY_HEADER = "apikey";
@@ -52,33 +48,6 @@ export function createGraphqlClient(options: GraphqlClientOptions): Client {
     preferGetMethod: false,
     fetch: fetchWithSession,
   });
-}
-
-const HTTP_UNAUTHORIZED = 401;
-const HTTP_FORBIDDEN = 403;
-
-// Stable codes raised by the database functions (docs/standards/backend.md, error catalogue).
-const BACKEND_CODE_TO_APP_CODE: Readonly<Record<string, AppErrorCode>> = {
-  AUTH_FORBIDDEN: "forbidden",
-  VALIDATION_FAILED: "validation",
-  NOT_FOUND: "not_found",
-};
-const VALIDATION_CODE_PREFIXES: readonly string[] = ["STAFF_", "FINANCE_", "CONTENT_"];
-
-function classifyHttpStatus(status: number | undefined): AppErrorCode {
-  if (status === HTTP_UNAUTHORIZED) {
-    return "unauthenticated";
-  }
-  return status === HTTP_FORBIDDEN ? "forbidden" : "network";
-}
-
-function classifyBackendCode(backendCode: string): AppErrorCode {
-  const exactMatch = BACKEND_CODE_TO_APP_CODE[backendCode];
-  if (exactMatch !== undefined) {
-    return exactMatch;
-  }
-  const isRuleViolation = VALIDATION_CODE_PREFIXES.some((prefix) => backendCode.startsWith(prefix));
-  return isRuleViolation ? "validation" : "server";
 }
 
 /**

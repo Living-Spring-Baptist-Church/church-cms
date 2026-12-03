@@ -26,7 +26,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("@core/auth/request-context", () => ({
   createRequestAuth: () => Promise.resolve({ getState: mocks.getState }),
 }));
-vi.mock("@core/auth/session-client", () => ({ createSessionGraphqlClient: () => ({}) }));
+vi.mock("@core/auth/session-client", () => ({
+  createSessionGraphqlClient: () => ({}),
+  createSessionEdgeFunctionClient: () => ({}),
+}));
 vi.mock("@core/services/staff/staff.service", () => ({
   fetchStaffProfile: mocks.fetchStaffProfile,
 }));
@@ -147,6 +150,7 @@ describe("requireRole", () => {
     const session = await requireRole(["usher"]);
 
     expect(session.client).toBeDefined();
+    expect(session.edgeFunctions).toBeDefined();
   });
 
   it("should show the not-found page to a role outside the allowed list", async () => {

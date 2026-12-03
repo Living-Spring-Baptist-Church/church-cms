@@ -5,6 +5,8 @@ import { ACTIVITY_COOKIE_NAME } from "@core/data/auth.data";
 import {
   createActivityCookie,
   createExpiredActivityCookie,
+  createExpiredInvitePendingCookie,
+  createInvitePendingCookie,
   isSecureRequest,
   readSecureCookieHints,
 } from "./cookies";
@@ -64,5 +66,19 @@ describe("activity cookie", () => {
 
     expect(cookie.value).toBe("");
     expect(cookie.options).toMatchObject({ maxAge: 0, secure: false, httpOnly: true });
+  });
+});
+
+describe("invite pending cookie", () => {
+  it("should hold the user id in an httpOnly cookie and expire it on demand", () => {
+    expect(createInvitePendingCookie("invitee-1", true)).toEqual({
+      name: "lbc_invite_pending",
+      value: "invitee-1",
+      options: { httpOnly: true, secure: true, sameSite: "lax", path: "/" },
+    });
+    expect(createExpiredInvitePendingCookie(false)).toMatchObject({
+      value: "",
+      options: { secure: false, maxAge: 0 },
+    });
   });
 });

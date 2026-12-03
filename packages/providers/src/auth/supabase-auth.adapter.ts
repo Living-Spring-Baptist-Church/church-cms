@@ -13,6 +13,8 @@ import type {
 import {
   mapCodeError,
   mapGeneralError,
+  mapInviteLinkError,
+  mapPasswordError,
   mapSignInError,
   type VendorAuthError,
 } from "./supabase-auth.errors";
@@ -22,7 +24,7 @@ type VendorAuth = SupabaseClient["auth"];
 /** The part of the vendor auth client the adapter uses, so tests can supply a small fake. */
 export type SupabaseAuthApi = Pick<
   VendorAuth,
-  "signInWithPassword" | "getUser" | "getSession" | "signOut"
+  "signInWithPassword" | "getUser" | "getSession" | "signOut" | "verifyOtp" | "updateUser"
 > & {
   readonly mfa: Pick<
     VendorAuth["mfa"],
@@ -41,7 +43,9 @@ const UNVERIFIED_FACTOR_STATUS = "unverified";
 const SVG_DATA_URI_PREFIX = "data:image/svg+xml;utf-8,";
 const DATA_URI_SCHEME = "data:";
 
-function succeed<TData>(data: TData): AuthResult<TData> {
+const INVITE_OTP_TYPE = "invite";
+
+function succeed<TData>(data: TData): { ok: true; data: TData } {
   return { ok: true, data };
 }
 
@@ -49,10 +53,10 @@ function describeFailure(error: VendorAuthError) {
   return `${error.name}${error.code === undefined ? "" : ` (${error.code})`}: ${error.message}`;
 }
 
-function fail(
-  mapError: (error: VendorAuthError) => AuthFailureCode,
+function fail<TFailureCode extends string = AuthFailureCode>(
+  mapError: (error: VendorAuthError) => TFailureCode,
   error: VendorAuthError,
-): { ok: false; code: AuthFailureCode; detail: string } {
+): { ok: false; code: TFailureCode; detail: string } {
   return { ok: false, code: mapError(error), detail: describeFailure(error) };
 }
 
@@ -98,6 +102,28 @@ async function readAuthState(auth: SupabaseAuthApi): Promise<AuthState> {
     nextLevel: toAssuranceLevel(levelData.nextLevel),
     verifiedFactorId: findVerifiedTotpFactorId(userData.user),
     accessToken: sessionData.session.access_token,
+  };
+}
+
+// Invite acceptance: the email link's token hash becomes a session, then the invitee picks a password.
+function createInviteAcceptance(
+  auth: SupabaseAuthApi,
+): Pick<AuthPort, "verifyInviteToken" | "setPassword"> {
+  return {
+    async verifyInviteToken(tokenHash) {
+      const { error } = await auth.verifyOtp({ token_hash: tokenHash, type: INVITE_OTP_TYPE });
+      if (error) {
+        return fail(mapInviteLinkError, error);
+      }
+      return succeed(undefined);
+    },
+    async setPassword(newPassword) {
+      const { error } = await auth.updateUser({ password: newPassword });
+      if (error) {
+        return fail(mapPasswordError, error);
+      }
+      return succeed(undefined);
+    },
   };
 }
 
@@ -168,5 +194,6 @@ export function createSupabaseAuthPort(
     listUnverifiedTotpFactorIds,
     verifyTotp,
     signOut,
+    ...createInviteAcceptance(auth),
   };
 }

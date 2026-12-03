@@ -7,9 +7,13 @@ export type AssuranceLevel = "aal1" | "aal2";
 export type AuthFailureCode =
   "invalid_credentials" | "invalid_code" | "rate_limited" | "not_signed_in" | "unavailable";
 
-export type AuthResult<TData> =
+/** Why accepting an invite failed: the link (verifyInviteToken) or the new password (setPassword). */
+export type InviteAcceptanceFailureCode =
+  "invalid_link" | "weak_password" | "rate_limited" | "not_signed_in" | "unavailable";
+
+export type AuthResult<TData, TFailureCode extends string = AuthFailureCode> =
   | { readonly ok: true; readonly data: TData }
-  | { readonly ok: false; readonly code: AuthFailureCode; readonly detail: string };
+  | { readonly ok: false; readonly code: TFailureCode; readonly detail: string };
 
 export type SignedOutState = { readonly status: "signed_out" };
 
@@ -56,6 +60,16 @@ export type AuthPort = {
   /** Challenges and verifies a code. Success raises the session to aal2. */
   verifyTotp(verification: TotpVerification): Promise<AuthResult<void>>;
   signOut(): Promise<AuthResult<void>>;
+  /**
+   * Exchanges the token hash from an invite email link for a session (stored in the session cookies).
+   * `invalid_link` when the link is wrong, already used or expired.
+   */
+  verifyInviteToken(tokenHash: string): Promise<AuthResult<void, InviteAcceptanceFailureCode>>;
+  /**
+   * Sets the signed-in user's password. The provider enforces the password policy and answers
+   * `weak_password` when it is not met; `not_signed_in` without a session.
+   */
+  setPassword(newPassword: string): Promise<AuthResult<void, InviteAcceptanceFailureCode>>;
 };
 
 export type AuthCookieOptions = {

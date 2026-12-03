@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ACTIVITY_COOKIE_NAME } from "@core/data/auth.data";
+import { ACTIVITY_COOKIE_NAME, INVITE_PENDING_COOKIE_NAME } from "@core/data/auth.data";
 
 import {
   clearActivity,
   createRequestAuth,
+  createRequestInviteAcceptance,
   createRequestLoginService,
   isRequestSecure,
   readLastActivity,
@@ -172,5 +173,32 @@ describe("readRequestId", () => {
 
     mocks.requestHeaders.clear();
     await expect(readRequestId()).resolves.toBeUndefined();
+  });
+});
+
+describe("createRequestInviteAcceptance", () => {
+  it("should read, remember and forget the pending invite in an httpOnly cookie", async () => {
+    mocks.cookieJar.get.mockReturnValueOnce({ value: "invitee-1" }).mockReturnValueOnce(undefined);
+    const dependencies = await createRequestInviteAcceptance();
+
+    await expect(dependencies.readPendingUserId()).resolves.toBe("invitee-1");
+    await expect(dependencies.readPendingUserId()).resolves.toBeNull();
+    await dependencies.rememberPendingUser("invitee-1");
+    await dependencies.forgetPendingUser();
+
+    expect(mocks.cookieJar.get).toHaveBeenCalledWith(INVITE_PENDING_COOKIE_NAME);
+    expect(mocks.cookieJar.set).toHaveBeenNthCalledWith(
+      1,
+      INVITE_PENDING_COOKIE_NAME,
+      "invitee-1",
+      expect.objectContaining({ httpOnly: true, sameSite: "lax" }),
+    );
+    expect(mocks.cookieJar.set).toHaveBeenNthCalledWith(
+      2,
+      INVITE_PENDING_COOKIE_NAME,
+      "",
+      expect.objectContaining({ maxAge: 0 }),
+    );
+    expect(dependencies.auth).toBe(mocks.createSupabaseAuth.mock.results.at(-1)?.value);
   });
 });
