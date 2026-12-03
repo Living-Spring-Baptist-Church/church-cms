@@ -1,10 +1,8 @@
-import logoFull from "@lbc/ui/assets/brand/lbc-logo-full.png";
-import Image from "next/image";
-
-import { Alert, Card, CardContent, CardDescription, CardHeader } from "@lbc/ui";
+import { Alert } from "@lbc/ui";
 
 import type { LoginStep } from "@core/auth/login-step";
 import { AUTH_COPY } from "@core/copy/auth.copy";
+import type { LoginNotice } from "@core/types/auth.types";
 import {
   confirmEnrolmentAction,
   logoutAction,
@@ -12,7 +10,7 @@ import {
   startEnrolmentAction,
   verifyLoginCodeAction,
 } from "@core/services/auth/auth.actions";
-import { StepHeading } from "@features/auth/components/step-heading/step-heading";
+import { AuthScreen } from "@features/auth/components/auth-screen/auth-screen";
 import { LoginForm } from "@features/auth/components/login-form/login-form";
 import { LogoutButton } from "@features/auth/components/logout-button/logout-button";
 import { TotpCodeForm } from "@features/auth/components/totp-code-form/totp-code-form";
@@ -20,8 +18,8 @@ import { TotpEnrolForm } from "@features/auth/components/totp-enrol-form/totp-en
 
 type LoginScreenProps = {
   step: Exclude<LoginStep, "complete">;
-  /** True when the visitor was signed out for being idle. */
-  wasIdleSignedOut: boolean;
+  /** Why the visitor is on the login page, shown above the password form. */
+  notice: LoginNotice;
 };
 
 function renderStep(step: LoginScreenProps["step"]) {
@@ -59,30 +57,36 @@ function renderStep(step: LoginScreenProps["step"]) {
   }
 }
 
+function renderNotice(notice: LoginNotice) {
+  if (notice === "idle") {
+    return (
+      <Alert variant="info" role="status">
+        {AUTH_COPY.idleNotice}
+      </Alert>
+    );
+  }
+  if (notice === "password_set") {
+    return (
+      <Alert variant="success" role="status">
+        {AUTH_COPY.passwordSetNotice}
+      </Alert>
+    );
+  }
+  return null;
+}
+
 /** The login page content: logo, the card for the current step, and a way out of a half finished login. */
-export function LoginScreen({ step, wasIdleSignedOut }: LoginScreenProps) {
+export function LoginScreen({ step, notice }: LoginScreenProps) {
   const { heading, description, body } = renderStep(step);
   return (
-    <main
-      id="main-content"
-      className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-6 px-4 py-8"
+    <AuthScreen
+      heading={heading}
+      description={description}
+      shouldFocusHeading={step !== "password"}
     >
-      <Image src={logoFull} alt={AUTH_COPY.logoAlt} priority className="h-auto w-48 self-center" />
-      <Card>
-        <CardHeader>
-          <StepHeading heading={heading} shouldTakeFocus={step !== "password"} />
-          <CardDescription>{description}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {wasIdleSignedOut && step === "password" ? (
-            <Alert variant="info" role="status">
-              {AUTH_COPY.idleNotice}
-            </Alert>
-          ) : null}
-          {body}
-          {step === "password" ? null : <LogoutButton signOut={logoutAction} variant="ghost" />}
-        </CardContent>
-      </Card>
-    </main>
+      {step === "password" ? renderNotice(notice) : null}
+      {body}
+      {step === "password" ? null : <LogoutButton signOut={logoutAction} variant="ghost" />}
+    </AuthScreen>
   );
 }

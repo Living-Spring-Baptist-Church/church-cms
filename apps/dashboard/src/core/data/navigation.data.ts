@@ -1,4 +1,9 @@
-import { FINANCE_ROLES, STAFF_ROLES, type StaffRoleName } from "@core/auth/roles";
+import {
+  FINANCE_ROLES,
+  STAFF_ROLES,
+  SUPER_ADMIN_ROLES,
+  type StaffRoleName,
+} from "@core/auth/roles";
 import { SHELL_COPY } from "@core/copy/shell.copy";
 import { ROUTES } from "@core/data/routes.data";
 import type { NavigationModule } from "@core/types/navigation.types";
@@ -42,7 +47,6 @@ const CONTENT_ROLES: readonly StaffRoleName[] = [
   "content_editor",
 ];
 const LEADERSHIP_ROLES: readonly StaffRoleName[] = ["super_admin", "pastor"];
-const SUPER_ADMIN_ROLES: readonly StaffRoleName[] = ["super_admin"];
 
 /** Every module in the sidebar, tab bar and More sheet, in menu order. `isAvailable` flips to true when its route is built. */
 export const NAVIGATION_MODULES: readonly NavigationModule[] = [
@@ -169,9 +173,9 @@ export const NAVIGATION_MODULES: readonly NavigationModule[] = [
   {
     id: "settings",
     label: SHELL_COPY.modules.settings,
-    href: ROUTES.settings,
+    href: ROUTES.settingsStaff,
     icon: "settings",
-    isAvailable: false,
+    isAvailable: true,
     allowedRoles: SUPER_ADMIN_ROLES,
   },
 ];

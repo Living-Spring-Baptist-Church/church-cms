@@ -49,7 +49,7 @@ describe("runQuery", () => {
     ["AUTH_FORBIDDEN", "forbidden"],
     ["VALIDATION_FAILED", "validation"],
     ["NOT_FOUND", "not_found"],
-    ["STAFF_LAST_SUPER_ADMIN", "validation"],
+    ["STAFF_LAST_SUPER_ADMIN", "staff_last_super_admin"],
     ["FINANCE_PERIOD_CLOSED", "validation"],
     ["SOMETHING_ELSE", "server"],
   ])(

@@ -16,6 +16,16 @@ export { Label, type LabelProps } from "#primitives/label/label";
 export { Sheet, type SheetProps } from "#primitives/sheet/sheet";
 export { Skeleton, type SkeletonProps } from "#primitives/skeleton/skeleton";
 
+export {
+  CheckboxGroupField,
+  type CheckboxGroupFieldProps,
+} from "#components/checkbox-group-field/checkbox-group-field";
+export { ConfirmDialog, type ConfirmDialogProps } from "#components/confirm-dialog/confirm-dialog";
 export { EmptyState, type EmptyStateProps } from "#components/empty-state/empty-state";
 export { ErrorState, type ErrorStateProps } from "#components/error-state/error-state";
 export { FormField, type FormFieldProps } from "#components/form-field/form-field";
+export {
+  SelectField,
+  type SelectFieldProps,
+  type SelectOption,
+} from "#components/select-field/select-field";

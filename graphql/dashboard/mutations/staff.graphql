@@ -1,0 +1,18 @@
+mutation GrantRole($staffId: UUID!, $role: String!, $departmentId: UUID) {
+  grantRole(pStaffId: $staffId, pRole: $role, pDepartmentId: $departmentId) {
+    id
+  }
+}
+
+mutation RevokeRole($staffId: UUID!, $role: String!, $departmentId: UUID) {
+  revokeRole(pStaffId: $staffId, pRole: $role, pDepartmentId: $departmentId) {
+    id
+  }
+}
+
+mutation DeactivateStaff($staffId: UUID!) {
+  deactivateStaff(pStaffId: $staffId) {
+    id
+    isActive
+  }
+}

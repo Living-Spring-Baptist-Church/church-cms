@@ -3,7 +3,11 @@ import { notFound, redirect } from "next/navigation";
 import type { Client } from "@urql/core";
 
 import { createRequestAuth } from "@core/auth/request-context";
-import { createSessionGraphqlClient } from "@core/auth/session-client";
+import {
+  createSessionEdgeFunctionClient,
+  createSessionGraphqlClient,
+} from "@core/auth/session-client";
+import type { EdgeFunctionClient } from "@config/edge-function-client";
 import { hasAnyRole, hasRole, type StaffRoleName } from "@core/auth/roles";
 import { determineLoginStep } from "@core/auth/login-step";
 import { ROUTES } from "@core/data/routes.data";
@@ -17,6 +21,8 @@ export type StaffSession = {
   readonly hasVerifiedFactor: boolean;
   /** Acts as the signed-in user, so pages pass it to services and RLS applies. */
   readonly client: Client;
+  /** Calls edge functions as the signed-in user. Server side only. */
+  readonly edgeFunctions: EdgeFunctionClient;
 };
 
 /**
@@ -52,6 +58,7 @@ export const requireStaff = cache(async (): Promise<StaffSession> => {
     email: state.email,
     hasVerifiedFactor: state.verifiedFactorId !== null,
     client,
+    edgeFunctions: createSessionEdgeFunctionClient(state.accessToken),
   };
 });
 

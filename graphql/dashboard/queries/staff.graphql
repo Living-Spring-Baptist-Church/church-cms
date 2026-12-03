@@ -16,3 +16,30 @@ query CurrentStaff($staffId: UUID!) {
     }
   }
 }
+
+query StaffDirectory($first: Int!) {
+  staffCollection(first: $first, orderBy: [{ fullName: AscNullsLast }]) {
+    edges {
+      node {
+        id
+        fullName
+        isActive
+        email
+        lastSignInAt
+        staffRolesCollection {
+          edges {
+            node {
+              id
+              role
+              departmentId
+              department {
+                id
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+query ActiveDepartments($first: Int!) {
+  departmentsCollection(
+    first: $first
+    filter: { archivedAt: { is: NULL } }
+    orderBy: [{ name: AscNullsLast }]
+  ) {
+    edges {
+      node {
+        id
+        name
+      }
+    }
+  }
+}

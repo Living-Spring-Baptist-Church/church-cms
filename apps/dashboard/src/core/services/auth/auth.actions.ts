@@ -2,51 +2,36 @@
 
 import { redirect } from "next/navigation";
 
-import { logger } from "@config/logger";
 import type { LoginStep } from "@core/auth/login-step";
 import {
   clearActivity,
+  createRequestInviteAcceptance,
   createRequestLoginService,
   readLastActivity,
-  readRequestId,
   touchActivity,
 } from "@core/auth/request-context";
 import { withMinimumFailureDuration } from "@core/auth/min-duration";
 import { isIdleExpired } from "@core/auth/session-activity";
-import { SIGN_IN_MIN_FAILURE_MS } from "@core/data/auth.data";
+import {
+  LOGIN_REASON_PARAM,
+  LOGIN_REASON_PASSWORD_SET,
+  SIGN_IN_MIN_FAILURE_MS,
+} from "@core/data/auth.data";
 import { ROUTES } from "@core/data/routes.data";
+import { failAction, failInvalidInput, type ActionFailure } from "@core/errors/action-failure";
+import { createAppError, type ActionResult, type Result } from "@core/errors/app-error";
 import {
-  createAppError,
-  toErrorView,
-  type ActionResult,
-  type AppError,
-  type Result,
-} from "@core/errors/app-error";
-import {
+  acceptInviteSchema,
   enrolmentCodeSchema,
   loginSchema,
   totpCodeSchema,
+  type AcceptInviteInput,
   type EnrolmentCodeInput,
   type LoginInput,
   type TotpCodeInput,
 } from "@core/schemas/auth.schema";
+import { acceptInvite } from "@core/services/auth/invite-acceptance.service";
 import type { EnrolmentView } from "@core/types/auth.types";
-
-type ActionFailure = Extract<ActionResult, { ok: false }>;
-
-async function failWith(operation: string, error: AppError): Promise<ActionFailure> {
-  // Technical detail goes to the log only. It never names the email or the password.
-  logger.warn(`${operation} failed`, {
-    code: error.code,
-    detail: error.technicalDetail,
-    requestId: await readRequestId(),
-  });
-  return { ok: false, error: toErrorView(error) };
-}
-
-function invalidInput(operation: string): Promise<ActionFailure> {
-  return failWith(operation, createAppError("validation", "Input failed schema validation"));
-}
 
 // Server actions are separate POST requests the proxy may not cover, so each one checks idle time itself.
 async function endSessionWhenIdle(): Promise<ActionFailure | null> {
@@ -55,7 +40,7 @@ async function endSessionWhenIdle(): Promise<ActionFailure | null> {
   }
   await (await createRequestLoginService("writable")).logout();
   await clearActivity();
-  return failWith("Session check", createAppError("session_expired", "Idle timeout"));
+  return failAction("Session check", createAppError("session_expired", "Idle timeout"));
 }
 
 async function continueAfterStep(
@@ -63,7 +48,7 @@ async function continueAfterStep(
   result: Result<LoginStep>,
 ): Promise<ActionFailure> {
   if (!result.ok) {
-    return failWith(operation, result.error);
+    return failAction(operation, result.error);
   }
   await touchActivity(Date.now());
   return redirect(result.data === "complete" ? ROUTES.home : ROUTES.login);
@@ -73,7 +58,7 @@ async function continueAfterStep(
 export async function signInAction(input: LoginInput): Promise<ActionFailure> {
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) {
-    return invalidInput("Sign in");
+    return failInvalidInput("Sign in");
   }
   const loginService = await createRequestLoginService("writable");
   const result = await withMinimumFailureDuration(() => loginService.signIn(parsed.data), {
@@ -86,7 +71,7 @@ export async function signInAction(input: LoginInput): Promise<ActionFailure> {
 export async function verifyLoginCodeAction(input: TotpCodeInput): Promise<ActionFailure> {
   const parsed = totpCodeSchema.safeParse(input);
   if (!parsed.success) {
-    return invalidInput("Verify code");
+    return failInvalidInput("Verify code");
   }
   const idleFailure = await endSessionWhenIdle();
   if (idleFailure) {
@@ -104,7 +89,7 @@ export async function startEnrolmentAction(): Promise<ActionResult<EnrolmentView
   const loginService = await createRequestLoginService("writable");
   const result = await loginService.startEnrolment();
   if (!result.ok) {
-    return failWith("Start enrolment", result.error);
+    return failAction("Start enrolment", result.error);
   }
   return { ok: true, data: result.data };
 }
@@ -112,7 +97,7 @@ export async function startEnrolmentAction(): Promise<ActionResult<EnrolmentView
 export async function confirmEnrolmentAction(input: EnrolmentCodeInput): Promise<ActionFailure> {
   const parsed = enrolmentCodeSchema.safeParse(input);
   if (!parsed.success) {
-    return invalidInput("Confirm enrolment");
+    return failInvalidInput("Confirm enrolment");
   }
   const idleFailure = await endSessionWhenIdle();
   if (idleFailure) {
@@ -127,8 +112,27 @@ export async function logoutAction(): Promise<void> {
   const loginService = await createRequestLoginService("writable");
   const result = await loginService.logout();
   if (!result.ok) {
-    await failWith("Sign out", result.error);
+    await failAction("Sign out", result.error);
   }
   await clearActivity();
   redirect(ROUTES.login);
+}
+
+/**
+ * LBC-19: the invitee sets a password from the invite link. The single use link is only exchanged
+ * here, never on page load. On success it redirects to the login page, so a return is a failure.
+ */
+export async function acceptInviteAction(input: AcceptInviteInput): Promise<ActionFailure> {
+  const parsed = acceptInviteSchema.safeParse(input);
+  if (!parsed.success) {
+    return failInvalidInput("Accept invite");
+  }
+  const result = await acceptInvite(await createRequestInviteAcceptance(), {
+    tokenHash: parsed.data.tokenHash,
+    password: parsed.data.password,
+  });
+  if (!result.ok) {
+    return failAction("Accept invite", result.error);
+  }
+  return redirect(`${ROUTES.login}?${LOGIN_REASON_PARAM}=${LOGIN_REASON_PASSWORD_SET}`);
 }

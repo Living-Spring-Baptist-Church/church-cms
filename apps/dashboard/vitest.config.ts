@@ -34,10 +34,11 @@ export default defineConfig({
         "src/helpers/**/*.ts",
         "src/proxy.ts",
       ],
-      // login-screen needs the Next.js runtime to render, so the end to end run covers it.
+      // login-screen and auth-screen need the Next.js runtime to render, so the end to end run covers them.
       exclude: [
         "src/**/*.test.{ts,tsx}",
         "src/features/**/login-screen.tsx",
+        "src/features/**/auth-screen.tsx",
         "src/**/*-test-fakes.ts",
       ],
       reporter: ["text"],

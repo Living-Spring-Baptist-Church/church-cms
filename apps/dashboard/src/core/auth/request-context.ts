@@ -6,14 +6,21 @@ import { createSessionGraphqlClient } from "@core/auth/session-client";
 import {
   createActivityCookie,
   createExpiredActivityCookie,
+  createExpiredInvitePendingCookie,
+  createInvitePendingCookie,
   isSecureRequest,
   readSecureCookieHints,
 } from "@core/auth/cookies";
 import { parseActivityTimestamp } from "@core/auth/session-activity";
-import { ACTIVITY_COOKIE_NAME, REQUEST_ID_HEADER } from "@core/data/auth.data";
+import {
+  ACTIVITY_COOKIE_NAME,
+  INVITE_PENDING_COOKIE_NAME,
+  REQUEST_ID_HEADER,
+} from "@core/data/auth.data";
 import { AUTH_COPY } from "@core/copy/auth.copy";
 import { createLoginService, type LoginService } from "@core/services/auth/login.service";
 import { recordLogin } from "@core/services/audit/audit.service";
+import type { InviteAcceptanceDependencies } from "@core/services/auth/invite-acceptance.service";
 import { fetchStaffProfile } from "@core/services/staff/staff.service";
 
 /** Server components may read the session but cannot write cookies; the proxy refreshes it instead. */
@@ -57,6 +64,28 @@ export async function createRequestLoginService(access: CookieAccess): Promise<L
         method,
       }),
   });
+}
+
+/** Wires invite acceptance to this request's session and the pending invite cookie. */
+export async function createRequestInviteAcceptance(): Promise<InviteAcceptanceDependencies> {
+  const auth = await createRequestAuth("writable");
+  const cookieJar = await cookies();
+  const isSecure = await isRequestSecure();
+  return {
+    auth,
+    readPendingUserId: () =>
+      Promise.resolve(cookieJar.get(INVITE_PENDING_COOKIE_NAME)?.value ?? null),
+    rememberPendingUser: (userId) => {
+      const { name, value, options } = createInvitePendingCookie(userId, isSecure);
+      cookieJar.set(name, value, options);
+      return Promise.resolve();
+    },
+    forgetPendingUser: () => {
+      const { name, value, options } = createExpiredInvitePendingCookie(isSecure);
+      cookieJar.set(name, value, options);
+      return Promise.resolve();
+    },
+  };
 }
 
 export async function isRequestSecure(): Promise<boolean> {

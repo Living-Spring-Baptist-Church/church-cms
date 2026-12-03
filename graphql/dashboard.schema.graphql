@@ -1153,10 +1153,12 @@ type MembersUpdateResponse {
 
 """The root type for creating and mutating data"""
 type Mutation {
+  addInvitedStaff(pStaffId: UUID!, pFullName: String!, pRoles: [String]!, pDepartmentId: UUID): Staff
   approveContent(pId: UUID!): ContentItems
   approveSermon(pId: UUID!): Sermons
   archiveContent(pId: UUID!): ContentItems
   archiveSermon(pId: UUID!): Sermons
+  deactivateStaff(pStaffId: UUID!): Staff
 
   """Deletes zero or more records from the `AttendanceCheckins` collection"""
   deleteFromAttendanceCheckinsCollection(
@@ -1715,6 +1717,7 @@ type Query {
     """Sort order to apply to the collection"""
     orderBy: [AttendanceCountsOrderBy!]
   ): AttendanceCountsConnection!
+  checkStaffInvite(pEmail: String!, pFullName: String!, pRoles: [String]!, pDepartmentId: UUID): Boolean
 
   """Retrieve a record of type `ContentItems` by its primary key"""
   contentItemsByPk(
@@ -2647,6 +2650,8 @@ type Staff implements Node {
     """Sort order to apply to the collection"""
     orderBy: [SermonsOrderBy!]
   ): SermonsConnection
+  email: String
+  lastSignInAt: Datetime
 }
 
 type StaffConnection {

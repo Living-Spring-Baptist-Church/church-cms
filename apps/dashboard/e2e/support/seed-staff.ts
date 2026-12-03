@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 // Seed accounts from supabase/seed.sql. The password is the public local dev password from
 // supabase/seed.local-auth.sql (README, "Signing in locally"). It protects nothing.
 export const LOCAL_DEV_PASSWORD = "Dev-Only-Passw0rd";
+/** The password an invited test user chooses. Fake, readable and within the local password policy. */
+export const FAKE_NEW_PASSWORD = "Dev-Only-New-Passw0rd";
 
 export const SEED_STAFF = {
   pastor: { email: "pastor@demo.church", fullName: "Demo Pastor", needsTwoFactor: true },

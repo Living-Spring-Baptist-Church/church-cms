@@ -141,6 +141,10 @@ pnpm db:start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge
 
 Put the local URL and anon key from `pnpm db:status` in `apps/dashboard/.env.local`, then `pnpm --filter @lbc/dashboard dev`. The dashboard needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` at runtime: a request without them fails loudly. `next build` does not need them, because every page that reads them is rendered per request and never prerendered. Authenticator codes need a real authenticator app (or any RFC 6238 SHA-1, 6 digit, 30 second generator) fed with the setup key.
 
+### Staff invites (LBC-19)
+
+A super admin invites staff from `/settings/staff`. The dashboard server calls the `invite-staff` edge function with the super admin's session. The function checks the invite in the database, sends Supabase Auth's built-in invite email, then creates the staff profile and roles. The email links to `/auth/accept-invite?token_hash=...&type=invite` (template `supabase/templates/invite.html`). That page exchanges the token hash for a session on the server (`AuthPort.verifyInviteToken`), lets the invitee choose a password under the same policy as sign in (`AuthPort.setPassword`), then sends them through the normal sign in, where super admin, pastor and treasurer enrol two-factor. Locally the email lands in Mailpit (http://127.0.0.1:54324), so start the stack without excluding `mailpit` and `edge-runtime`, and run `supabase functions serve` from `packages/db` (`pnpm --filter @lbc/db supabase functions serve`). The invite template and its 24 hour link lifetime (`otp_expiry`) are read when the stack starts, so restart it after changing them.
+
 ### Hosted Auth settings (set in the Supabase dashboard)
 
 `supabase/config.toml` only configures the **local** stack. A hosted project does not read it, so these settings must be applied by hand in the dashboard (Authentication) for the demo and, later, production:
@@ -152,6 +156,7 @@ Put the local URL and anon key from `pnpm db:status` in `apps/dashboard/.env.loc
 - **Refresh token rotation: on**, with the reuse interval at the default 10 seconds. **JWT expiry**: 3600 seconds (one hour). The 30 minute idle limit is enforced by the dashboard itself.
 - **Rate limits**: keep Supabase's defaults for sign in and token verification. They are the brake on password and code guessing.
 - Never load `supabase/seed.local-auth.sql` into a hosted project.
+- **Staff invites (LBC-19)**: set **Site URL** (Authentication, URL Configuration) to the dashboard origin, because the invite link is built from it. In Authentication, Email Templates, **Invite user**, use the subject and body of `supabase/templates/invite.html` (the link must stay `{{ .SiteURL }}/auth/accept-invite?token_hash={{ .TokenHash }}&type=invite`). Set **Email OTP Expiration** (Authentication, Providers, Email) to 86400 seconds so an invite link lasts 24 hours, as locally. The built-in email service is free but sends only a few emails per hour; the invite function then answers `STAFF_INVITE_RATE_LIMITED`.
 
 ## Continuous integration
 

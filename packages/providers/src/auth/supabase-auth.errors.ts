@@ -1,4 +1,4 @@
-import type { AuthFailureCode } from "./auth.port";
+import type { AuthFailureCode, InviteAcceptanceFailureCode } from "./auth.port";
 
 export type VendorAuthError = {
   readonly name: string;
@@ -12,6 +12,8 @@ const HTTP_SERVER_ERROR_FLOOR = 500;
 const RETRYABLE_FETCH_ERROR_NAME = "AuthRetryableFetchError";
 const MISSING_SESSION_ERROR_NAME = "AuthSessionMissingError";
 const RATE_LIMIT_CODE_PATTERN = /rate_limit/;
+const WEAK_PASSWORD_ERROR_NAME = "AuthWeakPasswordError";
+const REJECTED_PASSWORD_CODES: readonly string[] = ["weak_password", "same_password"];
 
 function isUnavailable(error: VendorAuthError): boolean {
   return (
@@ -50,4 +52,24 @@ export function mapGeneralError(error: VendorAuthError): AuthFailureCode {
     return "not_signed_in";
   }
   return isRateLimited(error) ? "rate_limited" : "unavailable";
+}
+
+/** A wrong, used or expired invite link all read the same, so the link cannot be probed. */
+export function mapInviteLinkError(error: VendorAuthError): InviteAcceptanceFailureCode {
+  if (isRateLimited(error)) {
+    return "rate_limited";
+  }
+  return isUnavailable(error) ? "unavailable" : "invalid_link";
+}
+
+export function mapPasswordError(error: VendorAuthError): InviteAcceptanceFailureCode {
+  if (error.name === MISSING_SESSION_ERROR_NAME) {
+    return "not_signed_in";
+  }
+  if (isRateLimited(error)) {
+    return "rate_limited";
+  }
+  const isRejectedPassword =
+    error.name === WEAK_PASSWORD_ERROR_NAME || REJECTED_PASSWORD_CODES.includes(error.code ?? "");
+  return isRejectedPassword ? "weak_password" : "unavailable";
 }
