@@ -31,7 +31,10 @@ export default async function StaffSettingsPage() {
   }
   const { staffMembers, departments } = result.data;
   return (
-    <main id="main-content" className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8">
+    <main
+      id="main-content"
+      className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 md:px-8 md:py-8"
+    >
       <section aria-labelledby="staff-heading" className="flex flex-col gap-8">
         <header className="flex flex-col gap-2">
           <h1 id="staff-heading" className="text-2xl font-semibold text-primary">
