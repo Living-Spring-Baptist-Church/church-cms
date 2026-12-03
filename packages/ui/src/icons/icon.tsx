@@ -1,18 +1,67 @@
-import { Check, CircleAlert, Copy, Info, LogOut, ShieldCheck } from "lucide-react";
+import {
+  Bell,
+  CalendarClock,
+  CalendarDays,
+  ChartColumn,
+  Check,
+  ChevronRight,
+  CircleAlert,
+  ClipboardCheck,
+  ClipboardList,
+  Copy,
+  Ellipsis,
+  FileText,
+  HandHeart,
+  House,
+  Info,
+  LogOut,
+  MessageSquare,
+  PhoneCall,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+  UserCheck,
+  Users,
+  UsersRound,
+  Wallet,
+  X,
+} from "lucide-react";
 import type { ComponentProps } from "react";
 
 import { cn } from "#helpers/cn.utils";
 
 const ICONS = {
+  bell: Bell,
+  "calendar-clock": CalendarClock,
+  "calendar-days": CalendarDays,
+  "chart-column": ChartColumn,
   check: Check,
+  "chevron-right": ChevronRight,
   "circle-alert": CircleAlert,
+  "clipboard-check": ClipboardCheck,
+  "clipboard-list": ClipboardList,
   copy: Copy,
+  ellipsis: Ellipsis,
+  "file-text": FileText,
+  "hand-heart": HandHeart,
+  house: House,
   info: Info,
   "log-out": LogOut,
+  "message-square": MessageSquare,
+  "phone-call": PhoneCall,
+  "scroll-text": ScrollText,
+  settings: Settings,
   "shield-check": ShieldCheck,
+  "user-check": UserCheck,
+  users: Users,
+  "users-round": UsersRound,
+  wallet: Wallet,
+  x: X,
 } as const;
 
 export type IconName = keyof typeof ICONS;
+
+export const ICON_NAMES = Object.keys(ICONS) as readonly IconName[];
 
 export type IconProps = Omit<ComponentProps<"svg">, "children"> & {
   name: IconName;

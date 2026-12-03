@@ -1,0 +1,57 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import type { NavigationModule } from "@core/types/navigation.types";
+
+import { AppSidebar } from "./app-sidebar";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+// The church mark is decorative (alt=""), and next/image needs the Next.js asset pipeline.
+vi.mock("next/image", () => ({ default: () => null }));
+
+const MODULES: readonly NavigationModule[] = [
+  {
+    id: "overview",
+    label: "Overview",
+    href: "/",
+    icon: "house",
+    isAvailable: true,
+    allowedRoles: ["usher"],
+  },
+];
+
+function renderSidebar() {
+  return render(
+    <AppSidebar staffName="Demo Usher" modules={MODULES} signOut={vi.fn(async () => {})} />,
+  );
+}
+
+describe("AppSidebar", () => {
+  it("should show the church name linked to the home page", () => {
+    renderSidebar();
+
+    const homeLink = screen.getByRole("link", { name: "Living Spring Baptist Church home" });
+    expect(homeLink).toHaveAttribute("href", "/");
+    expect(homeLink).toHaveTextContent("Living Spring Baptist Church");
+  });
+
+  it("should hold the main navigation and the account panel", () => {
+    renderSidebar();
+
+    const sidebar = screen.getByRole("complementary", { name: "Sidebar" });
+    expect(within(sidebar).getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+    expect(within(sidebar).getByRole("navigation", { name: "Account" })).toBeInTheDocument();
+    expect(within(sidebar).getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+  });
+
+  it("should stay hidden on phones and fixed to the left from tablet width", () => {
+    renderSidebar();
+
+    expect(screen.getByRole("complementary", { name: "Sidebar" })).toHaveClass(
+      "hidden",
+      "md:fixed",
+      "md:flex",
+      "bg-sidebar",
+    );
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatServiceDateTime } from "./date.utils";
+import { formatLongDate, formatServiceDateTime, partOfDayAt } from "./date.utils";
 
 describe("formatServiceDateTime", () => {
   it("should show the weekday, date and time of a Sunday service in church time", () => {
@@ -13,5 +13,31 @@ describe("formatServiceDateTime", () => {
 
   it("should format a timestamp that carries a UTC offset", () => {
     expect(formatServiceDateTime("2026-10-25T08:00:00+00:00")).toContain("25 October 2026");
+  });
+});
+
+describe("formatLongDate", () => {
+  it("should show the weekday and full date in church time", () => {
+    const formatted = formatLongDate(new Date("2026-12-01T09:30:00Z"));
+
+    expect(formatted).toContain("Tuesday");
+    expect(formatted).toContain("1 December 2026");
+  });
+});
+
+describe("partOfDayAt", () => {
+  it("should greet with morning before noon in church time", () => {
+    expect(partOfDayAt(new Date("2026-12-01T00:00:00Z"))).toBe("morning");
+    expect(partOfDayAt(new Date("2026-12-01T11:59:00Z"))).toBe("morning");
+  });
+
+  it("should greet with afternoon from noon until five", () => {
+    expect(partOfDayAt(new Date("2026-12-01T12:00:00Z"))).toBe("afternoon");
+    expect(partOfDayAt(new Date("2026-12-01T16:59:00Z"))).toBe("afternoon");
+  });
+
+  it("should greet with evening from five until midnight", () => {
+    expect(partOfDayAt(new Date("2026-12-01T17:00:00Z"))).toBe("evening");
+    expect(partOfDayAt(new Date("2026-12-01T23:59:00Z"))).toBe("evening");
   });
 });

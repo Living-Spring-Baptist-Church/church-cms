@@ -57,9 +57,8 @@ export const AUTH_COPY = {
   },
   home: {
     pageTitle: "Home",
-    greeting: "Welcome",
+    heading: "Overview",
     rolesLabel: "Your roles",
-    securityLink: "Account security",
   },
   roleLabels: {
     super_admin: "Super admin",

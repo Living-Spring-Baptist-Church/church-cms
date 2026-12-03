@@ -3,12 +3,17 @@ import { expect, test } from "@playwright/test";
 import {
   CHURCH_NAME,
   expectNoAxeViolations,
+  GREETING_PATTERN,
   hasHorizontalOverflow,
   isMobileProject,
+  mainNavigation,
+  openMoreSheet,
+  OVERVIEW_HEADING,
+  readRoleModules,
   readVisibleCardTitles,
-  readVisibleModules,
   readVisibleQuickActions,
-  revealMainNavigation,
+  revealAccountNavigation,
+  sidebar,
 } from "./support/overview-page";
 import { ROLE_EXPECTATIONS } from "./support/role-expectations";
 import { authStatePath, SEED_STAFF, SEED_STAFF_KEYS } from "./support/seed-staff";
@@ -22,39 +27,53 @@ for (const staffKey of SEED_STAFF_KEYS) {
 
     test.beforeEach(async ({ page }) => {
       await page.goto("/");
-      await expect(
-        page.getByRole("heading", { level: 1, name: `Welcome, ${staff.fullName}` }),
-      ).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toBeVisible();
+    });
+
+    test("should greet the user and offer notifications as not available yet when the overview loads", async ({
+      page,
+    }) => {
+      const banner = page.getByRole("banner");
+      await expect(banner.getByText(GREETING_PATTERN)).toBeVisible();
+      const notifications = banner.getByRole("button", { name: "Notifications" });
+      await expect(notifications).toBeDisabled();
+      await expect(notifications).toHaveAccessibleDescription("Not available yet");
+      await expect(banner.getByRole("link", { name: "Account security" })).toHaveAttribute(
+        "href",
+        "/account/security",
+      );
     });
 
     test("should show the church name and the user menu when the overview loads", async ({
       page,
     }, testInfo) => {
-      const banner = page.getByRole("banner");
-      await expect(banner.getByText(CHURCH_NAME, { exact: true })).toBeVisible();
-      const accountNavigation = page.getByRole("navigation", { name: "Account" });
-      await expect(accountNavigation.getByRole("button", { name: "Sign out" })).toBeVisible();
-      const accountLink = accountNavigation.getByRole("link", { name: staff.fullName });
       if (isMobileProject(testInfo)) {
-        await expect(accountLink).toBeHidden();
+        await expect(page.getByRole("link", { name: `${CHURCH_NAME} home` })).toBeVisible();
       } else {
-        await expect(accountLink).toBeVisible();
-        await expect(accountLink).toHaveAttribute("href", "/account/security");
+        await expect(sidebar(page).getByText(CHURCH_NAME, { exact: true })).toBeVisible();
       }
+      const accountNavigation = await revealAccountNavigation(page, testInfo);
+      await expect(accountNavigation.getByRole("button", { name: "Sign out" })).toBeVisible();
+      const accountLink = accountNavigation.getByRole("link", { name: new RegExp(staff.fullName) });
+      await expect(accountLink).toBeVisible();
+      await expect(accountLink).toHaveAttribute("href", "/account/security");
+    });
+
+    test("should show the role in the roles card when the overview loads", async ({ page }) => {
       await expect(
         page.getByRole("listitem").filter({ hasText: expectation.roleLabel }),
       ).toBeVisible();
     });
 
-    test("should list only the modules the role may use when the navigation is opened", async ({
+    test("should list only the modules the role may use when the navigation is read", async ({
       page,
     }, testInfo) => {
-      const navigation = await revealMainNavigation(page, testInfo);
-      expect(await readVisibleModules(navigation)).toEqual(expectation.modules);
-      await expect(navigation.getByRole("link", { name: "Overview" })).toHaveAttribute(
+      expect(await readRoleModules(page, testInfo)).toEqual(expectation.modules);
+      await expect(mainNavigation(page).getByRole("link", { name: "Overview" })).toHaveAttribute(
         "aria-current",
         "page",
       );
+      await expect(mainNavigation(page).getByRole("link", { name: /Groups/ })).toHaveCount(0);
     });
 
     test("should show only the role's cards and never a giving figure when the overview loads", async ({
@@ -86,8 +105,10 @@ for (const staffKey of SEED_STAFF_KEYS) {
 
     test("should have no axe violations when the overview loads", async ({ page }, testInfo) => {
       await expectNoAxeViolations(page);
-      await revealMainNavigation(page, testInfo);
-      await expectNoAxeViolations(page);
+      if (isMobileProject(testInfo)) {
+        await openMoreSheet(page);
+        await expectNoAxeViolations(page);
+      }
     });
 
     test("should not scroll sideways when the overview loads", async ({ page }) => {

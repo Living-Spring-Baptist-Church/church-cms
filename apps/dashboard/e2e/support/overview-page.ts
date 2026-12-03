@@ -7,34 +7,65 @@ export const CHURCH_NAME = "Living Spring Baptist Church";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const MOBILE_PROJECT_NAME = "mobile-375";
 const NOT_AVAILABLE_NOTE = "Not available yet";
-// More than every focusable element before the main navigation (skip link, home link, account links).
+// More than every focusable element before the main navigation (skip link, home and account links,
+// and on phones the page content before the tab bar).
 const MAX_TAB_PRESSES = 10;
+export const OVERVIEW_HEADING = "Overview";
+export const GREETING_PATTERN = /^Good (morning|afternoon|evening), \S+$/;
 
 export function isMobileProject(testInfo: TestInfo): boolean {
   return testInfo.project.name === MOBILE_PROJECT_NAME;
 }
 
+/** The visible main navigation: the sidebar from tablet width, the bottom tab bar on phones. */
 export function mainNavigation(page: Page): Locator {
   return page.getByRole("navigation", { name: "Main" });
 }
 
-/** Opens the phone menu when the viewport hides the module row. */
-export async function revealMainNavigation(page: Page, testInfo: TestInfo): Promise<Locator> {
-  const navigation = mainNavigation(page);
-  if (isMobileProject(testInfo)) {
-    const menuToggle = navigation.getByText("Menu", { exact: true });
-    await expect(menuToggle).toBeVisible();
-    await menuToggle.click();
-  }
-  return navigation;
+export function sidebar(page: Page): Locator {
+  return page.getByRole("complementary", { name: "Sidebar" });
 }
 
-/** The module names in the visible navigation list, without the "Not available yet" note. */
-export async function readVisibleModules(navigation: Locator): Promise<string[]> {
-  const visibleList = navigation.locator("ul").filter({ visible: true });
-  await expect(visibleList).toHaveCount(1);
-  const itemTexts = await visibleList.locator(":scope > li").allInnerTexts();
+export function moreButton(page: Page): Locator {
+  return mainNavigation(page).getByRole("button", { name: "More" });
+}
+
+/** Opens the phone More sheet and returns it once it is open. */
+export async function openMoreSheet(page: Page): Promise<Locator> {
+  await moreButton(page).click();
+  const sheet = page.getByRole("dialog", { name: "More" });
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+
+/** The account links and sign out: in the sidebar on desktop, in the More sheet on phones. */
+export async function revealAccountNavigation(page: Page, testInfo: TestInfo): Promise<Locator> {
+  const container = isMobileProject(testInfo) ? await openMoreSheet(page) : sidebar(page);
+  return container.getByRole("navigation", { name: "Account" });
+}
+
+/** The module names in one list, without the "Not available yet" note. */
+async function readModuleNames(list: Locator): Promise<string[]> {
+  const itemTexts = await list.locator(":scope > li").allInnerTexts();
   return itemTexts.map((itemText) => itemText.replace(NOT_AVAILABLE_NOTE, "").trim());
+}
+
+/**
+ * Every module the signed-in role can see, in menu order. On phones that is the tab bar (without
+ * the More button) followed by the modules in the More sheet, which is closed again afterwards.
+ */
+export async function readRoleModules(page: Page, testInfo: TestInfo): Promise<string[]> {
+  const primaryModules = await readModuleNames(mainNavigation(page).locator("ul"));
+  if (!isMobileProject(testInfo)) {
+    return primaryModules;
+  }
+  const sheet = await openMoreSheet(page);
+  const moreModules = sheet.getByRole("navigation", { name: "More modules" });
+  const overflowModules =
+    (await moreModules.count()) > 0 ? await readModuleNames(moreModules.locator("ul")) : [];
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  return [...primaryModules.filter((moduleName) => moduleName !== "More"), ...overflowModules];
 }
 
 export async function readVisibleCardTitles(page: Page): Promise<string[]> {

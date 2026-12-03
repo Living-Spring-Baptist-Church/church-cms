@@ -34,12 +34,10 @@ export default defineConfig({
         "src/helpers/**/*.ts",
         "src/proxy.ts",
       ],
-      // Server components and layouts only compose tested pieces: login-screen needs the Next.js
-      // runtime to render and the app header is presentational, both covered by the end to end run.
+      // login-screen needs the Next.js runtime to render, so the end to end run covers it.
       exclude: [
         "src/**/*.test.{ts,tsx}",
         "src/features/**/login-screen.tsx",
-        "src/features/shell/**",
         "src/**/*-test-fakes.ts",
       ],
       reporter: ["text"],

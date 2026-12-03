@@ -1,16 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Icon, type IconName } from "./icon";
-
-const ICON_NAMES: readonly IconName[] = [
-  "check",
-  "circle-alert",
-  "copy",
-  "info",
-  "log-out",
-  "shield-check",
-];
+import { Icon, ICON_NAMES } from "./icon";
 
 describe("Icon", () => {
   it.each(ICON_NAMES)("should render %s as a decorative svg", (name) => {
@@ -19,6 +10,10 @@ describe("Icon", () => {
     const icon = container.querySelector("svg");
     expect(icon).toHaveAttribute("aria-hidden", "true");
     expect(icon).toHaveClass("size-4");
+  });
+
+  it("should offer the navigation and shell icons", () => {
+    expect(ICON_NAMES).toEqual(expect.arrayContaining(["house", "bell", "ellipsis", "x"]));
   });
 
   it("should merge a custom class name", () => {
