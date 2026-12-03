@@ -220,9 +220,7 @@ test.describe("staff management by the super admin", () => {
 
       await inviteePage.goto(new URL("/", inviteePage.url()).toString());
       await expect(inviteePage).toHaveURL(/\/login/, { timeout: 30_000 });
-      await expect(
-        inviteePage.getByRole("heading", { name: `Welcome, ${inviteeName}` }),
-      ).toHaveCount(0);
+      await expect(inviteePage.getByRole("navigation", { name: "Main" })).toHaveCount(0);
       await expectNoAxeViolations(page);
       expect(await hasHorizontalOverflow(page)).toBe(false);
     });
@@ -231,9 +229,7 @@ test.describe("staff management by the super admin", () => {
       await inviteePage.getByLabel("Email").fill(inviteeEmail);
       await inviteePage.getByLabel("Password").fill(FAKE_NEW_PASSWORD);
       await inviteePage.getByRole("button", { name: "Sign in" }).click();
-      await expect(
-        inviteePage.getByRole("heading", { name: `Welcome, ${inviteeName}` }),
-      ).toHaveCount(0);
+      await expect(inviteePage.getByRole("navigation", { name: "Main" })).toHaveCount(0);
       await expect(inviteePage).toHaveURL(/\/login/);
     });
 
