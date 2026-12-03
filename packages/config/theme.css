@@ -155,7 +155,7 @@
 }
 
 :root {
-  --background: #ffffff;
+  --background: #fdfdfd;
   --foreground: var(--color-navy-950);
   --card: #ffffff;
   --card-foreground: var(--color-navy-950);
