@@ -12,7 +12,10 @@ export const metadata: Metadata = { title: AUTH_COPY.security.pageTitle };
 export default async function AccountSecurityPage() {
   const { hasVerifiedFactor } = await requireStaff();
   return (
-    <main id="main-content" className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-8">
+    <main
+      id="main-content"
+      className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-6 md:px-8 md:py-8"
+    >
       <section aria-labelledby="security-heading" className="flex flex-col gap-6">
         <h1 id="security-heading" className="text-2xl font-semibold text-primary">
           {AUTH_COPY.security.heading}

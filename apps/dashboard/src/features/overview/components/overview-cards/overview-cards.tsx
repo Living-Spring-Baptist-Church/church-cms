@@ -44,7 +44,7 @@ export function OverviewCards({ overview }: OverviewCardsProps) {
     return <EmptyState message={OVERVIEW_COPY.noCards} />;
   }
   return (
-    <ul className="grid gap-6 md:grid-cols-2">
+    <ul className="grid gap-6 lg:grid-cols-2">
       {visibleCards.map(({ id, card }) => (
         <li key={id}>{card}</li>
       ))}

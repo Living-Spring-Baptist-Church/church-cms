@@ -1,15 +1,15 @@
 import { Card, CardContent, CardHeader, Skeleton } from "@lbc/ui";
 
-/** Mirrors the overview: a heading, quick actions, then the cards. Shown while a page's data loads. */
+/** Mirrors the overview inside the shell: a heading, quick actions, then the cards. Shown while a page's data loads. */
 export default function DashboardLoading() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8">
-      <Skeleton className="h-8 w-2/3" />
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 md:px-8 md:py-8">
+      <Skeleton className="h-8 w-40" />
       <div className="flex gap-3">
         <Skeleton className="h-11 w-40" />
         <Skeleton className="h-11 w-40" />
       </div>
-      <ul className="grid gap-6 md:grid-cols-2">
+      <ul className="grid gap-6 lg:grid-cols-2">
         <li>
           <Card>
             <CardHeader>

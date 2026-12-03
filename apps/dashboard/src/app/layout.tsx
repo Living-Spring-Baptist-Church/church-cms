@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 
@@ -14,6 +14,13 @@ export const metadata: Metadata = {
   title: SITE_COPY.title,
   description: SITE_COPY.description,
   robots: { index: false, follow: false },
+};
+
+// viewport-fit=cover lets the phone tab bar sit above the home indicator using the safe-area insets.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 type RootLayoutProps = {

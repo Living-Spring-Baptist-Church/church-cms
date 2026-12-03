@@ -1,7 +1,7 @@
 export { cn } from "#helpers/cn.utils";
 export { formatMoney } from "#helpers/money.utils";
 
-export { Icon, type IconName, type IconProps } from "#icons/icon";
+export { Icon, ICON_NAMES, type IconName, type IconProps } from "#icons/icon";
 
 export { Alert, alertVariants, type AlertProps } from "#primitives/alert/alert";
 export { Button, buttonVariants, type ButtonProps } from "#primitives/button/button";
@@ -13,6 +13,7 @@ export { CardHeader, type CardHeaderProps } from "#primitives/card/card-header";
 export { CardTitle, type CardTitleProps } from "#primitives/card/card-title";
 export { Input, type InputProps } from "#primitives/input/input";
 export { Label, type LabelProps } from "#primitives/label/label";
+export { Sheet, type SheetProps } from "#primitives/sheet/sheet";
 export { Skeleton, type SkeletonProps } from "#primitives/skeleton/skeleton";
 
 export {

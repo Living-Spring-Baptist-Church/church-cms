@@ -6,7 +6,8 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./assets/brand/*": "./assets/brand/*"
+    "./assets/brand/*": "./assets/brand/*",
+    "./testing/dialog-polyfill": "./src/test/dialog-polyfill.ts"
   },
   "imports": {
     "#helpers/*": "./src/helpers/*.ts",

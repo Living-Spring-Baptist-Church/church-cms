@@ -8,7 +8,9 @@ import {
 
 // LOCAL ONLY: needs the local Supabase stack. Run with `pnpm test:e2e` from the repository root.
 // localhost, not 127.0.0.1: Next 16 dev blocks its dev resources for other origins, so React never hydrates.
-const DASHBOARD_PORT = 3000;
+const DEFAULT_DASHBOARD_PORT = 3000;
+// Set E2E_DASHBOARD_PORT to serve and test on another port, for example when 3000 is already taken.
+const DASHBOARD_PORT = Number(process.env.E2E_DASHBOARD_PORT ?? DEFAULT_DASHBOARD_PORT);
 const BASE_URL = `http://localhost:${String(DASHBOARD_PORT)}`;
 const MOBILE_VIEWPORT = { width: 375, height: 812 };
 const DESKTOP_VIEWPORT = { width: 1280, height: 800 };

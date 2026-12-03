@@ -281,11 +281,15 @@ Every screen that fetches or submits data has all three, not just the happy path
 - No emoji in UI copy, headings or buttons.
 - Plain, direct, warm copy. No marketing filler in the dashboard.
 
-**Motion communicates, it does not decorate.**
-- 150 to 300ms, standard easing, from duration and easing tokens. Nothing bouncy or elastic.
-- Animate only `transform` and `opacity`.
-- Respect `prefers-reduced-motion` (little to no motion).
-- Hover, focus and press feedback is near-instant. Longer transitions only for significant changes (dialog open, item added or removed).
+**Motion communicates, it does not decorate.** The tokens live in `packages/config/theme.css` (LBC-52); CSS first, no animation library.
+- Animate only rare interactions: sheets, dialogs, dropdowns, toasts. Frequent or keyboard-driven changes stay instant: the current nav item, tab switches, list rows.
+- Enter and exit use `ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`); `ease-in-out` (`cubic-bezier(0.77, 0, 0.175, 1)`) is for elements already on screen that move. Never ease-in (the `ease-in` utility is removed). Nothing bouncy or elastic.
+- Durations stay under 300ms, through the `duration-*` tokens: `press` 125ms, `tooltip` 125ms, `popover` 180ms, `dialog-enter` 220ms, `dialog-exit` 180ms, `sheet` 250ms, `sheet-exit` 200ms.
+- Animate only `transform` and `opacity` (and `clip-path`), never width, height, top or left.
+- Buttons scale to 0.97 on `:active` (built into `Button`). Never animate from `scale(0)`; start at 0.95 or higher. Popovers scale from their trigger (`transform-origin`), centred dialogs from the centre.
+- Prefer CSS transitions (interruptible) for interactive state; keyframes only for loops such as the skeleton pulse. Elements that leave the page (native `<dialog>`, popover) use `transition-presence` with the `starting:` and `not-open:` variants.
+- `hover:` applies only to fine pointers (`(hover: hover) and (pointer: fine)`, overridden in the theme), so a tap never leaves a hover state behind.
+- Respect `prefers-reduced-motion`: put transforms behind `motion-safe:`; the global rule in the theme makes the remaining transitions instant.
 
 **Required site structure.**
 - Both apps have a footer linking to real **Terms of Use** and **Privacy Policy** pages with actual content, never `#` or "coming soon". The privacy page explains what member data the church keeps and why.
@@ -320,6 +324,7 @@ pnpm verify          everything CI runs (see CLAUDE.md §6)
 
 Record real deviations here as they are discovered, with the majority pattern to follow. Never use a minority pattern as a precedent for new code.
 
+- `Sheet` (`packages/ui/src/primitives/sheet`) is built on the native modal `<dialog>` rather than shadcn's Radix Dialog: the browser gives focus containment, Escape and an inert page with no new dependency, and its enter and exit run as CSS transitions. If the shadcn `dialog` primitive is added later, decide in review whether `Sheet` moves onto it.
 - Node command line scripts under `scripts/` report through `console` (the root ESLint config turns `no-console` off for them), so they are exempt from the logger rule in CLAUDE.md. App and package code still uses the logger.
 
 ---

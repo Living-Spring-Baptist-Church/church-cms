@@ -1,3 +1,5 @@
+import type { IconName } from "@lbc/ui";
+
 import type { StaffRoleName } from "@core/auth/roles";
 
 /**
@@ -10,4 +12,15 @@ export type RoleGatedLink = {
   readonly href: string;
   readonly isAvailable: boolean;
   readonly allowedRoles: readonly StaffRoleName[];
+};
+
+/** A module in the sidebar, the phone tab bar or the More sheet. */
+export type NavigationModule = RoleGatedLink & {
+  readonly icon: IconName;
+};
+
+/** The phone tab bar shows the first few modules; the rest go in the More sheet. */
+export type TabBarModules = {
+  readonly primary: readonly NavigationModule[];
+  readonly overflow: readonly NavigationModule[];
 };

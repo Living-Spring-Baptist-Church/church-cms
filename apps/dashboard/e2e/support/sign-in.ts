@@ -28,7 +28,7 @@ export async function signInAs(page: Page, staffKey: SeedStaffKey): Promise<void
     ).toBeVisible({ timeout: SIGN_IN_TIMEOUT_MILLISECONDS });
     await completeTwoFactorEnrolment(page);
   }
-  await expect(
-    page.getByRole("heading", { level: 1, name: `Welcome, ${staff.fullName}` }),
-  ).toBeVisible({ timeout: SIGN_IN_TIMEOUT_MILLISECONDS });
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible({
+    timeout: SIGN_IN_TIMEOUT_MILLISECONDS,
+  });
 }

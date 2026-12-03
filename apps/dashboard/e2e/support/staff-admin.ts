@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, type Page } from "@playwright/test";
 
+import { OVERVIEW_HEADING } from "./overview-page";
 import { LOCAL_DEV_PASSWORD } from "./seed-staff";
 import { generateTotpCode } from "./totp";
 
@@ -20,6 +21,10 @@ export const SUPER_ADMIN = {
   email: "super-admin@demo.church",
   fullName: "Demo Super Admin",
 } as const;
+
+function firstNameOf(fullName: string): string {
+  return fullName.trim().split(/\s+/)[0] ?? "";
+}
 
 export const INVITE_EMAIL_SUBJECT = "You have been invited to the church dashboard";
 
@@ -65,9 +70,11 @@ export async function signInWithPassword(
     await page.getByLabel("Code from your app").fill(generateTotpCode(setupKey));
     await page.getByRole("button", { name: "Finish setup" }).click();
   }
-  await expect(
-    page.getByRole("heading", { level: 1, name: `Welcome, ${account.fullName}` }),
-  ).toBeVisible({ timeout: SIGN_IN_TIMEOUT_MILLISECONDS });
+  // LBC-52: the signed-in landing page is the overview inside the shell, greeting by first name.
+  await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toBeVisible({
+    timeout: SIGN_IN_TIMEOUT_MILLISECONDS,
+  });
+  await expect(page.getByRole("banner")).toContainText(firstNameOf(account.fullName));
 }
 
 export async function signInAsSuperAdmin(page: Page): Promise<void> {

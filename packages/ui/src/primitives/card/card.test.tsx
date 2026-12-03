@@ -66,6 +66,7 @@ describe("Card", () => {
 
     const cardRoot = container.firstElementChild;
     expect(cardRoot).toHaveClass("bg-card", "text-card-foreground", "max-w-md");
+    expect(cardRoot).toHaveClass("rounded-xl", "shadow-soft");
   });
 
   it("should fire the footer action when its button is clicked", async () => {

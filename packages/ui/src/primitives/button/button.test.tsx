@@ -23,6 +23,17 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "Save" })).toHaveClass("bg-primary", "h-11");
   });
 
+  it("should scale down slightly on press, with transform only and only when motion is allowed", () => {
+    render(<Button>Save</Button>);
+
+    expect(screen.getByRole("button", { name: "Save" })).toHaveClass(
+      "transition-transform",
+      "duration-press",
+      "ease-out",
+      "motion-safe:active:scale-97",
+    );
+  });
+
   it("should change its classes when the variant and size change", () => {
     render(
       <Button variant="destructive" size="lg">
