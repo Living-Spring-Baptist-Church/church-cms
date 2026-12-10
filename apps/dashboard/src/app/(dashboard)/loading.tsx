@@ -1,9 +1,11 @@
 import { Card, CardContent, CardHeader, Skeleton } from "@lbc/ui";
 
+import { PAGE_MAIN_CLASS_NAME } from "@core/data/shell.data";
+
 /** Mirrors the overview inside the shell: a heading, quick actions, then the cards. Shown while a page's data loads. */
 export default function DashboardLoading() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 md:px-8 md:py-8">
+    <main id="main-content" className={PAGE_MAIN_CLASS_NAME}>
       <Skeleton className="h-8 w-40" />
       <div className="flex gap-3">
         <Skeleton className="h-11 w-40" />

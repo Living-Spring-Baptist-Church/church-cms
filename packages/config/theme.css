@@ -123,9 +123,10 @@
   /* A soft, low lift for cards. Navy-tinted so it reads as part of the palette. */
   --shadow-soft: 0 1px 2px rgb(17 26 61 / 0.04), 0 4px 16px rgb(17 26 61 / 0.06);
 
-  /* Fixed shell sizes: the desktop sidebar and the phone tab bar. */
+  /* Fixed shell sizes: the desktop sidebar, the phone tab bar and the sticky dashboard header. */
   --spacing-sidebar: 16rem;
   --spacing-tab-bar: 4rem;
+  --spacing-header: 4rem;
 
   /*
    * Motion rulebook (docs/standards/frontend.md section 16). Animate only rare interactions

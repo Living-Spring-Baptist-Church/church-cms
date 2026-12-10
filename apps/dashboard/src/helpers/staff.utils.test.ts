@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { determineStaffStatus, rolesAvailableToAdd, toStaffMember } from "./staff.utils";
+import {
+  determineStaffStatus,
+  formatRoleLabels,
+  rolesAvailableToAdd,
+  toStaffMember,
+} from "./staff.utils";
 
 describe("determineStaffStatus", () => {
   it("should call a signed in active account active", () => {
@@ -88,5 +93,19 @@ describe("rolesAvailableToAdd", () => {
     expect(available).not.toContain("usher");
     expect(available).toContain("department_head");
     expect(available).toContain("pastor");
+  });
+});
+
+describe("formatRoleLabels", () => {
+  it("should show a single role by its display label", () => {
+    expect(formatRoleLabels(["super_admin"])).toBe("Super admin");
+  });
+
+  it("should join several roles on one line in the order held", () => {
+    expect(formatRoleLabels(["secretary", "usher"])).toBe("Secretary, Usher");
+  });
+
+  it("should be empty when no roles are held", () => {
+    expect(formatRoleLabels([])).toBe("");
   });
 });

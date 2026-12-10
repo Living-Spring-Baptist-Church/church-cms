@@ -16,6 +16,10 @@ describe("Icon", () => {
     expect(ICON_NAMES).toEqual(expect.arrayContaining(["house", "bell", "ellipsis", "x"]));
   });
 
+  it("should offer the theme toggle and account menu icons", () => {
+    expect(ICON_NAMES).toEqual(expect.arrayContaining(["moon", "sun", "chevron-down"]));
+  });
+
   it("should merge a custom class name", () => {
     const { container } = render(<Icon name="check" className="size-6 text-success" />);
 

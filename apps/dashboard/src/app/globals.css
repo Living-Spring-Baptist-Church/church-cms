@@ -1,2 +1,9 @@
 @import "tailwindcss";
 @import "@lbc/config/theme.css";
+
+/* Anchors and keyboard focus scroll clear of the sticky dashboard header, never underneath it. */
+@layer base {
+  html {
+    scroll-padding-top: var(--spacing-header);
+  }
+}

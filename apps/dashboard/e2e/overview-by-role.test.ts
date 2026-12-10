@@ -30,11 +30,15 @@ for (const staffKey of SEED_STAFF_KEYS) {
       await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toBeVisible();
     });
 
-    test("should greet the user and offer notifications as not available yet when the overview loads", async ({
+    test("should greet the user, show their role and offer notifications as not available yet when the overview loads", async ({
       page,
-    }) => {
+    }, testInfo) => {
       const banner = page.getByRole("banner");
       await expect(banner.getByText(GREETING_PATTERN)).toBeVisible();
+      const roleLabel = banner.getByText(expectation.roleLabel, { exact: true });
+      await (isMobileProject(testInfo)
+        ? expect(roleLabel).toBeHidden()
+        : expect(roleLabel).toBeVisible());
       const notifications = banner.getByRole("button", { name: "Notifications" });
       await expect(notifications).toBeDisabled();
       await expect(notifications).toHaveAccessibleDescription("Not available yet");
