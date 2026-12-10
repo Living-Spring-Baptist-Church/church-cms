@@ -85,6 +85,8 @@ export const AUTH_COPY = {
     heading: "Overview",
     rolesLabel: "Your roles",
   },
+  /** Joins several role labels on one line: "Secretary, Usher". */
+  roleLabelSeparator: ", ",
   roleLabels: {
     super_admin: "Super admin",
     pastor: "Pastor",

@@ -4,6 +4,7 @@ import { cn, Icon } from "@lbc/ui";
 
 import { SHELL_COPY } from "@core/copy/shell.copy";
 import { ROUTES } from "@core/data/routes.data";
+import { SIDEBAR_GHOST_BUTTON_CLASS_NAME } from "@core/data/shell.data";
 import { LogoutButton } from "@features/auth/components/logout-button/logout-button";
 import { StaffAvatar } from "@features/shell/components/staff-avatar/staff-avatar";
 
@@ -23,8 +24,7 @@ const ACCOUNT_LINK_CLASS_NAME: Record<AccountPanelPlacement, string> = {
   sheet: "text-popover-foreground hover:bg-accent focus-visible:ring-ring",
 };
 const SIGN_OUT_CLASS_NAME: Record<AccountPanelPlacement, string> = {
-  sidebar:
-    "text-sidebar-foreground hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground focus-visible:ring-sidebar-active focus-visible:ring-offset-sidebar",
+  sidebar: SIDEBAR_GHOST_BUTTON_CLASS_NAME,
   sheet: "",
 };
 

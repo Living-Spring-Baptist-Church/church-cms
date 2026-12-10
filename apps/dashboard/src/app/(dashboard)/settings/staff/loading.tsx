@@ -1,11 +1,13 @@
 import { Card, CardContent, CardHeader, Skeleton } from "@lbc/ui";
 
+import { PAGE_MAIN_CLASS_NAME } from "@core/data/shell.data";
+
 const SKELETON_CARD_KEYS = ["first", "second"] as const;
 
 /** Mirrors the staff page: heading, the invite card, then staff cards. */
 export default function StaffSettingsLoading() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 md:px-8 md:py-8">
+    <main id="main-content" className={PAGE_MAIN_CLASS_NAME}>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-1/3" />
         <Skeleton className="h-4 w-2/3" />

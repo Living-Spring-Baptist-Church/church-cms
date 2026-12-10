@@ -32,7 +32,7 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
       </a>
       <AppSidebar staffName={profile.fullName} modules={modules} signOut={logoutAction} />
       <div className="flex min-h-dvh flex-col pb-above-tab-bar md:pb-0 md:pl-sidebar">
-        <AppTopBar staffName={profile.fullName} now={new Date()} />
+        <AppTopBar staffName={profile.fullName} roles={profile.roles} now={new Date()} />
         {children}
       </div>
       <AppTabBar

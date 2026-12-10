@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@lbc/
 import { SUPER_ADMIN_ROLES } from "@core/auth/roles";
 import { requireRole } from "@core/auth/session";
 import { STAFF_COPY } from "@core/copy/staff.copy";
+import { PAGE_MAIN_CLASS_NAME } from "@core/data/shell.data";
 import { loadStaffManagement } from "@core/services/staff/staff-directory.service";
 import {
   deactivateStaffAction,
@@ -31,10 +32,7 @@ export default async function StaffSettingsPage() {
   }
   const { staffMembers, departments } = result.data;
   return (
-    <main
-      id="main-content"
-      className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 md:px-8 md:py-8"
-    >
+    <main id="main-content" className={PAGE_MAIN_CLASS_NAME}>
       <section aria-labelledby="staff-heading" className="flex flex-col gap-8">
         <header className="flex flex-col gap-2">
           <h1 id="staff-heading" className="text-2xl font-semibold text-primary">

@@ -6,6 +6,7 @@ import {
   isStaffRoleName,
   type StaffRoleName,
 } from "@core/auth/roles";
+import { AUTH_COPY } from "@core/copy/auth.copy";
 import type { StaffMember, StaffRoleAssignment, StaffStatus } from "@core/types/staff.types";
 
 type StaffDirectoryNode = StaffDirectoryQuery["staffCollection"]["edges"][number]["node"];
@@ -53,4 +54,9 @@ export function rolesAvailableToAdd(
 ): readonly StaffRoleName[] {
   const heldRoles = new Set(assignments.map((assignment) => assignment.role));
   return STAFF_ROLES.filter((role) => role === DEPARTMENT_SCOPED_ROLE || !heldRoles.has(role));
+}
+
+/** The roles someone holds as one readable line, in the order given: "Secretary, Usher". */
+export function formatRoleLabels(roles: readonly StaffRoleName[]): string {
+  return roles.map((role) => AUTH_COPY.roleLabels[role]).join(AUTH_COPY.roleLabelSeparator);
 }
