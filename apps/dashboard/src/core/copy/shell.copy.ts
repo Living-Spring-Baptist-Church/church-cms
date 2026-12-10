@@ -13,6 +13,8 @@ export const SHELL_COPY = {
     evening: "Good evening",
   },
   notifications: "Notifications",
+  /** A toggle: pressed means the dark theme is on. */
+  darkThemeToggle: "Use dark theme",
   more: {
     label: "More",
     title: "More",
