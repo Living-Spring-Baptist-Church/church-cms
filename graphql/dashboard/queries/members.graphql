@@ -1,3 +1,58 @@
 query NewVisitorsThisMonth {
   getNewVisitorsThisMonth
 }
+
+# MEM-04 and MEM-06 (LBC-27): one page of the member list. Visibility comes from RLS; the order is fixed here so the
+# cursor stays stable (pg_graphql adds the id after last and first name). A page holds at most 30 rows.
+query ListMembers(
+  $search: String
+  $status: String
+  $departmentId: UUID
+  $areaId: UUID
+  $includeArchived: Boolean
+  $first: Int!
+  $after: Cursor
+) {
+  listMembers(
+    pSearch: $search
+    pStatus: $status
+    pDepartmentId: $departmentId
+    pAreaId: $areaId
+    pIncludeArchived: $includeArchived
+    first: $first
+    after: $after
+    orderBy: [{ lastName: AscNullsLast }, { firstName: AscNullsLast }]
+  ) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        firstName
+        lastName
+        gender
+        phone
+        membershipNumber
+        status
+        archivedAt
+        area {
+          id
+          name
+        }
+        memberDepartmentsCollection {
+          edges {
+            node {
+              id
+              department {
+                id
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
