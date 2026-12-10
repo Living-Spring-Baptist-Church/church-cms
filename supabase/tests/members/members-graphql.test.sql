@@ -237,7 +237,7 @@ $$;
 -- name would make one relationship silently resolve to the wrong table)
 
 select is(pg_temp.type_fields('Members'),
-  '["adultConfirmed", "archivedAt", "attendanceCheckinsCollection", "consentRecordedAt", "createdAt", "dateOfBirth", "email", "firstName", "firstVisitOn", "gender", "household", "householdId", "id", "joinedOn", "lastName", "maritalStatus", "memberDepartmentsCollection", "nodeId", "phone", "programParticipantsCollection", "smsOptOut", "staffCollection", "status", "updatedAt", "visitorFollowupsCollection"]'::jsonb,
+  '["adultConfirmed", "archivedAt", "area", "areaId", "attendanceCheckinsCollection", "consentRecordedAt", "createdAt", "dateOfBirth", "email", "firstName", "firstVisitOn", "gender", "household", "householdId", "id", "joinedOn", "lastName", "maritalStatus", "memberDepartmentsCollection", "membershipNumber", "nodeId", "phone", "programParticipantsCollection", "smsOptOut", "staffCollection", "status", "updatedAt", "visitorFollowupsCollection"]'::jsonb,
   'should list exactly these fields on Members');
 select is(pg_temp.type_fields('Households'),
   '["address", "archivedAt", "createdAt", "id", "membersCollection", "name", "nodeId", "updatedAt"]'::jsonb,
@@ -252,7 +252,7 @@ select is(pg_temp.type_fields('MemberNames'),
   '["firstName", "id", "lastName", "nodeId", "status"]'::jsonb,
   'should list exactly these fields on MemberNames');
 select is(pg_temp.type_fields('Staff'),
-  '["approvedContentItemsCollection", "approvedSermonsCollection", "assignedVisitorFollowupsCollection", "authoredContentItemsCollection", "authoredSermonsCollection", "createdAt", "email", "fullName", "grantedRolesCollection", "id", "isActive", "lastSignInAt", "ledProgramsCollection", "member", "memberId", "nodeId", "phone", "recordedAttendanceCheckinsCollection", "recordedAttendanceCountsCollection", "staffRolesCollection", "updatedAt"]'::jsonb,
+  '["approvedContentItemsCollection", "approvedSermonsCollection", "assignedVisitorFollowupsCollection", "authoredContentItemsCollection", "authoredSermonsCollection", "createdAt", "email", "fullName", "grantedRolesCollection", "id", "isActive", "lastSignInAt", "ledAreasCollection", "ledProgramsCollection", "member", "memberId", "nodeId", "phone", "recordedAttendanceCheckinsCollection", "recordedAttendanceCountsCollection", "staffRolesCollection", "updatedAt"]'::jsonb,
   'should list exactly these fields on Staff, now that it links to a member and has the email and last sign in fields (LBC-19)');
 select is(pg_temp.type_fields('Departments'),
   '["archivedAt", "id", "isChildrensMinistry", "memberDepartmentsCollection", "name", "nodeId", "programsCollection", "staffRolesCollection"]'::jsonb,

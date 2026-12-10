@@ -1,6 +1,6 @@
 -- LBC-21 QA: edge cases on top of the worker's tests, run against the real demo seed and rolled back.
 -- Covers: a non-owner role granted ALL on audit.log, action and details edge cases of log_audit_event,
--- actor attribution for each of the seven seeded roles, changed_fields for several columns and null
+-- actor attribution for each of the eight seeded roles, changed_fields for several columns and null
 -- transitions, unicode data, bulk updates, and failed statements leaving no audit rows.
 
 begin;
@@ -82,7 +82,7 @@ select throws_ok(
   'should refuse a direct INSERT into audit.log even for a non-owner role granted ALL, because no policy allows it'
 );
 
--- 2. Actor attribution through the public wrapper for each of the seven roles
+-- 2. Actor attribution through the public wrapper for each of the eight seeded roles
 
 create function pg_temp.log_login_as(p_user_id uuid)
 returns uuid
@@ -103,13 +103,13 @@ select pg_temp.log_login_as(id) from public.staff;
 
 select is(
   (select count(*) from audit.log where action = 'LOGIN' and actor_id is not null and actor_id = record_id),
-  7::bigint,
+  8::bigint,
   'should record one LOGIN row per seeded role with the actor and the record id both set to that user'
 );
 
 select is(
   (select count(distinct actor_id) from audit.log where action = 'LOGIN'),
-  7::bigint,
+  8::bigint,
   'should attribute each LOGIN row to a different actor'
 );
 
@@ -215,14 +215,14 @@ select pg_temp.as_owner();
 
 select is(
   (select count(*) from audit.log where id > (select max_id from marks where name = 'before_bulk') and action = 'UPDATE' and table_name = 'staff'),
-  7::bigint,
-  'should write one audit row for each of the seven rows touched by one UPDATE statement'
+  8::bigint,
+  'should write one audit row for each of the eight rows touched by one UPDATE statement'
 );
 
 select is(
   pg_temp.rows_since('before_bulk'),
-  7::bigint,
-  'should write exactly seven rows for a seven row update and no more'
+  8::bigint,
+  'should write exactly eight rows for an eight row update and no more'
 );
 
 -- 6. Archiving a department is an UPDATE with archived_at in changed_fields, by the super admin

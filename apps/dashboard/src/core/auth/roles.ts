@@ -6,6 +6,7 @@ export const STAFF_ROLES = [
   "usher",
   "department_head",
   "content_editor",
+  "area_leader",
 ] as const;
 
 export type StaffRoleName = (typeof STAFF_ROLES)[number];

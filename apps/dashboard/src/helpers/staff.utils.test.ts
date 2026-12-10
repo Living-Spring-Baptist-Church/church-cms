@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { STAFF_ROLES } from "@core/auth/roles";
+
 import {
   determineStaffStatus,
   formatRoleLabels,
@@ -81,7 +83,7 @@ describe("toStaffMember", () => {
 
 describe("rolesAvailableToAdd", () => {
   it("should offer every role to someone with none", () => {
-    expect(rolesAvailableToAdd([])).toHaveLength(7);
+    expect(rolesAvailableToAdd([])).toHaveLength(STAFF_ROLES.length);
   });
 
   it("should hide held roles but keep department head for another department", () => {

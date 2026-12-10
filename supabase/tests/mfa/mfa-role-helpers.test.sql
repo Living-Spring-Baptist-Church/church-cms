@@ -7,7 +7,7 @@
 
 begin;
 
-select plan(147);
+select plan(151);
 
 -- Fixture: start from an empty identity model so the demo seed cannot influence the results.
 set local session_replication_role = replica;
