@@ -18,7 +18,7 @@ import {
   recordDarkClassAtFirstBody,
 } from "./support/theme";
 
-const LIGHT_PAGE_BACKGROUND = "rgb(253, 253, 253)";
+const LIGHT_PAGE_BACKGROUND = "rgb(247, 247, 247)";
 
 async function openOverview(page: Page): Promise<void> {
   await page.goto("/");
