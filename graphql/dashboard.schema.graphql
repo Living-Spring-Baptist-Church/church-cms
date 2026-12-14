@@ -1,11 +1,12 @@
 enum AppRole {
-  super_admin
-  pastor
-  treasurer
-  secretary
-  usher
-  department_head
+  area_leader
   content_editor
+  department_head
+  pastor
+  secretary
+  super_admin
+  treasurer
+  usher
 }
 
 """
@@ -18,17 +19,128 @@ input AppRoleFilter {
   neq: AppRole
 }
 
-type AttendanceCheckins implements Node {
+type Areas implements Node {
+  archivedAt: Datetime
+  createdAt: Datetime!
+  id: UUID!
+  leader: Staff
+  leaderStaffId: UUID
+  location: String!
+  membersCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MembersFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MembersOrderBy!]
+  ): MembersConnection
+  name: String!
+
   """Globally Unique Record Identifier"""
   nodeId: ID!
-  id: UUID!
-  serviceId: UUID!
-  memberId: UUID!
-  checkedInBy: UUID!
+  updatedAt: Datetime!
+}
+
+type AreasConnection {
+  edges: [AreasEdge!]!
+  pageInfo: PageInfo!
+}
+
+type AreasEdge {
+  cursor: String!
+  node: Areas!
+}
+
+input AreasFilter {
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [AreasFilter!]
+  archivedAt: DatetimeFilter
+  createdAt: DatetimeFilter
+  id: UUIDFilter
+  leaderStaffId: UUIDFilter
+  location: StringFilter
+  name: StringFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: AreasFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [AreasFilter!]
+  updatedAt: DatetimeFilter
+}
+
+input AreasInsertInput {
+  leaderStaffId: UUID
+  location: String
+  name: String
+}
+
+type AreasInsertResponse {
+  """Count of the records impacted by the mutation"""
+  affectedCount: Int!
+
+  """Array of records impacted by the mutation"""
+  records: [Areas!]!
+}
+
+input AreasOrderBy {
+  archivedAt: OrderByDirection
+  createdAt: OrderByDirection
+  id: OrderByDirection
+  leaderStaffId: OrderByDirection
+  location: OrderByDirection
+  name: OrderByDirection
+  updatedAt: OrderByDirection
+}
+
+input AreasUpdateInput {
+  archivedAt: Datetime
+  leaderStaffId: UUID
+  location: String
+  name: String
+}
+
+type AreasUpdateResponse {
+  """Count of the records impacted by the mutation"""
+  affectedCount: Int!
+
+  """Array of records impacted by the mutation"""
+  records: [Areas!]!
+}
+
+type AttendanceCheckins implements Node {
   checkedInAt: Datetime!
-  service: Services
-  member: Members
+  checkedInBy: UUID!
   checkedInByStaff: Staff
+  id: UUID!
+  member: Members
+  memberId: UUID!
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  service: Services
+  serviceId: UUID!
 }
 
 type AttendanceCheckinsConnection {
@@ -50,31 +162,30 @@ type AttendanceCheckinsEdge {
 }
 
 input AttendanceCheckinsFilter {
-  id: UUIDFilter
-  serviceId: UUIDFilter
-  memberId: UUIDFilter
-  checkedInBy: UUIDFilter
-  checkedInAt: DatetimeFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [AttendanceCheckinsFilter!]
+  checkedInAt: DatetimeFilter
+  checkedInBy: UUIDFilter
+  id: UUIDFilter
+  memberId: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: AttendanceCheckinsFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [AttendanceCheckinsFilter!]
-
-  """Negates a filter"""
-  not: AttendanceCheckinsFilter
+  serviceId: UUIDFilter
 }
 
 input AttendanceCheckinsInsertInput {
-  serviceId: UUID
-  memberId: UUID
   checkedInBy: UUID
+  memberId: UUID
+  serviceId: UUID
 }
 
 type AttendanceCheckinsInsertResponse {
@@ -86,27 +197,28 @@ type AttendanceCheckinsInsertResponse {
 }
 
 input AttendanceCheckinsOrderBy {
-  id: OrderByDirection
-  serviceId: OrderByDirection
-  memberId: OrderByDirection
-  checkedInBy: OrderByDirection
   checkedInAt: OrderByDirection
+  checkedInBy: OrderByDirection
+  id: OrderByDirection
+  memberId: OrderByDirection
+  serviceId: OrderByDirection
 }
 
 type AttendanceCounts implements Node {
+  children: Int!
+  createdAt: Datetime!
+  id: UUID!
+  men: Int!
+
   """Globally Unique Record Identifier"""
   nodeId: ID!
-  id: UUID!
-  serviceId: UUID!
-  men: Int!
-  women: Int!
-  children: Int!
-  visitors: Int!
   recordedBy: UUID!
-  createdAt: Datetime!
-  updatedAt: Datetime!
-  service: Services
   recordedByStaff: Staff
+  service: Services
+  serviceId: UUID!
+  updatedAt: Datetime!
+  visitors: Int!
+  women: Int!
 }
 
 type AttendanceCountsConnection {
@@ -120,41 +232,40 @@ type AttendanceCountsEdge {
 }
 
 input AttendanceCountsFilter {
-  id: UUIDFilter
-  serviceId: UUIDFilter
-  men: IntFilter
-  women: IntFilter
-  children: IntFilter
-  visitors: IntFilter
-  recordedBy: UUIDFilter
-  createdAt: DatetimeFilter
-  updatedAt: DatetimeFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [AttendanceCountsFilter!]
+  children: IntFilter
+  createdAt: DatetimeFilter
+  id: UUIDFilter
+  men: IntFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: AttendanceCountsFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [AttendanceCountsFilter!]
-
-  """Negates a filter"""
-  not: AttendanceCountsFilter
+  recordedBy: UUIDFilter
+  serviceId: UUIDFilter
+  updatedAt: DatetimeFilter
+  visitors: IntFilter
+  women: IntFilter
 }
 
 input AttendanceCountsOrderBy {
-  id: OrderByDirection
-  serviceId: OrderByDirection
-  men: OrderByDirection
-  women: OrderByDirection
   children: OrderByDirection
-  visitors: OrderByDirection
-  recordedBy: OrderByDirection
   createdAt: OrderByDirection
+  id: OrderByDirection
+  men: OrderByDirection
+  recordedBy: OrderByDirection
+  serviceId: OrderByDirection
   updatedAt: OrderByDirection
+  visitors: OrderByDirection
+  women: OrderByDirection
 }
 
 """A high precision floating point value represented as a string"""
@@ -233,23 +344,24 @@ input BooleanListFilter {
 }
 
 type ContentItems implements Node {
+  approvedBy: UUID
+  approvedByStaff: Staff
+  authorId: UUID!
+  authorStaff: Staff
+  body: String
+  createdAt: Datetime!
+  expiresAt: Datetime
+  id: UUID!
+  imagePath: String
+  kind: ContentKind!
+
   """Globally Unique Record Identifier"""
   nodeId: ID!
-  id: UUID!
-  kind: ContentKind!
-  slug: String
-  title: String!
-  body: String
-  imagePath: String
-  status: ContentStatus!
   publishAt: Datetime
-  expiresAt: Datetime
-  authorId: UUID!
-  approvedBy: UUID
-  createdAt: Datetime!
+  slug: String
+  status: ContentStatus!
+  title: String!
   updatedAt: Datetime!
-  approvedByStaff: Staff
-  authorStaff: Staff
 }
 
 type ContentItemsConnection {
@@ -263,44 +375,43 @@ type ContentItemsEdge {
 }
 
 input ContentItemsFilter {
-  id: UUIDFilter
-  kind: ContentKindFilter
-  slug: StringFilter
-  title: StringFilter
-  body: StringFilter
-  imagePath: StringFilter
-  status: ContentStatusFilter
-  publishAt: DatetimeFilter
-  expiresAt: DatetimeFilter
-  authorId: UUIDFilter
-  approvedBy: UUIDFilter
-  createdAt: DatetimeFilter
-  updatedAt: DatetimeFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [ContentItemsFilter!]
+  approvedBy: UUIDFilter
+  authorId: UUIDFilter
+  body: StringFilter
+  createdAt: DatetimeFilter
+  expiresAt: DatetimeFilter
+  id: UUIDFilter
+  imagePath: StringFilter
+  kind: ContentKindFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: ContentItemsFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [ContentItemsFilter!]
-
-  """Negates a filter"""
-  not: ContentItemsFilter
+  publishAt: DatetimeFilter
+  slug: StringFilter
+  status: ContentStatusFilter
+  title: StringFilter
+  updatedAt: DatetimeFilter
 }
 
 input ContentItemsInsertInput {
+  authorId: UUID
+  body: String
+  expiresAt: Datetime
+  imagePath: String
   kind: ContentKind
+  publishAt: Datetime
   slug: String
   title: String
-  body: String
-  imagePath: String
-  publishAt: Datetime
-  expiresAt: Datetime
-  authorId: UUID
 }
 
 type ContentItemsInsertResponse {
@@ -312,29 +423,29 @@ type ContentItemsInsertResponse {
 }
 
 input ContentItemsOrderBy {
-  id: OrderByDirection
-  kind: OrderByDirection
-  slug: OrderByDirection
-  title: OrderByDirection
-  body: OrderByDirection
-  imagePath: OrderByDirection
-  status: OrderByDirection
-  publishAt: OrderByDirection
-  expiresAt: OrderByDirection
-  authorId: OrderByDirection
   approvedBy: OrderByDirection
+  authorId: OrderByDirection
+  body: OrderByDirection
   createdAt: OrderByDirection
+  expiresAt: OrderByDirection
+  id: OrderByDirection
+  imagePath: OrderByDirection
+  kind: OrderByDirection
+  publishAt: OrderByDirection
+  slug: OrderByDirection
+  status: OrderByDirection
+  title: OrderByDirection
   updatedAt: OrderByDirection
 }
 
 input ContentItemsUpdateInput {
+  body: String
+  expiresAt: Datetime
+  imagePath: String
   kind: ContentKind
+  publishAt: Datetime
   slug: String
   title: String
-  body: String
-  imagePath: String
-  publishAt: Datetime
-  expiresAt: Datetime
 }
 
 type ContentItemsUpdateResponse {
@@ -346,10 +457,10 @@ type ContentItemsUpdateResponse {
 }
 
 enum ContentKind {
-  announcement
-  quote
-  page
   activity
+  announcement
+  page
+  quote
 }
 
 """
@@ -363,10 +474,10 @@ input ContentKindFilter {
 }
 
 enum ContentStatus {
+  archived
   draft
   in_review
   published
-  archived
 }
 
 """
@@ -441,84 +552,85 @@ input DatetimeListFilter {
 }
 
 type Departments implements Node {
-  """Globally Unique Record Identifier"""
-  nodeId: ID!
-  id: UUID!
-  name: String!
-  isChildrensMinistry: Boolean!
   archivedAt: Datetime
-  staffRolesCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: StaffRolesFilter
-
-    """Sort order to apply to the collection"""
-    orderBy: [StaffRolesOrderBy!]
-  ): StaffRolesConnection
+  id: UUID!
+  isChildrensMinistry: Boolean!
   memberDepartmentsCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
     """Query values in the collection after the provided cursor"""
     after: Cursor
 
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
 
     """Filters to apply to the results set when querying from the collection"""
     filter: MemberDepartmentsFilter
 
-    """Sort order to apply to the collection"""
-    orderBy: [MemberDepartmentsOrderBy!]
-  ): MemberDepartmentsConnection
-  programsCollection(
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MemberDepartmentsOrderBy!]
+  ): MemberDepartmentsConnection
+  name: String!
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  programsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
     """Query values in the collection before the provided cursor"""
     before: Cursor
 
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ProgramsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
 
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
 
-    """Filters to apply to the results set when querying from the collection"""
-    filter: ProgramsFilter
-
     """Sort order to apply to the collection"""
     orderBy: [ProgramsOrderBy!]
   ): ProgramsConnection
+  staffRolesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: StaffRolesFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [StaffRolesOrderBy!]
+  ): StaffRolesConnection
 }
 
 type DepartmentsConnection {
@@ -532,29 +644,28 @@ type DepartmentsEdge {
 }
 
 input DepartmentsFilter {
-  id: UUIDFilter
-  name: StringFilter
-  isChildrensMinistry: BooleanFilter
-  archivedAt: DatetimeFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [DepartmentsFilter!]
+  archivedAt: DatetimeFilter
+  id: UUIDFilter
+  isChildrensMinistry: BooleanFilter
+  name: StringFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: DepartmentsFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [DepartmentsFilter!]
-
-  """Negates a filter"""
-  not: DepartmentsFilter
 }
 
 input DepartmentsInsertInput {
-  name: String
   isChildrensMinistry: Boolean
+  name: String
 }
 
 type DepartmentsInsertResponse {
@@ -566,16 +677,16 @@ type DepartmentsInsertResponse {
 }
 
 input DepartmentsOrderBy {
-  id: OrderByDirection
-  name: OrderByDirection
-  isChildrensMinistry: OrderByDirection
   archivedAt: OrderByDirection
+  id: OrderByDirection
+  isChildrensMinistry: OrderByDirection
+  name: OrderByDirection
 }
 
 input DepartmentsUpdateInput {
-  name: String
-  isChildrensMinistry: Boolean
   archivedAt: Datetime
+  isChildrensMinistry: Boolean
+  name: String
 }
 
 type DepartmentsUpdateResponse {
@@ -587,8 +698,8 @@ type DepartmentsUpdateResponse {
 }
 
 enum FilterIs {
-  NULL
   NOT_NULL
+  NULL
 }
 
 """
@@ -617,38 +728,39 @@ input FloatListFilter {
 }
 
 type Households implements Node {
-  """Globally Unique Record Identifier"""
-  nodeId: ID!
-  id: UUID!
-  name: String!
   address: String
-  createdAt: Datetime!
-  updatedAt: Datetime!
   archivedAt: Datetime
+  createdAt: Datetime!
+  id: UUID!
   membersCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MembersFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
 
-    """Filters to apply to the results set when querying from the collection"""
-    filter: MembersFilter
-
     """Sort order to apply to the collection"""
     orderBy: [MembersOrderBy!]
   ): MembersConnection
+  name: String!
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  updatedAt: Datetime!
 }
 
 type HouseholdsConnection {
@@ -662,31 +774,31 @@ type HouseholdsEdge {
 }
 
 input HouseholdsFilter {
-  id: UUIDFilter
-  name: StringFilter
   address: StringFilter
-  createdAt: DatetimeFilter
-  updatedAt: DatetimeFilter
-  archivedAt: DatetimeFilter
-  nodeId: IDFilter
 
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [HouseholdsFilter!]
+  archivedAt: DatetimeFilter
+  createdAt: DatetimeFilter
+  id: UUIDFilter
+  name: StringFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: HouseholdsFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [HouseholdsFilter!]
-
-  """Negates a filter"""
-  not: HouseholdsFilter
+  updatedAt: DatetimeFilter
 }
 
 input HouseholdsInsertInput {
-  name: String
   address: String
+  name: String
 }
 
 type HouseholdsInsertResponse {
@@ -698,18 +810,18 @@ type HouseholdsInsertResponse {
 }
 
 input HouseholdsOrderBy {
+  address: OrderByDirection
+  archivedAt: OrderByDirection
+  createdAt: OrderByDirection
   id: OrderByDirection
   name: OrderByDirection
-  address: OrderByDirection
-  createdAt: OrderByDirection
   updatedAt: OrderByDirection
-  archivedAt: OrderByDirection
 }
 
 input HouseholdsUpdateInput {
-  name: String
   address: String
   archivedAt: Datetime
+  name: String
 }
 
 type HouseholdsUpdateResponse {
@@ -756,13 +868,14 @@ input IntListFilter {
 scalar JSON
 
 type MemberDepartments implements Node {
+  department: Departments
+  departmentId: UUID!
+  id: UUID!
+  member: Members
+  memberId: UUID!
+
   """Globally Unique Record Identifier"""
   nodeId: ID!
-  id: UUID!
-  memberId: UUID!
-  departmentId: UUID!
-  member: Members
-  department: Departments
 }
 
 type MemberDepartmentsConnection {
@@ -784,28 +897,27 @@ type MemberDepartmentsEdge {
 }
 
 input MemberDepartmentsFilter {
-  id: UUIDFilter
-  memberId: UUIDFilter
-  departmentId: UUIDFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [MemberDepartmentsFilter!]
+  departmentId: UUIDFilter
+  id: UUIDFilter
+  memberId: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: MemberDepartmentsFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [MemberDepartmentsFilter!]
-
-  """Negates a filter"""
-  not: MemberDepartmentsFilter
 }
 
 input MemberDepartmentsInsertInput {
-  memberId: UUID
   departmentId: UUID
+  memberId: UUID
 }
 
 type MemberDepartmentsInsertResponse {
@@ -817,20 +929,21 @@ type MemberDepartmentsInsertResponse {
 }
 
 input MemberDepartmentsOrderBy {
+  departmentId: OrderByDirection
   id: OrderByDirection
   memberId: OrderByDirection
-  departmentId: OrderByDirection
 }
 
 """
 Names and status of active members for ushers and the treasurer. Returns nothing to any other role. Minors are listed only to roles that may see every minor, and people with no date of birth are treated as minors unless an office user confirmed they are adults.
 """
 type MemberNames implements Node {
+  firstName: String
+  id: UUID
+  lastName: String
+
   """Globally Unique Record Identifier"""
   nodeId: ID!
-  id: UUID
-  firstName: String
-  lastName: String
   status: MemberStatus
 }
 
@@ -845,39 +958,38 @@ type MemberNamesEdge {
 }
 
 input MemberNamesFilter {
-  id: UUIDFilter
-  firstName: StringFilter
-  lastName: StringFilter
-  status: MemberStatusFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [MemberNamesFilter!]
+  firstName: StringFilter
+  id: UUIDFilter
+  lastName: StringFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: MemberNamesFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [MemberNamesFilter!]
-
-  """Negates a filter"""
-  not: MemberNamesFilter
+  status: MemberStatusFilter
 }
 
 input MemberNamesOrderBy {
-  id: OrderByDirection
   firstName: OrderByDirection
+  id: OrderByDirection
   lastName: OrderByDirection
   status: OrderByDirection
 }
 
 enum MemberStatus {
-  visitor
   active
+  deceased
   inactive
   transferred
-  deceased
+  visitor
 }
 
 """
@@ -891,147 +1003,151 @@ input MemberStatusFilter {
 }
 
 type Members implements Node {
-  """Globally Unique Record Identifier"""
-  nodeId: ID!
-  id: UUID!
-  householdId: UUID
-  firstName: String!
-  lastName: String!
-  phone: String
-  email: String
-  dateOfBirth: Date
-  gender: String
-  maritalStatus: String
-  status: MemberStatus!
-  firstVisitOn: Date
-  joinedOn: Date
-  smsOptOut: Boolean!
-  consentRecordedAt: Datetime
-  createdAt: Datetime!
-  updatedAt: Datetime!
-  archivedAt: Datetime
   adultConfirmed: Boolean!
-  household: Households
-  programParticipantsCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: ProgramParticipantsFilter
-
-    """Sort order to apply to the collection"""
-    orderBy: [ProgramParticipantsOrderBy!]
-  ): ProgramParticipantsConnection
-  memberDepartmentsCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: MemberDepartmentsFilter
-
-    """Sort order to apply to the collection"""
-    orderBy: [MemberDepartmentsOrderBy!]
-  ): MemberDepartmentsConnection
-  visitorFollowupsCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: VisitorFollowupsFilter
-
-    """Sort order to apply to the collection"""
-    orderBy: [VisitorFollowupsOrderBy!]
-  ): VisitorFollowupsConnection
-  staffCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: StaffFilter
-
-    """Sort order to apply to the collection"""
-    orderBy: [StaffOrderBy!]
-  ): StaffConnection
+  archivedAt: Datetime
+  area: Areas
+  areaId: UUID
   attendanceCheckinsCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
     """Query values in the collection after the provided cursor"""
     after: Cursor
 
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
 
     """Filters to apply to the results set when querying from the collection"""
     filter: AttendanceCheckinsFilter
 
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
     """Sort order to apply to the collection"""
     orderBy: [AttendanceCheckinsOrderBy!]
   ): AttendanceCheckinsConnection
+  consentRecordedAt: Datetime
+  createdAt: Datetime!
+  dateOfBirth: Date
+  email: String
+  firstName: String!
+  firstVisitOn: Date
+  gender: String
+  household: Households
+  householdId: UUID
+  id: UUID!
+  joinedOn: Date
+  lastName: String!
+  maritalStatus: String
+  memberDepartmentsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberDepartmentsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MemberDepartmentsOrderBy!]
+  ): MemberDepartmentsConnection
+  membershipNumber: String
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  phone: String
+  programParticipantsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ProgramParticipantsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [ProgramParticipantsOrderBy!]
+  ): ProgramParticipantsConnection
+  smsOptOut: Boolean!
+  staffCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: StaffFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [StaffOrderBy!]
+  ): StaffConnection
+  status: MemberStatus!
+  updatedAt: Datetime!
+  visitorFollowupsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: VisitorFollowupsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [VisitorFollowupsOrderBy!]
+  ): VisitorFollowupsConnection
 }
 
 type MembersConnection {
@@ -1045,55 +1161,59 @@ type MembersEdge {
 }
 
 input MembersFilter {
-  id: UUIDFilter
-  householdId: UUIDFilter
-  firstName: StringFilter
-  lastName: StringFilter
-  phone: StringFilter
-  email: StringFilter
-  dateOfBirth: DateFilter
-  gender: StringFilter
-  maritalStatus: StringFilter
-  status: MemberStatusFilter
-  firstVisitOn: DateFilter
-  joinedOn: DateFilter
-  smsOptOut: BooleanFilter
-  consentRecordedAt: DatetimeFilter
-  createdAt: DatetimeFilter
-  updatedAt: DatetimeFilter
-  archivedAt: DatetimeFilter
   adultConfirmed: BooleanFilter
-  nodeId: IDFilter
 
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [MembersFilter!]
+  archivedAt: DatetimeFilter
+  areaId: UUIDFilter
+  consentRecordedAt: DatetimeFilter
+  createdAt: DatetimeFilter
+  dateOfBirth: DateFilter
+  email: StringFilter
+  firstName: StringFilter
+  firstVisitOn: DateFilter
+  gender: StringFilter
+  householdId: UUIDFilter
+  id: UUIDFilter
+  joinedOn: DateFilter
+  lastName: StringFilter
+  maritalStatus: StringFilter
+  membershipNumber: StringFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: MembersFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [MembersFilter!]
-
-  """Negates a filter"""
-  not: MembersFilter
+  phone: StringFilter
+  smsOptOut: BooleanFilter
+  status: MemberStatusFilter
+  updatedAt: DatetimeFilter
 }
 
 input MembersInsertInput {
-  householdId: UUID
-  firstName: String
-  lastName: String
-  phone: String
-  email: String
-  dateOfBirth: Date
-  gender: String
-  maritalStatus: String
-  status: MemberStatus
-  firstVisitOn: Date
-  joinedOn: Date
-  smsOptOut: Boolean
-  consentRecordedAt: Datetime
   adultConfirmed: Boolean
+  areaId: UUID
+  consentRecordedAt: Datetime
+  dateOfBirth: Date
+  email: String
+  firstName: String
+  firstVisitOn: Date
+  gender: String
+  householdId: UUID
+  joinedOn: Date
+  lastName: String
+  maritalStatus: String
+  membershipNumber: String
+  phone: String
+  smsOptOut: Boolean
+  status: MemberStatus
 }
 
 type MembersInsertResponse {
@@ -1105,42 +1225,46 @@ type MembersInsertResponse {
 }
 
 input MembersOrderBy {
-  id: OrderByDirection
-  householdId: OrderByDirection
-  firstName: OrderByDirection
-  lastName: OrderByDirection
-  phone: OrderByDirection
-  email: OrderByDirection
-  dateOfBirth: OrderByDirection
-  gender: OrderByDirection
-  maritalStatus: OrderByDirection
-  status: OrderByDirection
-  firstVisitOn: OrderByDirection
-  joinedOn: OrderByDirection
-  smsOptOut: OrderByDirection
+  adultConfirmed: OrderByDirection
+  archivedAt: OrderByDirection
+  areaId: OrderByDirection
   consentRecordedAt: OrderByDirection
   createdAt: OrderByDirection
+  dateOfBirth: OrderByDirection
+  email: OrderByDirection
+  firstName: OrderByDirection
+  firstVisitOn: OrderByDirection
+  gender: OrderByDirection
+  householdId: OrderByDirection
+  id: OrderByDirection
+  joinedOn: OrderByDirection
+  lastName: OrderByDirection
+  maritalStatus: OrderByDirection
+  membershipNumber: OrderByDirection
+  phone: OrderByDirection
+  smsOptOut: OrderByDirection
+  status: OrderByDirection
   updatedAt: OrderByDirection
-  archivedAt: OrderByDirection
-  adultConfirmed: OrderByDirection
 }
 
 input MembersUpdateInput {
-  householdId: UUID
-  firstName: String
-  lastName: String
-  phone: String
-  email: String
-  dateOfBirth: Date
-  gender: String
-  maritalStatus: String
-  status: MemberStatus
-  firstVisitOn: Date
-  joinedOn: Date
-  smsOptOut: Boolean
-  consentRecordedAt: Datetime
-  archivedAt: Datetime
   adultConfirmed: Boolean
+  archivedAt: Datetime
+  areaId: UUID
+  consentRecordedAt: Datetime
+  dateOfBirth: Date
+  email: String
+  firstName: String
+  firstVisitOn: Date
+  gender: String
+  householdId: UUID
+  joinedOn: Date
+  lastName: String
+  maritalStatus: String
+  membershipNumber: String
+  phone: String
+  smsOptOut: Boolean
+  status: MemberStatus
 }
 
 type MembersUpdateResponse {
@@ -1153,7 +1277,7 @@ type MembersUpdateResponse {
 
 """The root type for creating and mutating data"""
 type Mutation {
-  addInvitedStaff(pStaffId: UUID!, pFullName: String!, pRoles: [String]!, pDepartmentId: UUID): Staff
+  addInvitedStaff(pDepartmentId: UUID, pFullName: String!, pRoles: [String]!, pStaffId: UUID!): Staff
   approveContent(pId: UUID!): ContentItems
   approveSermon(pId: UUID!): Sermons
   archiveContent(pId: UUID!): ContentItems
@@ -1162,49 +1286,52 @@ type Mutation {
 
   """Deletes zero or more records from the `AttendanceCheckins` collection"""
   deleteFromAttendanceCheckinsCollection(
-    """Restricts the mutation's impact to records matching the criteria"""
-    filter: AttendanceCheckinsFilter
-
     """
     The maximum number of records in the collection permitted to be affected
     """
     atMost: Int! = 1
+
+    """Restricts the mutation's impact to records matching the criteria"""
+    filter: AttendanceCheckinsFilter
   ): AttendanceCheckinsDeleteResponse!
 
   """Deletes zero or more records from the `MemberDepartments` collection"""
   deleteFromMemberDepartmentsCollection(
-    """Restricts the mutation's impact to records matching the criteria"""
-    filter: MemberDepartmentsFilter
-
     """
     The maximum number of records in the collection permitted to be affected
     """
     atMost: Int! = 1
+
+    """Restricts the mutation's impact to records matching the criteria"""
+    filter: MemberDepartmentsFilter
   ): MemberDepartmentsDeleteResponse!
 
   """Deletes zero or more records from the `ProgramParticipants` collection"""
   deleteFromProgramParticipantsCollection(
-    """Restricts the mutation's impact to records matching the criteria"""
-    filter: ProgramParticipantsFilter
-
     """
     The maximum number of records in the collection permitted to be affected
     """
     atMost: Int! = 1
+
+    """Restricts the mutation's impact to records matching the criteria"""
+    filter: ProgramParticipantsFilter
   ): ProgramParticipantsDeleteResponse!
 
   """Deletes zero or more records from the `StaffRoles` collection"""
   deleteFromStaffRolesCollection(
-    """Restricts the mutation's impact to records matching the criteria"""
-    filter: StaffRolesFilter
-
     """
     The maximum number of records in the collection permitted to be affected
     """
     atMost: Int! = 1
+
+    """Restricts the mutation's impact to records matching the criteria"""
+    filter: StaffRolesFilter
   ): StaffRolesDeleteResponse!
   generateRecurringServices(pTemplates: JSON!, pWeeks: Int): Int
-  grantRole(pStaffId: UUID!, pRole: String!, pDepartmentId: UUID): StaffRoles
+  grantRole(pDepartmentId: UUID, pRole: String!, pStaffId: UUID!): StaffRoles
+
+  """Adds one or more `Areas` records to the collection"""
+  insertIntoAreasCollection(objects: [AreasInsertInput!]!): AreasInsertResponse
 
   """Adds one or more `AttendanceCheckins` records to the collection"""
   insertIntoAttendanceCheckinsCollection(objects: [AttendanceCheckinsInsertInput!]!): AttendanceCheckinsInsertResponse
@@ -1241,159 +1368,175 @@ type Mutation {
 
   """Adds one or more `VisitorFollowups` records to the collection"""
   insertIntoVisitorFollowupsCollection(objects: [VisitorFollowupsInsertInput!]!): VisitorFollowupsInsertResponse
-  logAuditEvent(pAction: String!, pTableName: String!, pRecordId: UUID, pDetails: JSON): UUID
+  logAuditEvent(pAction: String!, pDetails: JSON, pRecordId: UUID, pTableName: String!): UUID
   publishContent(pId: UUID!): ContentItems
   publishSermon(pId: UUID!): Sermons
-  recordAttendanceCounts(pServiceId: UUID!, pMen: Int!, pWomen: Int!, pChildren: Int!, pVisitors: Int!): AttendanceCounts
-  registerChild(pFirstName: String!, pLastName: String!, pDepartmentId: UUID!, pDateOfBirth: Date, pHouseholdId: UUID, pGender: String): Members
+  recordAttendanceCounts(pChildren: Int!, pMen: Int!, pServiceId: UUID!, pVisitors: Int!, pWomen: Int!): AttendanceCounts
+  registerChild(pDateOfBirth: Date, pDepartmentId: UUID!, pFirstName: String!, pGender: String, pHouseholdId: UUID, pLastName: String!): Members
   returnContentToDraft(pId: UUID!): ContentItems
   returnSermonToDraft(pId: UUID!): Sermons
-  revokeRole(pStaffId: UUID!, pRole: String!, pDepartmentId: UUID): StaffRoles
+  revokeRole(pDepartmentId: UUID, pRole: String!, pStaffId: UUID!): StaffRoles
   submitContentForReview(pId: UUID!): ContentItems
   submitSermonForReview(pId: UUID!): Sermons
+
+  """Updates zero or more records in the `Areas` collection"""
+  updateAreasCollection(
+    """
+    The maximum number of records in the collection permitted to be affected
+    """
+    atMost: Int! = 1
+
+    """Restricts the mutation's impact to records matching the criteria"""
+    filter: AreasFilter
+
+    """
+    Fields that are set will be updated for all records matching the `filter`
+    """
+    set: AreasUpdateInput!
+  ): AreasUpdateResponse!
 
   """Updates zero or more records in the `ContentItems` collection"""
   updateContentItemsCollection(
     """
-    Fields that are set will be updated for all records matching the `filter`
+    The maximum number of records in the collection permitted to be affected
     """
-    set: ContentItemsUpdateInput!
+    atMost: Int! = 1
 
     """Restricts the mutation's impact to records matching the criteria"""
     filter: ContentItemsFilter
 
     """
-    The maximum number of records in the collection permitted to be affected
+    Fields that are set will be updated for all records matching the `filter`
     """
-    atMost: Int! = 1
+    set: ContentItemsUpdateInput!
   ): ContentItemsUpdateResponse!
 
   """Updates zero or more records in the `Departments` collection"""
   updateDepartmentsCollection(
     """
-    Fields that are set will be updated for all records matching the `filter`
+    The maximum number of records in the collection permitted to be affected
     """
-    set: DepartmentsUpdateInput!
+    atMost: Int! = 1
 
     """Restricts the mutation's impact to records matching the criteria"""
     filter: DepartmentsFilter
 
     """
-    The maximum number of records in the collection permitted to be affected
+    Fields that are set will be updated for all records matching the `filter`
     """
-    atMost: Int! = 1
+    set: DepartmentsUpdateInput!
   ): DepartmentsUpdateResponse!
 
   """Updates zero or more records in the `Households` collection"""
   updateHouseholdsCollection(
     """
-    Fields that are set will be updated for all records matching the `filter`
+    The maximum number of records in the collection permitted to be affected
     """
-    set: HouseholdsUpdateInput!
+    atMost: Int! = 1
 
     """Restricts the mutation's impact to records matching the criteria"""
     filter: HouseholdsFilter
 
     """
-    The maximum number of records in the collection permitted to be affected
+    Fields that are set will be updated for all records matching the `filter`
     """
-    atMost: Int! = 1
+    set: HouseholdsUpdateInput!
   ): HouseholdsUpdateResponse!
 
   """Updates zero or more records in the `Members` collection"""
   updateMembersCollection(
     """
-    Fields that are set will be updated for all records matching the `filter`
+    The maximum number of records in the collection permitted to be affected
     """
-    set: MembersUpdateInput!
+    atMost: Int! = 1
 
     """Restricts the mutation's impact to records matching the criteria"""
     filter: MembersFilter
 
     """
-    The maximum number of records in the collection permitted to be affected
+    Fields that are set will be updated for all records matching the `filter`
     """
-    atMost: Int! = 1
+    set: MembersUpdateInput!
   ): MembersUpdateResponse!
 
   """Updates zero or more records in the `Programs` collection"""
   updateProgramsCollection(
     """
-    Fields that are set will be updated for all records matching the `filter`
+    The maximum number of records in the collection permitted to be affected
     """
-    set: ProgramsUpdateInput!
+    atMost: Int! = 1
 
     """Restricts the mutation's impact to records matching the criteria"""
     filter: ProgramsFilter
 
     """
-    The maximum number of records in the collection permitted to be affected
+    Fields that are set will be updated for all records matching the `filter`
     """
-    atMost: Int! = 1
+    set: ProgramsUpdateInput!
   ): ProgramsUpdateResponse!
 
   """Updates zero or more records in the `Sermons` collection"""
   updateSermonsCollection(
     """
-    Fields that are set will be updated for all records matching the `filter`
+    The maximum number of records in the collection permitted to be affected
     """
-    set: SermonsUpdateInput!
+    atMost: Int! = 1
 
     """Restricts the mutation's impact to records matching the criteria"""
     filter: SermonsFilter
 
     """
-    The maximum number of records in the collection permitted to be affected
+    Fields that are set will be updated for all records matching the `filter`
     """
-    atMost: Int! = 1
+    set: SermonsUpdateInput!
   ): SermonsUpdateResponse!
 
   """Updates zero or more records in the `Services` collection"""
   updateServicesCollection(
     """
-    Fields that are set will be updated for all records matching the `filter`
+    The maximum number of records in the collection permitted to be affected
     """
-    set: ServicesUpdateInput!
+    atMost: Int! = 1
 
     """Restricts the mutation's impact to records matching the criteria"""
     filter: ServicesFilter
 
     """
-    The maximum number of records in the collection permitted to be affected
+    Fields that are set will be updated for all records matching the `filter`
     """
-    atMost: Int! = 1
+    set: ServicesUpdateInput!
   ): ServicesUpdateResponse!
 
   """Updates zero or more records in the `Staff` collection"""
   updateStaffCollection(
     """
-    Fields that are set will be updated for all records matching the `filter`
+    The maximum number of records in the collection permitted to be affected
     """
-    set: StaffUpdateInput!
+    atMost: Int! = 1
 
     """Restricts the mutation's impact to records matching the criteria"""
     filter: StaffFilter
 
     """
-    The maximum number of records in the collection permitted to be affected
+    Fields that are set will be updated for all records matching the `filter`
     """
-    atMost: Int! = 1
+    set: StaffUpdateInput!
   ): StaffUpdateResponse!
 
   """Updates zero or more records in the `VisitorFollowups` collection"""
   updateVisitorFollowupsCollection(
     """
-    Fields that are set will be updated for all records matching the `filter`
+    The maximum number of records in the collection permitted to be affected
     """
-    set: VisitorFollowupsUpdateInput!
+    atMost: Int! = 1
 
     """Restricts the mutation's impact to records matching the criteria"""
     filter: VisitorFollowupsFilter
 
     """
-    The maximum number of records in the collection permitted to be affected
+    Fields that are set will be updated for all records matching the `filter`
     """
-    atMost: Int! = 1
+    set: VisitorFollowupsUpdateInput!
   ): VisitorFollowupsUpdateResponse!
 }
 
@@ -1436,13 +1579,14 @@ type PageInfo {
 }
 
 type ProgramParticipants implements Node {
+  id: UUID!
+  member: Members
+  memberId: UUID!
+
   """Globally Unique Record Identifier"""
   nodeId: ID!
-  id: UUID!
-  programId: UUID!
-  memberId: UUID!
   program: Programs
-  member: Members
+  programId: UUID!
 }
 
 type ProgramParticipantsConnection {
@@ -1464,28 +1608,27 @@ type ProgramParticipantsEdge {
 }
 
 input ProgramParticipantsFilter {
-  id: UUIDFilter
-  programId: UUIDFilter
-  memberId: UUIDFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [ProgramParticipantsFilter!]
+  id: UUIDFilter
+  memberId: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: ProgramParticipantsFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [ProgramParticipantsFilter!]
-
-  """Negates a filter"""
-  not: ProgramParticipantsFilter
+  programId: UUIDFilter
 }
 
 input ProgramParticipantsInsertInput {
-  programId: UUID
   memberId: UUID
+  programId: UUID
 }
 
 type ProgramParticipantsInsertResponse {
@@ -1498,73 +1641,74 @@ type ProgramParticipantsInsertResponse {
 
 input ProgramParticipantsOrderBy {
   id: OrderByDirection
-  programId: OrderByDirection
   memberId: OrderByDirection
+  programId: OrderByDirection
 }
 
 type Programs implements Node {
+  archivedAt: Datetime
+  createdAt: Datetime!
+  department: Departments
+  departmentId: UUID
+  description: String
+  endsOn: Date
+  id: UUID!
+  leadStaff: Staff
+  leadStaffId: UUID
+  name: String!
+
   """Globally Unique Record Identifier"""
   nodeId: ID!
-  id: UUID!
-  name: String!
-  description: String
-  departmentId: UUID
-  leadStaffId: UUID
-  startsOn: Date
-  endsOn: Date
-  createdAt: Datetime!
-  updatedAt: Datetime!
-  archivedAt: Datetime
-  department: Departments
-  leadStaff: Staff
   programParticipantsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ProgramParticipantsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: ProgramParticipantsFilter
 
     """Sort order to apply to the collection"""
     orderBy: [ProgramParticipantsOrderBy!]
   ): ProgramParticipantsConnection
   servicesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ServicesFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
 
-    """Filters to apply to the results set when querying from the collection"""
-    filter: ServicesFilter
-
     """Sort order to apply to the collection"""
     orderBy: [ServicesOrderBy!]
   ): ServicesConnection
+  startsOn: Date
+  updatedAt: Datetime!
 }
 
 type ProgramsConnection {
@@ -1578,39 +1722,38 @@ type ProgramsEdge {
 }
 
 input ProgramsFilter {
-  id: UUIDFilter
-  name: StringFilter
-  description: StringFilter
-  departmentId: UUIDFilter
-  leadStaffId: UUIDFilter
-  startsOn: DateFilter
-  endsOn: DateFilter
-  createdAt: DatetimeFilter
-  updatedAt: DatetimeFilter
-  archivedAt: DatetimeFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [ProgramsFilter!]
+  archivedAt: DatetimeFilter
+  createdAt: DatetimeFilter
+  departmentId: UUIDFilter
+  description: StringFilter
+  endsOn: DateFilter
+  id: UUIDFilter
+  leadStaffId: UUIDFilter
+  name: StringFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: ProgramsFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [ProgramsFilter!]
-
-  """Negates a filter"""
-  not: ProgramsFilter
+  startsOn: DateFilter
+  updatedAt: DatetimeFilter
 }
 
 input ProgramsInsertInput {
-  name: String
-  description: String
   departmentId: UUID
-  leadStaffId: UUID
-  startsOn: Date
+  description: String
   endsOn: Date
+  leadStaffId: UUID
+  name: String
+  startsOn: Date
 }
 
 type ProgramsInsertResponse {
@@ -1622,26 +1765,26 @@ type ProgramsInsertResponse {
 }
 
 input ProgramsOrderBy {
-  id: OrderByDirection
-  name: OrderByDirection
-  description: OrderByDirection
-  departmentId: OrderByDirection
-  leadStaffId: OrderByDirection
-  startsOn: OrderByDirection
-  endsOn: OrderByDirection
-  createdAt: OrderByDirection
-  updatedAt: OrderByDirection
   archivedAt: OrderByDirection
+  createdAt: OrderByDirection
+  departmentId: OrderByDirection
+  description: OrderByDirection
+  endsOn: OrderByDirection
+  id: OrderByDirection
+  leadStaffId: OrderByDirection
+  name: OrderByDirection
+  startsOn: OrderByDirection
+  updatedAt: OrderByDirection
 }
 
 input ProgramsUpdateInput {
-  name: String
-  description: String
-  departmentId: UUID
-  leadStaffId: UUID
-  startsOn: Date
-  endsOn: Date
   archivedAt: Datetime
+  departmentId: UUID
+  description: String
+  endsOn: Date
+  leadStaffId: UUID
+  name: String
+  startsOn: Date
 }
 
 type ProgramsUpdateResponse {
@@ -1654,6 +1797,38 @@ type ProgramsUpdateResponse {
 
 """The root type for querying data"""
 type Query {
+  """Retrieve a record of type `Areas` by its primary key"""
+  areasByPk(
+    """The record's `id` value"""
+    id: UUID!
+  ): Areas
+
+  """A pagable collection of type `Areas`"""
+  areasCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: AreasFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [AreasOrderBy!]
+  ): AreasConnection!
+
   """Retrieve a record of type `AttendanceCheckins` by its primary key"""
   attendanceCheckinsByPk(
     """The record's `id` value"""
@@ -1662,25 +1837,25 @@ type Query {
 
   """A pagable collection of type `AttendanceCheckins`"""
   attendanceCheckinsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: AttendanceCheckinsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: AttendanceCheckinsFilter
 
     """Sort order to apply to the collection"""
     orderBy: [AttendanceCheckinsOrderBy!]
@@ -1694,30 +1869,30 @@ type Query {
 
   """A pagable collection of type `AttendanceCounts`"""
   attendanceCountsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: AttendanceCountsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
 
-    """Filters to apply to the results set when querying from the collection"""
-    filter: AttendanceCountsFilter
-
     """Sort order to apply to the collection"""
     orderBy: [AttendanceCountsOrderBy!]
   ): AttendanceCountsConnection!
-  checkStaffInvite(pEmail: String!, pFullName: String!, pRoles: [String]!, pDepartmentId: UUID): Boolean
+  checkStaffInvite(pDepartmentId: UUID, pEmail: String!, pFullName: String!, pRoles: [String]!): Boolean
 
   """Retrieve a record of type `ContentItems` by its primary key"""
   contentItemsByPk(
@@ -1727,25 +1902,25 @@ type Query {
 
   """A pagable collection of type `ContentItems`"""
   contentItemsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ContentItemsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: ContentItemsFilter
 
     """Sort order to apply to the collection"""
     orderBy: [ContentItemsOrderBy!]
@@ -1759,25 +1934,25 @@ type Query {
 
   """A pagable collection of type `Departments`"""
   departmentsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: DepartmentsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: DepartmentsFilter
 
     """Sort order to apply to the collection"""
     orderBy: [DepartmentsOrderBy!]
@@ -1792,29 +1967,58 @@ type Query {
 
   """A pagable collection of type `Households`"""
   householdsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: HouseholdsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [HouseholdsOrderBy!]
+  ): HouseholdsConnection!
+  listMembers(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
     """Query values in the collection before the provided cursor"""
     before: Cursor
 
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MembersFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
 
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
 
-    """Filters to apply to the results set when querying from the collection"""
-    filter: HouseholdsFilter
-
     """Sort order to apply to the collection"""
-    orderBy: [HouseholdsOrderBy!]
-  ): HouseholdsConnection!
+    orderBy: [MembersOrderBy!]
+    pAreaId: UUID
+    pDepartmentId: UUID
+    pIncludeArchived: Boolean = false
+    pSearch: String
+    pStatus: String
+  ): MembersConnection
 
   """Retrieve a record of type `MemberDepartments` by its primary key"""
   memberDepartmentsByPk(
@@ -1824,25 +2028,25 @@ type Query {
 
   """A pagable collection of type `MemberDepartments`"""
   memberDepartmentsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberDepartmentsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: MemberDepartmentsFilter
 
     """Sort order to apply to the collection"""
     orderBy: [MemberDepartmentsOrderBy!]
@@ -1856,25 +2060,25 @@ type Query {
 
   """A pagable collection of type `MemberNames`"""
   memberNamesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberNamesFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: MemberNamesFilter
 
     """Sort order to apply to the collection"""
     orderBy: [MemberNamesOrderBy!]
@@ -1888,25 +2092,25 @@ type Query {
 
   """A pagable collection of type `Members`"""
   membersCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MembersFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: MembersFilter
 
     """Sort order to apply to the collection"""
     orderBy: [MembersOrderBy!]
@@ -1926,25 +2130,25 @@ type Query {
 
   """A pagable collection of type `ProgramParticipants`"""
   programParticipantsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ProgramParticipantsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: ProgramParticipantsFilter
 
     """Sort order to apply to the collection"""
     orderBy: [ProgramParticipantsOrderBy!]
@@ -1958,25 +2162,25 @@ type Query {
 
   """A pagable collection of type `Programs`"""
   programsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ProgramsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: ProgramsFilter
 
     """Sort order to apply to the collection"""
     orderBy: [ProgramsOrderBy!]
@@ -1990,25 +2194,25 @@ type Query {
 
   """A pagable collection of type `Sermons`"""
   sermonsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: SermonsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: SermonsFilter
 
     """Sort order to apply to the collection"""
     orderBy: [SermonsOrderBy!]
@@ -2022,25 +2226,25 @@ type Query {
 
   """A pagable collection of type `Services`"""
   servicesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ServicesFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: ServicesFilter
 
     """Sort order to apply to the collection"""
     orderBy: [ServicesOrderBy!]
@@ -2054,25 +2258,25 @@ type Query {
 
   """A pagable collection of type `Staff`"""
   staffCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: StaffFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: StaffFilter
 
     """Sort order to apply to the collection"""
     orderBy: [StaffOrderBy!]
@@ -2086,25 +2290,25 @@ type Query {
 
   """A pagable collection of type `StaffRoles`"""
   staffRolesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: StaffRolesFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: StaffRolesFilter
 
     """Sort order to apply to the collection"""
     orderBy: [StaffRolesOrderBy!]
@@ -2118,25 +2322,25 @@ type Query {
 
   """A pagable collection of type `VisitorFollowups`"""
   visitorFollowupsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: VisitorFollowupsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: VisitorFollowupsFilter
 
     """Sort order to apply to the collection"""
     orderBy: [VisitorFollowupsOrderBy!]
@@ -2144,25 +2348,26 @@ type Query {
 }
 
 type Sermons implements Node {
+  approvedBy: UUID
+  approvedByStaff: Staff
+  audioPath: String
+  authorId: UUID!
+  authorStaff: Staff
+  createdAt: Datetime!
+  id: UUID!
+
   """Globally Unique Record Identifier"""
   nodeId: ID!
-  id: UUID!
-  title: String!
-  preacher: String!
-  preachedOn: Date!
-  series: String
-  scripture: String
   notes: String
-  videoUrl: String
-  audioPath: String
-  status: ContentStatus!
+  preachedOn: Date!
+  preacher: String!
   publishAt: Datetime
-  authorId: UUID!
-  approvedBy: UUID
-  createdAt: Datetime!
+  scripture: String
+  series: String
+  status: ContentStatus!
+  title: String!
   updatedAt: Datetime!
-  authorStaff: Staff
-  approvedByStaff: Staff
+  videoUrl: String
 }
 
 type SermonsConnection {
@@ -2176,48 +2381,47 @@ type SermonsEdge {
 }
 
 input SermonsFilter {
-  id: UUIDFilter
-  title: StringFilter
-  preacher: StringFilter
-  preachedOn: DateFilter
-  series: StringFilter
-  scripture: StringFilter
-  notes: StringFilter
-  videoUrl: StringFilter
-  audioPath: StringFilter
-  status: ContentStatusFilter
-  publishAt: DatetimeFilter
-  authorId: UUIDFilter
-  approvedBy: UUIDFilter
-  createdAt: DatetimeFilter
-  updatedAt: DatetimeFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [SermonsFilter!]
+  approvedBy: UUIDFilter
+  audioPath: StringFilter
+  authorId: UUIDFilter
+  createdAt: DatetimeFilter
+  id: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: SermonsFilter
+  notes: StringFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [SermonsFilter!]
-
-  """Negates a filter"""
-  not: SermonsFilter
+  preachedOn: DateFilter
+  preacher: StringFilter
+  publishAt: DatetimeFilter
+  scripture: StringFilter
+  series: StringFilter
+  status: ContentStatusFilter
+  title: StringFilter
+  updatedAt: DatetimeFilter
+  videoUrl: StringFilter
 }
 
 input SermonsInsertInput {
-  title: String
-  preacher: String
-  preachedOn: Date
-  series: String
-  scripture: String
-  notes: String
-  videoUrl: String
   audioPath: String
-  publishAt: Datetime
   authorId: UUID
+  notes: String
+  preachedOn: Date
+  preacher: String
+  publishAt: Datetime
+  scripture: String
+  series: String
+  title: String
+  videoUrl: String
 }
 
 type SermonsInsertResponse {
@@ -2229,33 +2433,33 @@ type SermonsInsertResponse {
 }
 
 input SermonsOrderBy {
-  id: OrderByDirection
-  title: OrderByDirection
-  preacher: OrderByDirection
-  preachedOn: OrderByDirection
-  series: OrderByDirection
-  scripture: OrderByDirection
-  notes: OrderByDirection
-  videoUrl: OrderByDirection
-  audioPath: OrderByDirection
-  status: OrderByDirection
-  publishAt: OrderByDirection
-  authorId: OrderByDirection
   approvedBy: OrderByDirection
+  audioPath: OrderByDirection
+  authorId: OrderByDirection
   createdAt: OrderByDirection
+  id: OrderByDirection
+  notes: OrderByDirection
+  preachedOn: OrderByDirection
+  preacher: OrderByDirection
+  publishAt: OrderByDirection
+  scripture: OrderByDirection
+  series: OrderByDirection
+  status: OrderByDirection
+  title: OrderByDirection
   updatedAt: OrderByDirection
+  videoUrl: OrderByDirection
 }
 
 input SermonsUpdateInput {
-  title: String
-  preacher: String
-  preachedOn: Date
-  series: String
-  scripture: String
-  notes: String
-  videoUrl: String
   audioPath: String
+  notes: String
+  preachedOn: Date
+  preacher: String
   publishAt: Datetime
+  scripture: String
+  series: String
+  title: String
+  videoUrl: String
 }
 
 type SermonsUpdateResponse {
@@ -2267,10 +2471,10 @@ type SermonsUpdateResponse {
 }
 
 enum ServiceType {
-  sunday
   midweek
-  special
   program
+  special
+  sunday
 }
 
 """
@@ -2284,42 +2488,43 @@ input ServiceTypeFilter {
 }
 
 type Services implements Node {
-  """Globally Unique Record Identifier"""
-  nodeId: ID!
-  id: UUID!
-  name: String!
-  type: ServiceType!
-  startsAt: Datetime!
-  programId: UUID
-  createdAt: Datetime!
-  updatedAt: Datetime!
   archivedAt: Datetime
-  program: Programs
-  attendanceCount: AttendanceCounts
   attendanceCheckinsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: AttendanceCheckinsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
 
-    """Filters to apply to the results set when querying from the collection"""
-    filter: AttendanceCheckinsFilter
-
     """Sort order to apply to the collection"""
     orderBy: [AttendanceCheckinsOrderBy!]
   ): AttendanceCheckinsConnection
+  attendanceCount: AttendanceCounts
+  createdAt: Datetime!
+  id: UUID!
+  name: String!
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  program: Programs
+  programId: UUID
+  startsAt: Datetime!
+  type: ServiceType!
+  updatedAt: Datetime!
 }
 
 type ServicesConnection {
@@ -2333,35 +2538,34 @@ type ServicesEdge {
 }
 
 input ServicesFilter {
-  id: UUIDFilter
-  name: StringFilter
-  type: ServiceTypeFilter
-  startsAt: DatetimeFilter
-  programId: UUIDFilter
-  createdAt: DatetimeFilter
-  updatedAt: DatetimeFilter
-  archivedAt: DatetimeFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [ServicesFilter!]
+  archivedAt: DatetimeFilter
+  createdAt: DatetimeFilter
+  id: UUIDFilter
+  name: StringFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: ServicesFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [ServicesFilter!]
-
-  """Negates a filter"""
-  not: ServicesFilter
+  programId: UUIDFilter
+  startsAt: DatetimeFilter
+  type: ServiceTypeFilter
+  updatedAt: DatetimeFilter
 }
 
 input ServicesInsertInput {
   name: String
-  type: ServiceType
-  startsAt: Datetime
   programId: UUID
+  startsAt: Datetime
+  type: ServiceType
 }
 
 type ServicesInsertResponse {
@@ -2373,22 +2577,22 @@ type ServicesInsertResponse {
 }
 
 input ServicesOrderBy {
+  archivedAt: OrderByDirection
+  createdAt: OrderByDirection
   id: OrderByDirection
   name: OrderByDirection
-  type: OrderByDirection
-  startsAt: OrderByDirection
   programId: OrderByDirection
-  createdAt: OrderByDirection
+  startsAt: OrderByDirection
+  type: OrderByDirection
   updatedAt: OrderByDirection
-  archivedAt: OrderByDirection
 }
 
 input ServicesUpdateInput {
-  name: String
-  type: ServiceType
-  startsAt: Datetime
-  programId: UUID
   archivedAt: Datetime
+  name: String
+  programId: UUID
+  startsAt: Datetime
+  type: ServiceType
 }
 
 type ServicesUpdateResponse {
@@ -2400,258 +2604,283 @@ type ServicesUpdateResponse {
 }
 
 type Staff implements Node {
-  """Globally Unique Record Identifier"""
-  nodeId: ID!
-  id: UUID!
-  fullName: String!
-  phone: String
-  memberId: UUID
-  isActive: Boolean!
-  createdAt: Datetime!
-  updatedAt: Datetime!
-  member: Members
   approvedContentItemsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ContentItemsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: ContentItemsFilter
 
     """Sort order to apply to the collection"""
     orderBy: [ContentItemsOrderBy!]
   ): ContentItemsConnection
-  staffRolesCollection(
+  approvedSermonsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: SermonsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
 
-    """Filters to apply to the results set when querying from the collection"""
-    filter: StaffRolesFilter
-
     """Sort order to apply to the collection"""
-    orderBy: [StaffRolesOrderBy!]
-  ): StaffRolesConnection
-  grantedRolesCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: StaffRolesFilter
-
-    """Sort order to apply to the collection"""
-    orderBy: [StaffRolesOrderBy!]
-  ): StaffRolesConnection
+    orderBy: [SermonsOrderBy!]
+  ): SermonsConnection
   assignedVisitorFollowupsCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
     """Query values in the collection after the provided cursor"""
     after: Cursor
 
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
 
     """Filters to apply to the results set when querying from the collection"""
     filter: VisitorFollowupsFilter
 
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
     """Sort order to apply to the collection"""
     orderBy: [VisitorFollowupsOrderBy!]
   ): VisitorFollowupsConnection
-  ledProgramsCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: ProgramsFilter
-
-    """Sort order to apply to the collection"""
-    orderBy: [ProgramsOrderBy!]
-  ): ProgramsConnection
-  recordedAttendanceCountsCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: AttendanceCountsFilter
-
-    """Sort order to apply to the collection"""
-    orderBy: [AttendanceCountsOrderBy!]
-  ): AttendanceCountsConnection
-  recordedAttendanceCheckinsCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: AttendanceCheckinsFilter
-
-    """Sort order to apply to the collection"""
-    orderBy: [AttendanceCheckinsOrderBy!]
-  ): AttendanceCheckinsConnection
   authoredContentItemsCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
     """Query values in the collection after the provided cursor"""
     after: Cursor
 
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
 
     """Filters to apply to the results set when querying from the collection"""
     filter: ContentItemsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
 
     """Sort order to apply to the collection"""
     orderBy: [ContentItemsOrderBy!]
   ): ContentItemsConnection
   authoredSermonsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: SermonsFilter
+
     """Query the first `n` records in the collection"""
     first: Int
 
     """Query the last `n` records in the collection"""
     last: Int
 
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
     """
     Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
     """
     offset: Int
 
-    """Filters to apply to the results set when querying from the collection"""
-    filter: SermonsFilter
-
     """Sort order to apply to the collection"""
     orderBy: [SermonsOrderBy!]
   ): SermonsConnection
-  approvedSermonsCollection(
-    """Query the first `n` records in the collection"""
-    first: Int
-
-    """Query the last `n` records in the collection"""
-    last: Int
-
-    """Query values in the collection before the provided cursor"""
-    before: Cursor
-
-    """Query values in the collection after the provided cursor"""
-    after: Cursor
-
-    """
-    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
-    """
-    offset: Int
-
-    """Filters to apply to the results set when querying from the collection"""
-    filter: SermonsFilter
-
-    """Sort order to apply to the collection"""
-    orderBy: [SermonsOrderBy!]
-  ): SermonsConnection
+  createdAt: Datetime!
   email: String
+  fullName: String!
+  grantedRolesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: StaffRolesFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [StaffRolesOrderBy!]
+  ): StaffRolesConnection
+  id: UUID!
+  isActive: Boolean!
   lastSignInAt: Datetime
+  ledAreasCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: AreasFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [AreasOrderBy!]
+  ): AreasConnection
+  ledProgramsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ProgramsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [ProgramsOrderBy!]
+  ): ProgramsConnection
+  member: Members
+  memberId: UUID
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  phone: String
+  recordedAttendanceCheckinsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: AttendanceCheckinsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [AttendanceCheckinsOrderBy!]
+  ): AttendanceCheckinsConnection
+  recordedAttendanceCountsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: AttendanceCountsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [AttendanceCountsOrderBy!]
+  ): AttendanceCountsConnection
+  staffRolesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: StaffRolesFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [StaffRolesOrderBy!]
+  ): StaffRolesConnection
+  updatedAt: Datetime!
 }
 
 type StaffConnection {
@@ -2665,51 +2894,51 @@ type StaffEdge {
 }
 
 input StaffFilter {
-  id: UUIDFilter
-  fullName: StringFilter
-  phone: StringFilter
-  memberId: UUIDFilter
-  isActive: BooleanFilter
-  createdAt: DatetimeFilter
-  updatedAt: DatetimeFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [StaffFilter!]
+  createdAt: DatetimeFilter
+  fullName: StringFilter
+  id: UUIDFilter
+  isActive: BooleanFilter
+  memberId: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: StaffFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [StaffFilter!]
-
-  """Negates a filter"""
-  not: StaffFilter
+  phone: StringFilter
+  updatedAt: DatetimeFilter
 }
 
 input StaffOrderBy {
-  id: OrderByDirection
-  fullName: OrderByDirection
-  phone: OrderByDirection
-  memberId: OrderByDirection
-  isActive: OrderByDirection
   createdAt: OrderByDirection
+  fullName: OrderByDirection
+  id: OrderByDirection
+  isActive: OrderByDirection
+  memberId: OrderByDirection
+  phone: OrderByDirection
   updatedAt: OrderByDirection
 }
 
 type StaffRoles implements Node {
+  department: Departments
+  departmentId: UUID
+  grantedAt: Datetime!
+  grantedBy: UUID
+  grantedByStaff: Staff
+  id: UUID!
+
   """Globally Unique Record Identifier"""
   nodeId: ID!
-  id: UUID!
-  staffId: UUID!
   role: AppRole!
-  departmentId: UUID
-  grantedBy: UUID
-  grantedAt: Datetime!
   staff: Staff
-  department: Departments
-  grantedByStaff: Staff
+  staffId: UUID!
 }
 
 type StaffRolesConnection {
@@ -2731,35 +2960,34 @@ type StaffRolesEdge {
 }
 
 input StaffRolesFilter {
-  id: UUIDFilter
-  staffId: UUIDFilter
-  role: AppRoleFilter
-  departmentId: UUIDFilter
-  grantedBy: UUIDFilter
-  grantedAt: DatetimeFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [StaffRolesFilter!]
+  departmentId: UUIDFilter
+  grantedAt: DatetimeFilter
+  grantedBy: UUIDFilter
+  id: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: StaffRolesFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [StaffRolesFilter!]
-
-  """Negates a filter"""
-  not: StaffRolesFilter
+  role: AppRoleFilter
+  staffId: UUIDFilter
 }
 
 input StaffRolesInsertInput {
-  id: UUID
-  staffId: UUID
-  role: AppRole
   departmentId: UUID
-  grantedBy: UUID
   grantedAt: Datetime
+  grantedBy: UUID
+  id: UUID
+  role: AppRole
+  staffId: UUID
 }
 
 type StaffRolesInsertResponse {
@@ -2771,19 +2999,19 @@ type StaffRolesInsertResponse {
 }
 
 input StaffRolesOrderBy {
-  id: OrderByDirection
-  staffId: OrderByDirection
-  role: OrderByDirection
   departmentId: OrderByDirection
-  grantedBy: OrderByDirection
   grantedAt: OrderByDirection
+  grantedBy: OrderByDirection
+  id: OrderByDirection
+  role: OrderByDirection
+  staffId: OrderByDirection
 }
 
 input StaffUpdateInput {
   fullName: String
-  phone: String
-  memberId: UUID
   isActive: Boolean
+  memberId: UUID
+  phone: String
 }
 
 type StaffUpdateResponse {
@@ -2877,18 +3105,19 @@ input UUIDListFilter {
 }
 
 type VisitorFollowups implements Node {
+  assignedStaff: Staff
+  assignedTo: UUID
+  createdAt: Datetime!
+  dueOn: Date
+  id: UUID!
+  member: Members
+  memberId: UUID!
+
   """Globally Unique Record Identifier"""
   nodeId: ID!
-  id: UUID!
-  memberId: UUID!
-  assignedTo: UUID
-  status: String!
   notes: String
-  dueOn: Date
-  createdAt: Datetime!
+  status: String!
   updatedAt: Datetime!
-  member: Members
-  assignedStaff: Staff
 }
 
 type VisitorFollowupsConnection {
@@ -2902,36 +3131,35 @@ type VisitorFollowupsEdge {
 }
 
 input VisitorFollowupsFilter {
-  id: UUIDFilter
-  memberId: UUIDFilter
-  assignedTo: UUIDFilter
-  status: StringFilter
-  notes: StringFilter
-  dueOn: DateFilter
-  createdAt: DatetimeFilter
-  updatedAt: DatetimeFilter
-  nodeId: IDFilter
-
   """
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [VisitorFollowupsFilter!]
+  assignedTo: UUIDFilter
+  createdAt: DatetimeFilter
+  dueOn: DateFilter
+  id: UUIDFilter
+  memberId: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: VisitorFollowupsFilter
+  notes: StringFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [VisitorFollowupsFilter!]
-
-  """Negates a filter"""
-  not: VisitorFollowupsFilter
+  status: StringFilter
+  updatedAt: DatetimeFilter
 }
 
 input VisitorFollowupsInsertInput {
-  memberId: UUID
   assignedTo: UUID
-  status: String
-  notes: String
   dueOn: Date
+  memberId: UUID
+  notes: String
+  status: String
 }
 
 type VisitorFollowupsInsertResponse {
@@ -2943,21 +3171,21 @@ type VisitorFollowupsInsertResponse {
 }
 
 input VisitorFollowupsOrderBy {
+  assignedTo: OrderByDirection
+  createdAt: OrderByDirection
+  dueOn: OrderByDirection
   id: OrderByDirection
   memberId: OrderByDirection
-  assignedTo: OrderByDirection
-  status: OrderByDirection
   notes: OrderByDirection
-  dueOn: OrderByDirection
-  createdAt: OrderByDirection
+  status: OrderByDirection
   updatedAt: OrderByDirection
 }
 
 input VisitorFollowupsUpdateInput {
   assignedTo: UUID
-  status: String
-  notes: String
   dueOn: Date
+  notes: String
+  status: String
 }
 
 type VisitorFollowupsUpdateResponse {

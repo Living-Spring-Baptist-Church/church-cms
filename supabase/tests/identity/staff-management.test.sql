@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(130);
+select plan(138);
 
 set local session_replication_role = replica;
 delete from public.staff_roles;

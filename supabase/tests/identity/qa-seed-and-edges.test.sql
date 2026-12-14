@@ -10,13 +10,13 @@ select plan(31);
 
 select is(
   (select count(*) from public.staff where is_active),
-  7::bigint,
-  'should seed seven active staff members'
+  8::bigint,
+  'should seed eight active staff members, one per role'
 );
 
 select is(
   (select count(*) from public.staff as staff join auth.users on auth.users.id = staff.id where auth.users.email like '%@demo.church'),
-  7::bigint,
+  8::bigint,
   'should key every seeded staff member to an auth user on the fake demo.church domain'
 );
 
@@ -29,7 +29,7 @@ select is(
 
 select is(
   (select array_agg(staff_role.role order by auth.users.email) from public.staff_roles as staff_role join auth.users on auth.users.id = staff_role.staff_id),
-  array['content_editor', 'department_head', 'pastor', 'secretary', 'super_admin', 'treasurer', 'usher']::public.app_role[],
+  array['area_leader', 'content_editor', 'department_head', 'pastor', 'secretary', 'super_admin', 'treasurer', 'usher']::public.app_role[],
   'should give each seeded demo account exactly its own role'
 );
 

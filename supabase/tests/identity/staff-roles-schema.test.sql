@@ -51,8 +51,8 @@ values
 
 select is(
   (select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid = 'public.app_role'::regtype),
-  array['super_admin', 'pastor', 'treasurer', 'secretary', 'usher', 'department_head', 'content_editor'],
-  'should define app_role with the seven roles of the permission matrix'
+  array['super_admin', 'pastor', 'treasurer', 'secretary', 'usher', 'department_head', 'content_editor', 'area_leader'],
+  'should define app_role with the eight roles of the permission matrix (area_leader added in LBC-27)'
 );
 
 select columns_are('public', 'departments', array['id', 'name', 'is_childrens_ministry', 'archived_at'], 'should give departments exactly the system design columns');

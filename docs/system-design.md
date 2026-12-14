@@ -44,7 +44,7 @@ erDiagram
 | Area | Tables | PRD |
 | --- | --- | --- |
 | Identity & access | `staff`, `staff_roles`, `departments` | SET-02, roles matrix |
-| Congregation | `households`, `members`, `member_departments`, `visitor_followups`, `services`, `attendance_counts`, `attendance_checkins`, `programs`, `program_participants` | MEM, ATT, PRG |
+| Congregation | `households`, `areas`, `members`, `member_departments`, `visitor_followups`, `services`, `attendance_counts`, `attendance_checkins`, `programs`, `program_participants` | MEM, ATT, PRG |
 | Finance | `accounts`, `ledger_entries`, `cash_counts`, `deposits`, `pledges`, `expenses`, `business_units`, `statement_lines`, `financial_periods` | FIN |
 | Content | `content_items`, `sermons` | CNT |
 | Messaging | `message_templates`, `message_outbox` | MSG |
@@ -57,7 +57,8 @@ Supabase Auth owns passwords and two-factor secrets in its own `auth.users` tabl
 ```sql
 create type app_role as enum (
   'super_admin', 'pastor', 'treasurer', 'secretary',
-  'usher', 'department_head', 'content_editor'
+  'usher', 'department_head', 'content_editor',
+  'area_leader'                       -- added in LBC-27 (MEM-06)
 );
 
 create table departments (
@@ -113,9 +114,21 @@ create table households (
   archived_at timestamptz
 );
 
+create table areas (               -- MEM-06 (LBC-27): the area membership registration sheet
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,        -- "North Area"
+  location text not null,
+  leader_staff_id uuid references staff(id),  -- Deacon or Deaconess in charge (an area leader)
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  archived_at timestamptz
+);
+
 create table members (
   id uuid primary key default gen_random_uuid(),
   household_id uuid references households(id),
+  area_id uuid references areas(id),           -- at most one area (MEM-06)
+  membership_number text,           -- assigned by the church, typed by the secretary; unique ignoring case when present (MEM-06)
   first_name text not null,
   last_name text not null,
   phone text, email text,
@@ -497,6 +510,8 @@ using (status = 'published' and publish_at <= now()
 
 **Households (LBC-42, to be confirmed by the church).** Super admin and pastor see every household, archived included. The secretary sees a household when it has no members yet (so she can create one) or contains at least one person she may see; a household holding only youth or other minors she may not read stays hidden, so its address does not leak. Heads, ushers and the treasurer see no households.
 
+**Areas and area leaders (MEM-06, LBC-27).** Every staff role reads `areas` (name and location, like departments); super admin and secretary create them and edit their name and location; nobody deletes them (area names are unique ignoring case). `areas.leader_staff_id` names the Deacon or Deaconess in charge and the `area_leader` role is unscoped in `staff_roles`. Choosing a leader decides who reads which members, so only a super admin may set or change it, and only to active staff holding `area_leader` (trigger `areas_guard_leader`, AUTH_FORBIDDEN or VALIDATION_FAILED). `private.led_area_ids()` returns the active areas the caller leads while holding a usable `area_leader` role. An area leader reads the non-archived adults of those areas (`members_select_area_leader`) and their department links, and nothing else: no minors, households, follow-ups, attendance, `member_names` or finance. Not a two-factor role. The membership number is trimmed, blank becomes null, and a trigger raises `VALIDATION_FAILED` (format) or `MEMBER_NUMBER_TAKEN` (in use, ignoring case) before the check constraint and partial unique index; an advisory lock per number turns a concurrent duplicate into `MEMBER_NUMBER_TAKEN` too. `area_id` and `membership_number` are set by super admin and secretary only (trigger `members_guard_office_fields`, AUTH_FORBIDDEN), so the head of a children's ministry cannot change them on their children.
+
 Every policy gets a pgTAP test per role: "an usher cannot read `ledger_entries`", "a department head sees only their department".
 
 ## Audit trail
@@ -563,7 +578,8 @@ comment on schema public is e'@graphql({"inflect_names": true})';
 
 | Operation | Kind | Backed by | PRD |
 | --- | --- | --- | --- |
-| `membersCollection` | Query | `members` + RLS | MEM-01, MEM-04 |
+| `membersCollection` | Query | `members` + RLS | MEM-01 |
+| `listMembers(pSearch, pStatus, pDepartmentId, pAreaId, pIncludeArchived)` | Query | stable `security invoker` function over `members` + RLS: name, membership number or phone search (local `024...` matches stored `+23324...`), status, department (auxiliary), area and archived filters; 30 rows a page, ordered by last name, first name, id (LBC-27) | MEM-04, MEM-06 |
 | `registerChild(firstName, lastName, departmentId, ...)` | Mutation | function: creates a child and links the children's ministry department in one step (LBC-42) | MEM-01 |
 | `convertVisitorToMember(memberId)` | Mutation | function | MEM-02 |
 | `recordAttendanceCounts(serviceId, ...)` | Mutation | function (upsert, one per service) | ATT-02 |

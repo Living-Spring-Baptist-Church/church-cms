@@ -6,6 +6,7 @@ export const STAFF_ROLES = [
   "usher",
   "department_head",
   "content_editor",
+  "area_leader",
 ] as const;
 
 export type StaffRoleName = (typeof STAFF_ROLES)[number];
@@ -32,6 +33,25 @@ export const FINANCE_ROLES: readonly StaffRoleName[] = ["super_admin", "pastor",
 
 /** SET-02: only a super admin manages staff and settings. */
 export const SUPER_ADMIN_ROLES: readonly StaffRoleName[] = ["super_admin"];
+
+/**
+ * MEM-04 (LBC-27): who opens the member list. Usher and treasurer hold names-only access through other screens
+ * (member_names), and the database gives them an empty list, so the list is not theirs.
+ */
+export const MEMBER_LIST_ROLES: readonly StaffRoleName[] = [
+  "super_admin",
+  "pastor",
+  "secretary",
+  "department_head",
+  "area_leader",
+];
+
+/** Roles whose RLS lets them read archived member records (MEM-05, LBC-42), so they get "Show archived". */
+export const ARCHIVED_MEMBER_ROLES: readonly StaffRoleName[] = [
+  "super_admin",
+  "pastor",
+  "secretary",
+];
 
 /** The one role that is held for a department, so granting it needs a department. */
 export const DEPARTMENT_SCOPED_ROLE: StaffRoleName = "department_head";

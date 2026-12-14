@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { FINANCE_ROLES, filterByRoles, hasRole, type StaffRoleName } from "./roles";
+import {
+  ARCHIVED_MEMBER_ROLES,
+  FINANCE_ROLES,
+  MEMBER_LIST_ROLES,
+  filterByRoles,
+  hasRole,
+  type StaffRoleName,
+} from "./roles";
 
 describe("hasRole", () => {
   it("should be true when a held role is in the allowed list", () => {
@@ -19,6 +26,29 @@ describe("hasRole", () => {
 describe("FINANCE_ROLES", () => {
   it("should allow the pastor, the treasurer and the super admin to see finance", () => {
     expect(FINANCE_ROLES).toEqual(["super_admin", "pastor", "treasurer"]);
+  });
+});
+
+describe("MEMBER_LIST_ROLES", () => {
+  it("should let leadership, the office, department heads and area leaders open the member list", () => {
+    expect(MEMBER_LIST_ROLES).toEqual([
+      "super_admin",
+      "pastor",
+      "secretary",
+      "department_head",
+      "area_leader",
+    ]);
+  });
+
+  it("should keep the usher, the treasurer and the content editor off the member list", () => {
+    expect(hasRole(["usher", "treasurer", "content_editor"], MEMBER_LIST_ROLES)).toBe(false);
+  });
+});
+
+describe("ARCHIVED_MEMBER_ROLES", () => {
+  it("should offer archived records only to the roles the database lets read them", () => {
+    expect(ARCHIVED_MEMBER_ROLES).toEqual(["super_admin", "pastor", "secretary"]);
+    expect(hasRole(["department_head", "area_leader"], ARCHIVED_MEMBER_ROLES)).toBe(false);
   });
 });
 

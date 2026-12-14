@@ -4,6 +4,7 @@ export { formatMoney } from "#helpers/money.utils";
 export { Icon, ICON_NAMES, type IconName, type IconProps } from "#icons/icon";
 
 export { Alert, alertVariants, type AlertProps } from "#primitives/alert/alert";
+export { Badge, badgeVariants, type BadgeProps, type BadgeVariant } from "#primitives/badge/badge";
 export { Button, buttonVariants, type ButtonProps } from "#primitives/button/button";
 export { Card, type CardProps } from "#primitives/card/card";
 export { CardContent, type CardContentProps } from "#primitives/card/card-content";
@@ -15,6 +16,13 @@ export { Input, type InputProps } from "#primitives/input/input";
 export { Label, type LabelProps } from "#primitives/label/label";
 export { Sheet, type SheetProps } from "#primitives/sheet/sheet";
 export { Skeleton, type SkeletonProps } from "#primitives/skeleton/skeleton";
+export { Table, type TableProps } from "#primitives/table/table";
+export { TableBody, type TableBodyProps } from "#primitives/table/table-body";
+export { TableCaption, type TableCaptionProps } from "#primitives/table/table-caption";
+export { TableCell, type TableCellProps } from "#primitives/table/table-cell";
+export { TableHead, type TableHeadProps } from "#primitives/table/table-head";
+export { TableHeader, type TableHeaderProps } from "#primitives/table/table-header";
+export { TableRow, type TableRowProps } from "#primitives/table/table-row";
 
 export {
   CheckboxGroupField,

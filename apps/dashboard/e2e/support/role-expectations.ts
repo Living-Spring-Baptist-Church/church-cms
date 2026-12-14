@@ -39,7 +39,7 @@ export type RoleExpectation = {
 export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> = {
   usher: {
     roleLabel: "Usher",
-    modules: ["Overview", "Members", "Attendance", "Check-in"],
+    modules: ["Overview", "Attendance", "Check-in"],
     cards: ["Last Sunday's attendance"],
     quickActions: ["Record attendance"],
   },
@@ -87,7 +87,7 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
   },
   treasurer: {
     roleLabel: "Treasurer",
-    modules: ["Overview", "Members", "Finance", "Reports"],
+    modules: ["Overview", "Finance", "Reports"],
     cards: [],
     quickActions: ["Record offering"],
   },
@@ -114,6 +114,12 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
   contentEditor: {
     roleLabel: "Content editor",
     modules: ["Overview", "Events", "Content"],
+    cards: [],
+    quickActions: [],
+  },
+  areaLeader: {
+    roleLabel: "Area leader",
+    modules: ["Overview", "Members"],
     cards: [],
     quickActions: [],
   },

@@ -12,13 +12,16 @@ values
   ('00000000-0000-0000-0000-000000000000', '10000000-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'secretary@demo.church', now(), now(), now()),
   ('00000000-0000-0000-0000-000000000000', '10000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'usher@demo.church', now(), now(), now()),
   ('00000000-0000-0000-0000-000000000000', '10000000-0000-4000-8000-000000000006', 'authenticated', 'authenticated', 'department-head@demo.church', now(), now(), now()),
-  ('00000000-0000-0000-0000-000000000000', '10000000-0000-4000-8000-000000000007', 'authenticated', 'authenticated', 'content-editor@demo.church', now(), now(), now());
+  ('00000000-0000-0000-0000-000000000000', '10000000-0000-4000-8000-000000000007', 'authenticated', 'authenticated', 'content-editor@demo.church', now(), now(), now()),
+  ('00000000-0000-0000-0000-000000000000', '10000000-0000-4000-8000-000000000020', 'authenticated', 'authenticated', 'area-leader@demo.church', now(), now(), now());
 
 insert into public.departments (id, name, is_childrens_ministry)
 values
   ('20000000-0000-4000-8000-000000000001', 'Choir', false),
   ('20000000-0000-4000-8000-000000000002', 'Youth', false),
-  ('20000000-0000-4000-8000-000000000003', 'Children''s Ministry', true);
+  ('20000000-0000-4000-8000-000000000003', 'Children''s Ministry', true),
+  ('20000000-0000-4000-8000-000000000004', 'MENS', false),
+  ('20000000-0000-4000-8000-000000000005', 'WMU', false);
 
 insert into public.staff (id, full_name)
 values
@@ -28,7 +31,8 @@ values
   ('10000000-0000-4000-8000-000000000004', 'Demo Secretary'),
   ('10000000-0000-4000-8000-000000000005', 'Demo Usher'),
   ('10000000-0000-4000-8000-000000000006', 'Demo Department Head'),
-  ('10000000-0000-4000-8000-000000000007', 'Demo Content Editor');
+  ('10000000-0000-4000-8000-000000000007', 'Demo Content Editor'),
+  ('10000000-0000-4000-8000-000000000020', 'Demo Area Leader');
 
 -- The first super admin has no granter; every other role is granted by that super admin.
 insert into public.staff_roles (staff_id, role, department_id, granted_by)
@@ -39,10 +43,12 @@ values
   ('10000000-0000-4000-8000-000000000004', 'secretary', null, '10000000-0000-4000-8000-000000000001'),
   ('10000000-0000-4000-8000-000000000005', 'usher', null, '10000000-0000-4000-8000-000000000001'),
   ('10000000-0000-4000-8000-000000000006', 'department_head', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001'),
-  ('10000000-0000-4000-8000-000000000007', 'content_editor', null, '10000000-0000-4000-8000-000000000001');
+  ('10000000-0000-4000-8000-000000000007', 'content_editor', null, '10000000-0000-4000-8000-000000000001'),
+  ('10000000-0000-4000-8000-000000000020', 'area_leader', null, '10000000-0000-4000-8000-000000000001');
 
 -- Congregation fixture (LBC-26): a handful of fake people for manual testing and the seed sanity test.
--- The full demo congregation of about 300 members arrives with LBC-37. All names, numbers and addresses are invented.
+-- LBC-27 adds 36 generated adults below; the full demo congregation of about 300 members arrives with LBC-37.
+-- All names, numbers and addresses are invented.
 insert into public.households (id, name, address)
 values
   ('30000000-0000-4000-8000-000000000001', 'The Mensah Family', '12 Demo Street, Accra'),
@@ -71,6 +77,80 @@ values
   ('40000000-0000-4000-8000-000000000005', '20000000-0000-4000-8000-000000000002'),
   ('40000000-0000-4000-8000-000000000007', '20000000-0000-4000-8000-000000000001'),
   ('40000000-0000-4000-8000-000000000007', '20000000-0000-4000-8000-000000000002');
+
+-- Member list fixture (LBC-27): 36 more fake adults, so the 30 row pages of the member list have a second page for
+-- the secretary, the Choir head sees a dozen people, and every status appears. Generated from fixed lists, so every
+-- reset gives the same rows. Numbers 9, 18, 27 and 36 are visitors, 7, 14, 21 and 28 inactive, 17 transferred and
+-- archived, 35 deceased; multiples of 3 sing in the Choir and multiples of 4 serve in Youth (12, 24 and 36 in both).
+insert into public.members (
+  id, first_name, last_name, phone, email, date_of_birth, gender, marital_status, status, first_visit_on, joined_on,
+  archived_at
+)
+select
+  ('40000000-0000-4000-8000-' || lpad((100 + generated.position)::text, 12, '0'))::uuid,
+  names.first_name,
+  names.last_name,
+  '+233' || (array['24', '20', '55'])[generated.position % 3 + 1] || lpad((1000000 + generated.position)::text, 7, '0'),
+  lower(names.first_name || '.' || names.last_name || generated.position) || '@example.org',
+  date '1960-01-01' + generated.position * 200,
+  case when generated.position % 2 = 1 then 'female' else 'male' end,
+  (array['single', 'married', 'widowed'])[generated.position % 3 + 1],
+  case
+    when generated.position = 35 then 'deceased'
+    when generated.position = 17 then 'transferred'
+    when generated.position % 9 = 0 then 'visitor'
+    when generated.position % 7 = 0 then 'inactive'
+    else 'active'
+  end::public.member_status,
+  case when generated.position % 9 = 0 then date '2025-01-05' + generated.position end,
+  case when generated.position % 9 <> 0 then date '2015-01-04' + generated.position * 30 end,
+  case when generated.position = 17 then timestamptz '2025-06-01 09:00:00+00' end
+from generate_series(1, 36) as generated (position)
+cross join lateral (
+  select
+    (array['Akua', 'Kwabena', 'Adwoa', 'Kwaku', 'Afua', 'Kwasi', 'Efua', 'Kobina', 'Aba', 'Ekow', 'Araba', 'Fiifi'])[(generated.position - 1) % 12 + 1] as first_name,
+    (array['Appiah', 'Ansah', 'Ofori', 'Addo', 'Agyeman', 'Amoah', 'Quaye', 'Tetteh', 'Badu'])[(generated.position - 1) % 9 + 1] as last_name
+) as names;
+
+insert into public.member_departments (member_id, department_id)
+select ('40000000-0000-4000-8000-' || lpad((100 + generated.position)::text, 12, '0'))::uuid, departments.id
+from generate_series(1, 36) as generated (position)
+join public.departments
+  on (departments.name = 'Choir' and generated.position % 3 = 0)
+  or (departments.name = 'Youth' and generated.position % 4 = 0);
+
+-- Areas and auxiliaries (MEM-06, LBC-27): three invented areas in invented places. The demo area leader leads the
+-- North Demo Area only. The existing Youth department doubles as the YOUTH auxiliary; MENS and WMU are added above.
+insert into public.areas (id, name, location, leader_staff_id)
+values
+  ('70000000-0000-4000-8000-000000000001', 'North Demo Area', 'Sample Junction, Demo Town', '10000000-0000-4000-8000-000000000020'),
+  ('70000000-0000-4000-8000-000000000002', 'East Demo Area', 'Example Market, Demo Town', null),
+  ('70000000-0000-4000-8000-000000000003', 'West Demo Area', 'Placeholder Estate, Demo Town', null);
+
+-- North holds Kwame and Ama (adults), the child Kofi and the archived Akosua, so the area leader's list shows the
+-- rule: adults only, never archived. The generated people go round the three areas; every fifth has no
+-- membership number, the others a four digit number with leading zeros.
+update public.members
+set area_id = '70000000-0000-4000-8000-000000000001'
+where id in (
+  '40000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000002',
+  '40000000-0000-4000-8000-000000000003', '40000000-0000-4000-8000-000000000008'
+);
+
+update public.members
+set
+  area_id = ('70000000-0000-4000-8000-' || lpad((generated.position % 3 + 1)::text, 12, '0'))::uuid,
+  membership_number = case when generated.position % 5 <> 0 then lpad(generated.position::text, 4, '0') end
+from generate_series(1, 36) as generated (position)
+where members.id = ('40000000-0000-4000-8000-' || lpad((100 + generated.position)::text, 12, '0'))::uuid;
+
+-- Men (even numbers) one in three in MENS, women (odd numbers) one in three in WMU.
+insert into public.member_departments (member_id, department_id)
+select ('40000000-0000-4000-8000-' || lpad((100 + generated.position)::text, 12, '0'))::uuid, departments.id
+from generate_series(1, 36) as generated (position)
+join public.departments
+  on (departments.name = 'MENS' and generated.position % 2 = 0 and generated.position % 3 = 1)
+  or (departments.name = 'WMU' and generated.position % 2 = 1 and generated.position % 3 = 2);
 
 insert into public.visitor_followups (id, member_id, assigned_to, status, notes, due_on)
 values

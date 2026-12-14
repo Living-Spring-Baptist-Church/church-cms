@@ -5,7 +5,7 @@
 
 begin;
 
-select plan(251);
+select plan(283);
 
 -- Fixture: start from an empty identity model so the demo seed cannot influence the results.
 set local session_replication_role = replica;
@@ -75,7 +75,7 @@ select is(
 
 select is(
   pg_temp.as_actor('authenticated', staff_id, 'select * from public.staff'),
-  case when not is_active then 0 when role = 'super_admin' then 15 else 1 end::bigint,
+  case when not is_active then 0 when role = 'super_admin' then (select count(*) from actors) else 1 end::bigint,
   format('should show %s the staff rows they may see', label)
 ) from actors order by label;
 
@@ -87,13 +87,13 @@ select is(
 
 select is(
   pg_temp.as_actor('authenticated', staff_id, format('select * from public.staff where id <> %L', staff_id)),
-  case when is_active and role = 'super_admin' then 14 else 0 end::bigint,
+  case when is_active and role = 'super_admin' then (select count(*) - 1 from actors) else 0 end::bigint,
   format('should hide other staff profiles from %s unless super admin', label)
 ) from actors order by label;
 
 select is(
   pg_temp.as_actor('authenticated', staff_id, 'select * from public.staff_roles'),
-  case when not is_active then 0 when role = 'super_admin' then 14 when role is null then 0 else 1 end::bigint,
+  case when not is_active then 0 when role = 'super_admin' then (select count(*) from actors where role is not null) when role is null then 0 else 1 end::bigint,
   format('should show %s the staff_roles rows they may see', label)
 ) from actors order by label;
 
@@ -150,7 +150,7 @@ select throws_ok(
 
 select is(
   pg_temp.as_actor('authenticated', staff_id, $$update public.staff set phone = 'demo'$$),
-  case when is_active and role = 'super_admin' then 15 else 0 end::bigint,
+  case when is_active and role = 'super_admin' then (select count(*) from actors) else 0 end::bigint,
   format('should let only an active super admin update staff (%s)', label)
 ) from actors order by label;
 

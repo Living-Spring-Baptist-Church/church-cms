@@ -95,6 +95,7 @@ export const AUTH_COPY = {
     usher: "Usher",
     department_head: "Department head",
     content_editor: "Content editor",
+    area_leader: "Area leader",
   },
   errors: {
     heading: "Something went wrong",

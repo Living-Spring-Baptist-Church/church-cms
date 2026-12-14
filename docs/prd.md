@@ -39,23 +39,26 @@ Access is role-based: every staff account gets one or more roles, and each role 
 | Secretary / Admin | Church office staff | Manage member and visitor records, programs, messaging |
 | Usher / Attendance | Ushers, service team | Record attendance only |
 | Department Head | Choir, youth, children, etc. | View and manage their own department's members and programs |
+| Area Leader | Deacon or Deaconess in charge of an area | View the adult members of their own area to follow them up |
 | Content / Media Team | Media unit, communications volunteers | Publish sermons, announcements, weekly activities, quote of the week, church history |
 
 **Permission matrix** (V = view, E = create/edit, A = approve, - = no access)
 
-| Module | Super Admin | Pastor | Treasurer | Secretary | Usher | Dept Head |
-| --- | --- | --- | --- | --- | --- | --- |
-| Members & visitors | E | V (archived too) | V (names only) | E | V (names only) | V (own dept) |
-| Attendance | E | V | - | E | E | V (own dept) |
-| Programs | E | V | - | E | - | E (own dept) |
-| Offerings, tithes, pledges | V | V | E | - | - | - |
-| Expenses | V | A | E | - | - | - |
-| Business revenue | V | V | E | - | - | - |
-| Messaging | E | E | - | E | - | E (own dept) |
-| Reports & analytics | V | V | V (finance) | V (non-finance) | - | V (own dept) |
-| Audit trail | V | V | - | - | - | - |
-| Settings & users | E | - | - | - | - | - |
-| Public content (Content Team: E) | E | E | - | E | - | E (own dept events) |
+"V (names only)" for Members means name pickers on other screens (attendance, finance), not the member list.
+
+| Module | Super Admin | Pastor | Treasurer | Secretary | Usher | Dept Head | Area Leader |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Members & visitors | E | V (archived too) | V (names only) | E | V (names only) | V (own dept) | V (own area, adults only) |
+| Attendance | E | V | - | E | E | V (own dept) | - |
+| Programs | E | V | - | E | - | E (own dept) | - |
+| Offerings, tithes, pledges | V | V | E | - | - | - | - |
+| Expenses | V | A | E | - | - | - | - |
+| Business revenue | V | V | E | - | - | - | - |
+| Messaging | E | E | - | E | - | E (own dept) | - |
+| Reports & analytics | V | V | V (finance) | V (non-finance) | - | V (own dept) | - |
+| Audit trail | V | V | - | - | - | - | - |
+| Settings & users | E | - | - | - | - | - | - |
+| Public content (Content Team: E) | E | E | - | E | - | E (own dept events) | - |
 
 Two safety rules apply everywhere: nobody can approve their own expense, and nobody, including Super Admin, can edit or delete audit trail entries.
 
@@ -117,8 +120,9 @@ Each requirement has an ID (e.g. MEM-01) so designs, tickets and tests can point
 - MEM-01: Create, view, edit and archive member records: name, phone, email, address, date of birth, gender, marital status, department(s), join date, status (active, inactive, transferred, deceased).
 - MEM-02: Register visitors with first-visit date and follow-up status; convert a visitor to a member without retyping.
 - MEM-03: Group members into households and departments.
-- MEM-04: Search and filter by name, phone, department, status; bulk import from CSV (for the initial migration).
+- MEM-04: Search and filter by name, phone, membership number, department (auxiliary), area and status; bulk import from CSV (for the initial migration).
 - MEM-05: Records are archived, never hard-deleted, so history and giving links survive.
+- MEM-06: Each member can have a membership number assigned by the church (typed by the Secretary, unique when present, may be blank) and belong to one area. An area has a name, a location and a Deacon or Deaconess in charge (an Area Leader). The member list follows the church's area membership registration sheet: name, gender, contact number, membership number, auxiliary (department, e.g. MENS, WMU, YOUTH) and area (owner decision, 10 Dec 2026, LBC-27).
 - ATT-01: Create a service or event (date, type, e.g. Sunday first service).
 - ATT-02: Record attendance either as headcount (men, women, children, visitors) or per person check-in.
 - ATT-03: Attendance can be recorded on a phone in under 2 minutes.

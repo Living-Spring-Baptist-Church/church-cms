@@ -20,7 +20,12 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { buildClientSchema, getIntrospectionQuery, printSchema } from "graphql";
+import {
+  buildClientSchema,
+  getIntrospectionQuery,
+  lexicographicSortSchema,
+  printSchema,
+} from "graphql";
 
 // The public site reads as anon. Dashboard operations are typed against what a signed-in staff
 // member can call, because functions such as logAuditEvent are granted to authenticated only.
@@ -106,7 +111,9 @@ function extractIntrospection(psqlOutput) {
 }
 
 function writeSchema(introspection, schemaFile) {
-  const sdl = printSchema(buildClientSchema(introspection));
+  // Sorted, because pg_graphql does not return fields in a stable order (computed fields such as Staff.email
+  // swap places between resets), which would make codegen:check fail at random.
+  const sdl = printSchema(lexicographicSortSchema(buildClientSchema(introspection)));
   mkdirSync(dirname(schemaFile), { recursive: true });
   writeFileSync(schemaFile, `${sdl}\n`);
   console.log(`Wrote ${schemaFile}`);
