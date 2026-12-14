@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Button, PageState } from "@lbc/ui";
@@ -6,6 +7,8 @@ import { AUTH_COPY } from "@core/copy/auth.copy";
 import { ROUTES } from "@core/data/routes.data";
 import { STATE_PAGE_MAIN_CLASS_NAME } from "@core/data/shell.data";
 import { GoBackButton } from "@features/shell/components/go-back-button/go-back-button";
+
+export const metadata: Metadata = { title: AUTH_COPY.errors.notFoundHeading };
 
 export default function NotFoundPage() {
   return (

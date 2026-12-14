@@ -40,4 +40,13 @@ describe("GoBackButton", () => {
     expect(router.push).toHaveBeenCalledWith("/");
     expect(router.back).not.toHaveBeenCalled();
   });
+
+  it("should go back one page only when clicked twice", async () => {
+    setHistoryLength(3);
+    render(<GoBackButton />);
+
+    await userEvent.dblClick(screen.getByRole("button", { name: "Go back" }));
+
+    expect(router.back).toHaveBeenCalledTimes(1);
+  });
 });
