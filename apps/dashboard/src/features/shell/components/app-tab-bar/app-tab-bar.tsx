@@ -6,11 +6,10 @@ import { cn, Icon, Sheet } from "@lbc/ui";
 
 import { SHELL_COPY } from "@core/copy/shell.copy";
 import type { TabBarModules } from "@core/types/navigation.types";
-import { AccountPanel } from "@features/shell/components/account-panel/account-panel";
+import { ShellSignOutButton } from "@features/shell/components/shell-sign-out-button/shell-sign-out-button";
 import { AppNavItem } from "@features/shell/components/app-nav-item/app-nav-item";
 
 type AppTabBarProps = {
-  staffName: string;
   /** The role's modules, split into the tab bar and the More sheet. */
   modules: TabBarModules;
   signOut: () => Promise<void>;
@@ -21,9 +20,9 @@ const MORE_BUTTON_CLASS_NAME =
 
 /**
  * Phone navigation: a bar fixed to the bottom edge with the first modules and a More button. More
- * opens a sheet with the remaining modules and the account, the one animated part of the shell.
+ * opens a sheet with the remaining modules and sign out, the one animated part of the shell.
  */
-export function AppTabBar({ staffName, modules, signOut }: AppTabBarProps) {
+export function AppTabBar({ modules, signOut }: AppTabBarProps) {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const closeMore = () => {
     setIsMoreOpen(false);
@@ -82,12 +81,7 @@ export function AppTabBar({ staffName, modules, signOut }: AppTabBarProps) {
           </nav>
         ) : null}
         <div className="mt-2 border-t border-border pt-2">
-          <AccountPanel
-            staffName={staffName}
-            signOut={signOut}
-            placement="sheet"
-            onNavigate={closeMore}
-          />
+          <ShellSignOutButton signOut={signOut} placement="sheet" />
         </div>
       </Sheet>
     </>
