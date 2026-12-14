@@ -17,6 +17,7 @@ export const MEMBERS_COPY = {
     regionLabel: "Search and filter members",
     label: "Search",
     hint: "Name, phone (for example 024...) or membership number",
+    placeholder: "Search members",
     submit: "Search",
     pending: "Loading results",
   },
@@ -37,10 +38,6 @@ export const MEMBERS_COPY = {
   statusLabels: MEMBER_STATUS_LABELS,
   archived: "Archived",
   columns: {
-    rowNumber: "S/N",
-    rowNumberSpoken: "Row number",
-    rowNumberOf: (rowNumber: number) => `S/N ${String(rowNumber)}`,
-    rowNumberSpokenOf: (rowNumber: number) => `Row number ${String(rowNumber)}`,
     name: "Name",
     gender: "Gender",
     contact: "Contact number",
@@ -55,20 +52,17 @@ export const MEMBERS_COPY = {
   notRecorded: "Not recorded",
   noAuxiliary: "None",
   auxiliarySeparator: ", ",
-  shownRows: {
-    found: (total: number) => (total === 1 ? "1 person found" : `${String(total)} people found`),
-    range: (firstRow: number, lastRow: number) =>
-      `Showing ${String(firstRow)} to ${String(lastRow)}`,
-    rangeOfTotal: (firstRow: number, lastRow: number, total: number) =>
-      `Showing ${String(firstRow)} to ${String(lastRow)} of ${String(total)}`,
-  },
+  shownRows: (firstRow: number, lastRow: number, total: number) =>
+    `Showing ${String(firstRow)} to ${String(lastRow)} of ${String(total)} ${total === 1 ? "entry" : "entries"}`,
   empty: "No members match your search and filters.",
   emptyWithoutFilters: "There are no members for you to see yet.",
-  emptyLaterPage: "No more members on this page. The list may have changed since it was opened.",
   pagination: {
-    label: "Member list pages",
+    navigation: "Member list pages",
     previous: "Previous",
     next: "Next",
+    page: (page: number) => `Page ${String(page)}`,
+    morePages: "More pages",
+    pageSize: "Per page",
   },
   error: {
     title: "The member list could not load",

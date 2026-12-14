@@ -5,7 +5,7 @@ import {
   EMPTY_MEMBER_LIST_FILTERS,
   MEMBER_SEARCH_DEBOUNCE_MILLISECONDS,
 } from "@core/data/members.data";
-import type { MemberListFilters } from "@core/types/members.types";
+import type { MemberListFilters, MemberPageSize } from "@core/types/members.types";
 import { areFiltersEqual, buildMemberListHref } from "@helpers/members.utils";
 
 type NavigationMode = "push" | "replace";
@@ -29,10 +29,14 @@ function normalise(filters: MemberListFilters): MemberListFilters {
 /**
  * Keeps the search form and the URL in step. Typing searches after a pause: the first search from an
  * unsearched list adds a history entry, so Back returns to the full list, and later keystrokes replace
- * it. A filter change or a submit searches at once and adds one. Every search starts at page 1.
+ * it. A filter change or a submit searches at once and adds one. Every search starts at page 1 and
+ * keeps the chosen page size.
  * When the URL changes for another reason (back, forward, a link), the form takes its filters.
  */
-export function useMemberListNavigation(currentFilters: MemberListFilters): MemberListNavigation {
+export function useMemberListNavigation(
+  currentFilters: MemberListFilters,
+  pageSize: MemberPageSize,
+): MemberListNavigation {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [draft, setDraft] = useState(currentFilters);
@@ -59,7 +63,7 @@ export function useMemberListNavigation(currentFilters: MemberListFilters): Memb
     clearTimeout(searchTimer.current);
     const searchedFilters = normalise(filters);
     setRequestedFilters(searchedFilters);
-    const href = buildMemberListHref({ filters: searchedFilters, cursors: [] });
+    const href = buildMemberListHref({ filters: searchedFilters, page: 1, pageSize });
     startTransition(() => {
       router[mode](href, { scroll: false });
     });

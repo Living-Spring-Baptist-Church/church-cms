@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EMPTY_MEMBER_LIST_FILTERS } from "@core/data/members.data";
+import { DEFAULT_MEMBER_PAGE_SIZE, EMPTY_MEMBER_LIST_FILTERS } from "@core/data/members.data";
 import type { MemberListFilters } from "@core/types/members.types";
 import { FAKE_CHOIR_ID, FAKE_FILTER_OPTIONS, FAKE_NORTH_AREA_ID } from "@test/member-list-fakes";
 
@@ -17,6 +17,7 @@ const NAVIGATION_OPTIONS = { scroll: false };
 function renderForm(filters: MemberListFilters = EMPTY_MEMBER_LIST_FILTERS, canSeeArchived = true) {
   return render(
     <MemberSearchForm
+      pageSize={DEFAULT_MEMBER_PAGE_SIZE}
       filters={filters}
       options={FAKE_FILTER_OPTIONS}
       canSeeArchived={canSeeArchived}
@@ -51,6 +52,46 @@ describe("MemberSearchForm", () => {
     expect(form).toHaveAttribute("method", "get");
     expect(form).toHaveAttribute("action", "/members");
     expect(screen.getByRole("button", { name: "Search" })).toHaveAttribute("type", "submit");
+  });
+
+  it("should put a search icon inside the box and join the Search button to its right edge", () => {
+    const { container } = renderForm();
+
+    const searchBox = screen.getByRole("searchbox", { name: "Search" });
+    expect(searchBox).toHaveAttribute("placeholder", "Search members");
+    expect(searchBox).toHaveClass("pl-10", "rounded-r-none");
+    expect(container.querySelector("[data-slot='form-field'] [data-slot='icon']")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Search" }).parentElement).toHaveClass(
+      "*:rounded-l-none",
+    );
+  });
+
+  it("should keep a chosen page size and go back to page 1 when searching or clearing", () => {
+    render(
+      <MemberSearchForm
+        pageSize={30}
+        filters={{ ...EMPTY_MEMBER_LIST_FILTERS, status: "visitor" }}
+        options={FAKE_FILTER_OPTIONS}
+        canSeeArchived
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "Clear search and filters" })).toHaveAttribute(
+      "href",
+      "/members?size=30",
+    );
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search" }), {
+      target: { value: "ama" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(router.push).toHaveBeenCalledWith(
+      "/members?q=ama&status=visitor&size=30",
+      NAVIGATION_OPTIONS,
+    );
   });
 
   it("should search after typing pauses, adding a history entry for the first search so Back returns to the full list", () => {
@@ -191,6 +232,17 @@ describe("MemberSearchForm", () => {
     expect(router.push).toHaveBeenCalledWith("/members?archived=true", NAVIGATION_OPTIONS);
   });
 
+  it("should keep the clear and loading row at one button's height so the list does not move", () => {
+    renderForm();
+    const searchBox = screen.getByRole("searchbox", { name: "Search" });
+    const form = searchBox.closest("form");
+    const actionRow = form?.lastElementChild;
+
+    expect(actionRow).toHaveClass("min-h-11");
+    fireEvent.change(searchBox, { target: { value: "ama" } });
+    expect(form?.lastElementChild).toBe(actionRow);
+  });
+
   it("should offer clear all only when something is searched or filtered, and stop a waiting search", () => {
     renderForm();
     expect(
@@ -219,6 +271,7 @@ describe("MemberSearchForm", () => {
 
     rerender(
       <MemberSearchForm
+        pageSize={DEFAULT_MEMBER_PAGE_SIZE}
         filters={{ ...EMPTY_MEMBER_LIST_FILTERS, status: "inactive" }}
         options={FAKE_FILTER_OPTIONS}
         canSeeArchived
@@ -240,6 +293,7 @@ describe("MemberSearchForm", () => {
     fireEvent.change(searchBox, { target: { value: "ama" } });
     rerender(
       <MemberSearchForm
+        pageSize={DEFAULT_MEMBER_PAGE_SIZE}
         filters={{ ...EMPTY_MEMBER_LIST_FILTERS, search: "am" }}
         options={FAKE_FILTER_OPTIONS}
         canSeeArchived
@@ -250,7 +304,14 @@ describe("MemberSearchForm", () => {
   });
 
   it("should disable the auxiliary and area choices with a note when they could not load, keeping search and status", () => {
-    render(<MemberSearchForm filters={EMPTY_MEMBER_LIST_FILTERS} options={null} canSeeArchived />);
+    render(
+      <MemberSearchForm
+        pageSize={DEFAULT_MEMBER_PAGE_SIZE}
+        filters={EMPTY_MEMBER_LIST_FILTERS}
+        options={null}
+        canSeeArchived
+      />,
+    );
 
     const note = "These choices could not load. Reload the page to try again.";
     for (const name of ["Auxiliary", "Area"]) {
@@ -265,6 +326,7 @@ describe("MemberSearchForm", () => {
   it("should say when only the first page of areas is listed", () => {
     render(
       <MemberSearchForm
+        pageSize={DEFAULT_MEMBER_PAGE_SIZE}
         filters={EMPTY_MEMBER_LIST_FILTERS}
         options={{ ...FAKE_FILTER_OPTIONS, hasMoreAreas: true }}
         canSeeArchived
@@ -292,6 +354,7 @@ describe("MemberSearchForm", () => {
   it("should not invent a choice when the choices could not load", () => {
     render(
       <MemberSearchForm
+        pageSize={DEFAULT_MEMBER_PAGE_SIZE}
         filters={{ ...EMPTY_MEMBER_LIST_FILTERS, areaId: FAKE_NORTH_AREA_ID }}
         options={null}
         canSeeArchived

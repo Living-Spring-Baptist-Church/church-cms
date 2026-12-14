@@ -2,30 +2,29 @@ import { describe, expect, it } from "vitest";
 
 import { EMPTY_MEMBER_LIST_FILTERS } from "@core/data/members.data";
 import type { MemberListQuery } from "@core/types/members.types";
-import { buildMemberNode, FAKE_CHOIR_ID, FAKE_NORTH_AREA_ID } from "@test/member-list-fakes";
+import {
+  buildMemberListRow,
+  buildMemberNode,
+  FAKE_CHOIR_ID,
+  FAKE_NORTH_AREA_ID,
+} from "@test/member-list-fakes";
 
 import {
   areFiltersEqual,
   buildMemberListHref,
   describeShownRows,
+  findPageOutOfRange,
   firstPageQuery,
-  firstRowNumberOf,
   formatAuxiliaries,
   hasActiveFilters,
-  isWellFormedCursor,
-  nextPageQuery,
+  memberListPageQuery,
   parseMemberListFilters,
   parseMemberListQuery,
-  previousPageQuery,
   toListMembersVariables,
   toMemberListRow,
   toUrlSearchParams,
   withUnlistedChoice,
 } from "./members.utils";
-
-// Shaped like pg_graphql cursors: base64 encoded JSON arrays of the sort values and the id.
-const FIRST_CURSOR = btoa(JSON.stringify(["Appiah", "Akua", "member-30"]));
-const SECOND_CURSOR = btoa(JSON.stringify(["Ofori", "Fiifi", "member-60"]));
 
 const CAN_SEE_ARCHIVED = { canSeeArchived: true };
 const CANNOT_SEE_ARCHIVED = { canSeeArchived: false };
@@ -38,33 +37,54 @@ const FILTERED_QUERY: MemberListQuery = {
     areaId: FAKE_NORTH_AREA_ID,
     includeArchived: true,
   },
-  cursors: [FIRST_CURSOR, SECOND_CURSOR],
+  page: 3,
+  pageSize: 20,
 };
+
+const FIRST_PAGE: MemberListQuery = { filters: EMPTY_MEMBER_LIST_FILTERS, page: 1, pageSize: 10 };
+
+function rowsOf(rowCount: number) {
+  return Array.from({ length: rowCount }, (_unused, index) =>
+    buildMemberListRow({ id: `member-${String(index)}` }),
+  );
+}
 
 describe("toUrlSearchParams", () => {
   it("should keep single values and every value of a repeated key", () => {
-    const params = toUrlSearchParams({ q: "ama", after: ["one", "two"], area: undefined });
+    const params = toUrlSearchParams({ q: "ama", status: ["one", "two"], area: undefined });
 
     expect(params.get("q")).toBe("ama");
-    expect(params.getAll("after")).toEqual(["one", "two"]);
+    expect(params.getAll("status")).toEqual(["one", "two"]);
     expect(params.has("area")).toBe(false);
   });
 });
 
 describe("parseMemberListQuery", () => {
-  it("should read the search, every filter and the cursors in order", () => {
+  it("should read the search, every filter, the page and the page size", () => {
     const params = new URLSearchParams(
-      `q=%20024%201%20&status=visitor&department=${FAKE_CHOIR_ID}&area=${FAKE_NORTH_AREA_ID}&archived=true&after=${encodeURIComponent(FIRST_CURSOR)}&after=${encodeURIComponent(SECOND_CURSOR)}`,
+      `q=%20024%201%20&status=visitor&department=${FAKE_CHOIR_ID}&area=${FAKE_NORTH_AREA_ID}&archived=true&page=3&size=20`,
     );
 
     expect(parseMemberListQuery(params, CAN_SEE_ARCHIVED)).toEqual(FILTERED_QUERY);
   });
 
-  it("should give the first page with no filters for an empty address", () => {
-    expect(parseMemberListQuery(new URLSearchParams(), CAN_SEE_ARCHIVED)).toEqual({
-      filters: EMPTY_MEMBER_LIST_FILTERS,
-      cursors: [],
-    });
+  it("should give the first page of 10 with no filters for an empty address", () => {
+    expect(parseMemberListQuery(new URLSearchParams(), CAN_SEE_ARCHIVED)).toEqual(FIRST_PAGE);
+  });
+
+  it("should clamp a page size that is not offered and read a bad page as page 1", () => {
+    const query = parseMemberListQuery(new URLSearchParams("page=-4&size=500"), CAN_SEE_ARCHIVED);
+
+    expect(query).toMatchObject({ page: 1, pageSize: 30 });
+    expect(
+      parseMemberListQuery(new URLSearchParams("page=abc&size=7"), CAN_SEE_ARCHIVED),
+    ).toMatchObject({ page: 1, pageSize: 10 });
+  });
+
+  it("should ignore the old after cursor parameter", () => {
+    expect(
+      parseMemberListQuery(new URLSearchParams("after=not-a-real-cursor"), CAN_SEE_ARCHIVED),
+    ).toEqual(FIRST_PAGE);
   });
 
   it("should drop an unknown status and ids that are not UUIDs", () => {
@@ -91,43 +111,22 @@ describe("parseMemberListQuery", () => {
 
     expect(parseMemberListFilters(params, CAN_SEE_ARCHIVED).search).toHaveLength(100);
   });
-
-  it("should drop junk and repeated earlier cursors so the S/N counts only real pages", () => {
-    const params = new URLSearchParams();
-    for (const cursor of ["x", FIRST_CURSOR, "y", FIRST_CURSOR, SECOND_CURSOR, SECOND_CURSOR]) {
-      params.append("after", cursor);
-    }
-
-    const query = parseMemberListQuery(params, CAN_SEE_ARCHIVED);
-
-    expect(query.cursors).toEqual([FIRST_CURSOR, SECOND_CURSOR]);
-    expect(firstRowNumberOf(query)).toBe(61);
-  });
-
-  it("should keep a broken last cursor as typed, so the API refuses it and page 1 is offered", () => {
-    const params = new URLSearchParams("after=x&after=y&after=not-a-real-cursor");
-
-    expect(parseMemberListQuery(params, CAN_SEE_ARCHIVED).cursors).toEqual(["not-a-real-cursor"]);
-  });
-
-  it("should skip empty cursors", () => {
-    const params = new URLSearchParams("after=&after=real");
-
-    expect(parseMemberListQuery(params, CAN_SEE_ARCHIVED).cursors).toEqual(["real"]);
-  });
 });
 
 describe("buildMemberListHref", () => {
-  it("should give the bare route for the first page with no filters", () => {
-    expect(buildMemberListHref({ filters: EMPTY_MEMBER_LIST_FILTERS, cursors: [] })).toBe(
-      "/members",
+  it("should give the bare route for the first page of the default size with no filters", () => {
+    expect(buildMemberListHref(FIRST_PAGE)).toBe("/members");
+  });
+
+  it("should write the parameters in a fixed order, page and size last", () => {
+    expect(buildMemberListHref(FILTERED_QUERY)).toBe(
+      `/members?q=024+1&status=visitor&department=${FAKE_CHOIR_ID}&area=${FAKE_NORTH_AREA_ID}&archived=true&page=3&size=20`,
     );
   });
 
-  it("should write the parameters in a fixed order with repeated cursors", () => {
-    expect(buildMemberListHref(FILTERED_QUERY)).toBe(
-      `/members?q=024+1&status=visitor&department=${FAKE_CHOIR_ID}&area=${FAKE_NORTH_AREA_ID}&archived=true&after=${encodeURIComponent(FIRST_CURSOR)}&after=${encodeURIComponent(SECOND_CURSOR)}`,
-    );
+  it("should leave out page 1 but keep a size that is not the default", () => {
+    expect(buildMemberListHref({ ...FIRST_PAGE, pageSize: 30 })).toBe("/members?size=30");
+    expect(buildMemberListHref({ ...FIRST_PAGE, page: 2 })).toBe("/members?page=2");
   });
 
   it("should round-trip through the parser", () => {
@@ -135,16 +134,6 @@ describe("buildMemberListHref", () => {
     const params = new URLSearchParams(href.slice(href.indexOf("?") + 1));
 
     expect(parseMemberListQuery(params, CAN_SEE_ARCHIVED)).toEqual(FILTERED_QUERY);
-  });
-
-  it("should keep cursor characters safe in the address", () => {
-    const href = buildMemberListHref({
-      filters: EMPTY_MEMBER_LIST_FILTERS,
-      cursors: ["WyJhIl0+/="],
-    });
-    const params = new URLSearchParams(href.slice(href.indexOf("?") + 1));
-
-    expect(params.getAll("after")).toEqual(["WyJhIl0+/="]);
   });
 });
 
@@ -172,42 +161,50 @@ describe("hasActiveFilters and areFiltersEqual", () => {
 });
 
 describe("paging", () => {
-  it("should add the end cursor for the next page and drop the last for the previous", () => {
-    const next = nextPageQuery(FILTERED_QUERY, "third-end");
-
-    expect(next.cursors).toEqual([FIRST_CURSOR, SECOND_CURSOR, "third-end"]);
-    expect(previousPageQuery(next)).toEqual(FILTERED_QUERY);
-    expect(firstPageQuery(next)).toEqual({ ...FILTERED_QUERY, cursors: [] });
+  it("should move to another page or back to the first, keeping the filters and size", () => {
+    expect(memberListPageQuery(FILTERED_QUERY, 5)).toEqual({ ...FILTERED_QUERY, page: 5 });
+    expect(firstPageQuery(FILTERED_QUERY)).toEqual({ ...FILTERED_QUERY, page: 1 });
   });
 
-  it("should number the first row of each page after the full pages before it", () => {
-    expect(firstRowNumberOf({ ...FILTERED_QUERY, cursors: [] })).toBe(1);
-    expect(firstRowNumberOf(FILTERED_QUERY)).toBe(61);
-  });
-
-  it("should send null for an empty search and the last cursor as after", () => {
-    expect(toListMembersVariables({ filters: EMPTY_MEMBER_LIST_FILTERS, cursors: [] })).toEqual({
+  it("should send the page size as first and the rows before the page as offset, never after", () => {
+    expect(toListMembersVariables(FIRST_PAGE)).toEqual({
       search: null,
       status: null,
       departmentId: null,
       areaId: null,
       includeArchived: false,
-      first: 30,
-      after: null,
+      first: 10,
+      offset: 0,
     });
-    expect(toListMembersVariables(FILTERED_QUERY)).toMatchObject({
+    const variables = toListMembersVariables(FILTERED_QUERY);
+    expect(variables).toMatchObject({
       search: "024 1",
       includeArchived: true,
-      after: SECOND_CURSOR,
+      first: 20,
+      offset: 40,
     });
+    expect(variables).not.toHaveProperty("after");
+  });
+
+  it("should send a page past the end to the last page", () => {
+    expect(findPageOutOfRange({ ...FIRST_PAGE, page: 9 }, 41)).toBe(5);
+    expect(findPageOutOfRange({ ...FIRST_PAGE, page: 3, pageSize: 30 }, 41)).toBe(2);
+  });
+
+  it("should send any later page of an empty list to page 1", () => {
+    expect(findPageOutOfRange({ ...FIRST_PAGE, page: 4 }, 0)).toBe(1);
+  });
+
+  it("should leave a page that exists alone, including page 1 of an empty list", () => {
+    expect(findPageOutOfRange({ ...FIRST_PAGE, page: 5 }, 41)).toBeNull();
+    expect(findPageOutOfRange(FIRST_PAGE, 0)).toBeNull();
   });
 });
 
 describe("toMemberListRow", () => {
   it("should map an API row to the sheet columns", () => {
-    expect(toMemberListRow(buildMemberNode(), 7)).toEqual({
+    expect(toMemberListRow(buildMemberNode())).toEqual({
       id: "40000000-0000-4000-8000-000000000101",
-      rowNumber: 7,
       fullName: "Akua Appiah",
       gender: "female",
       phone: "+233240000001",
@@ -226,12 +223,11 @@ describe("toMemberListRow", () => {
         archivedAt: "2026-01-15T09:00:00+00:00",
         memberDepartmentsCollection: { edges: [{ node: { id: "link", department: null } }] },
       }),
-      1,
     );
 
     expect(row).toMatchObject({ areaName: null, auxiliaries: [], isArchived: true });
     expect(
-      toMemberListRow(buildMemberNode({ memberDepartmentsCollection: null }), 1).auxiliaries,
+      toMemberListRow(buildMemberNode({ memberDepartmentsCollection: null })).auxiliaries,
     ).toEqual([]);
   });
 });
@@ -247,39 +243,26 @@ describe("formatAuxiliaries", () => {
 });
 
 describe("describeShownRows", () => {
-  it("should give the total on a single page", () => {
-    expect(describeShownRows({ firstRow: 1, rowCount: 12, hasNextPage: false })).toBe(
-      "12 people found",
+  it("should give the range and the total of entries", () => {
+    expect(describeShownRows(FIRST_PAGE, { rows: rowsOf(10), totalCount: 41 })).toBe(
+      "Showing 1 to 10 of 41 entries",
     );
-    expect(describeShownRows({ firstRow: 1, rowCount: 1, hasNextPage: false })).toBe(
-      "1 person found",
+    expect(
+      describeShownRows({ ...FIRST_PAGE, page: 2 }, { rows: rowsOf(10), totalCount: 41 }),
+    ).toBe("Showing 11 to 20 of 41 entries");
+  });
+
+  it("should stop at the last row on the last page", () => {
+    expect(describeShownRows({ ...FIRST_PAGE, page: 5 }, { rows: rowsOf(1), totalCount: 41 })).toBe(
+      "Showing 41 to 41 of 41 entries",
     );
   });
 
-  it("should give the range while more pages follow", () => {
-    expect(describeShownRows({ firstRow: 31, rowCount: 30, hasNextPage: true })).toBe(
-      "Showing 31 to 60",
+  it("should say entry for a list of one", () => {
+    expect(describeShownRows(FIRST_PAGE, { rows: rowsOf(1), totalCount: 1 })).toBe(
+      "Showing 1 to 1 of 1 entry",
     );
   });
-
-  it("should give the range and the total on the last of several pages", () => {
-    expect(describeShownRows({ firstRow: 31, rowCount: 15, hasNextPage: false })).toBe(
-      "Showing 31 to 45 of 45",
-    );
-  });
-});
-
-describe("isWellFormedCursor", () => {
-  it("should accept base64 encoded JSON arrays, the shape pg_graphql writes", () => {
-    expect(isWellFormedCursor(FIRST_CURSOR)).toBe(true);
-  });
-
-  it.each(["x", "not-a-real-cursor", btoa("not json"), btoa(JSON.stringify({ id: 1 }))])(
-    "should refuse %s",
-    (cursor) => {
-      expect(isWellFormedCursor(cursor)).toBe(false);
-    },
-  );
 });
 
 describe("withUnlistedChoice", () => {

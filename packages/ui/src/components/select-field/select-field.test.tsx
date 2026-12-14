@@ -47,3 +47,21 @@ describe("SelectField", () => {
     expect(screen.getByLabelText("Role")).toHaveAttribute("id", "role-select");
   });
 });
+
+describe("SelectField layout", () => {
+  it("should stack the label over a full width select by default", () => {
+    const { container } = render(<SelectField label="Role" options={OPTIONS} />);
+
+    expect(container.querySelector("[data-slot='select-field']")).toHaveClass("flex-col");
+    expect(screen.getByRole("combobox", { name: "Role" })).toHaveClass("w-full");
+  });
+
+  it("should put the label beside a narrow select when inline", () => {
+    const { container } = render(
+      <SelectField label="Per page" options={OPTIONS} layout="inline" />,
+    );
+
+    expect(container.querySelector("[data-slot='select-field']")).not.toHaveClass("flex-col");
+    expect(screen.getByRole("combobox", { name: "Per page" })).toHaveClass("w-auto");
+  });
+});

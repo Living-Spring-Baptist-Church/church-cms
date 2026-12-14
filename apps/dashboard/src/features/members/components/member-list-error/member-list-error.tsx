@@ -14,10 +14,10 @@ type MemberListErrorProps = {
 
 /**
  * Shown in place of the list when it could not load. Retry reloads the same page; on a later page it
- * also offers the first page, which gets past a cursor the API could not read.
+ * also offers the first page of the same search.
  */
 export function MemberListError({ message, query }: MemberListErrorProps) {
-  const isLaterPage = query.cursors.length > 0;
+  const isLaterPage = query.page > 1;
   return (
     <ErrorState
       title={MEMBERS_COPY.error.title}

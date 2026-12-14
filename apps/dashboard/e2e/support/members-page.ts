@@ -12,7 +12,10 @@ export const SECRETARY_MEMBER_COUNT = 41;
 export const AREA_LEADER_MEMBER_COUNT = 14;
 /** The Choir: Esi Owusu, Kojo Boateng and every third generated adult. */
 export const CHOIR_MEMBER_COUNT = 14;
-export const PAGE_SIZE = 30;
+/** Rows on a page when the URL names no size. */
+export const PAGE_SIZE = 10;
+/** The largest size offered, which fits every role's whole seeded list on one page. */
+export const LARGEST_PAGE_SIZE = 30;
 
 export const PHONE_SEARCH = { typed: "024 100 0003", name: "Adwoa Ofori" } as const;
 export const MEMBERSHIP_NUMBER_SEARCH = { typed: "0012", name: "Fiifi Ofori" } as const;
@@ -22,6 +25,25 @@ export const NORTH_AREA_NAME = "North Demo Area";
 /** Generated visitors 9, 18, 27 and 36 all live in the North Demo Area. */
 export const NORTH_VISITOR_COUNT = 4;
 export const CHOIR_NAME = "Choir";
+
+/** The range line, written out here rather than taken from the app: "Showing 1 to 10 of 41 entries". */
+export function shownEntries(firstRow: number, lastRow: number, total: number): string {
+  const noun = total === 1 ? "entry" : "entries";
+  return `Showing ${String(firstRow)} to ${String(lastRow)} of ${String(total)} ${noun}`;
+}
+
+/** Everyone on one page: "Showing 1 to n of n entries". */
+export function allEntries(total: number): string {
+  return shownEntries(1, total, total);
+}
+
+export function memberPages(page: Page): Locator {
+  return page.getByRole("navigation", { name: "Member list pages" });
+}
+
+export function pageSizeSelect(page: Page): Locator {
+  return page.getByRole("combobox", { name: "Per page" });
+}
 
 export function resultsStatus(page: Page): Locator {
   return page.getByRole("main").getByRole("status");

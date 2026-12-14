@@ -19,23 +19,19 @@ type MemberTableProps = {
   rows: readonly MemberListRow[];
 };
 
-/** The member list on wide screens, laid out like the area membership registration sheet. */
+/**
+ * The member list on wide screens, laid out like the area membership registration sheet. The caption
+ * names the table for screen readers; the bordered frame around it comes from the results.
+ */
 export function MemberTable({ rows }: MemberTableProps) {
   return (
-    <Table scrollLabel={MEMBERS_COPY.tableScrollLabel} className="caption-top">
-      <TableCaption className="mt-0 mb-3 text-left">{MEMBERS_COPY.tableCaption}</TableCaption>
+    <Table scrollLabel={MEMBERS_COPY.tableScrollLabel}>
+      <TableCaption className="sr-only">{MEMBERS_COPY.tableCaption}</TableCaption>
       <TableHeader>
         <TableRow>
           {MEMBER_TABLE_COLUMNS.map((column) => (
             <TableHead key={column.id} scope="col">
-              {column.spokenLabel === undefined ? (
-                column.label
-              ) : (
-                <>
-                  <span aria-hidden="true">{column.label}</span>
-                  <span className="sr-only">{column.spokenLabel}</span>
-                </>
-              )}
+              {column.label}
             </TableHead>
           ))}
         </TableRow>
@@ -43,7 +39,6 @@ export function MemberTable({ rows }: MemberTableProps) {
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.id}>
-            <TableCell className="text-muted-foreground tabular-nums">{row.rowNumber}</TableCell>
             <TableHead scope="row" className="h-auto py-3">
               {row.fullName}
             </TableHead>

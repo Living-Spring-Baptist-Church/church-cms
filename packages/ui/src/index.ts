@@ -12,7 +12,7 @@ export {
 export { Alert, alertVariants, type AlertProps } from "#primitives/alert/alert";
 export { Badge, badgeVariants, type BadgeProps, type BadgeVariant } from "#primitives/badge/badge";
 export { Button, buttonVariants, type ButtonProps } from "#primitives/button/button";
-export { Card, type CardProps } from "#primitives/card/card";
+export { Card, cardVariants, type CardProps } from "#primitives/card/card";
 export { CardContent, type CardContentProps } from "#primitives/card/card-content";
 export { CardDescription, type CardDescriptionProps } from "#primitives/card/card-description";
 export { CardFooter, type CardFooterProps } from "#primitives/card/card-footer";
@@ -39,6 +39,12 @@ export { EmptyState, type EmptyStateProps } from "#components/empty-state/empty-
 export { ErrorState, type ErrorStateProps } from "#components/error-state/error-state";
 export { FormField, type FormFieldProps } from "#components/form-field/form-field";
 export { PageState, type PageStateProps } from "#components/page-state/page-state";
+export {
+  Pagination,
+  type PaginationLabels,
+  type PaginationLinkProps,
+  type PaginationProps,
+} from "#components/pagination/pagination";
 export {
   SelectField,
   type SelectFieldProps,

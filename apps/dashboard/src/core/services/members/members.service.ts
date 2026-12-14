@@ -12,7 +12,7 @@ import type {
   MemberListPage,
   MemberListQuery,
 } from "@core/types/members.types";
-import { firstRowNumberOf, toListMembersVariables, toMemberListRow } from "@helpers/members.utils";
+import { toListMembersVariables, toMemberListRow } from "@helpers/members.utils";
 
 const MEMBER_LIST_FAILURE_LOG = "Could not load the member list";
 const FILTER_OPTIONS_FAILURE_LOG = "Could not load the member list filters";
@@ -22,8 +22,9 @@ function logReadFailure(message: string, error: AppError): void {
 }
 
 /**
- * One page of the member list (MEM-04). RLS decides who appears: the database leaves out anyone the
- * signed-in roles may not read, so this never filters by role itself.
+ * One numbered page of the member list (MEM-04), with the total for the same search and filters.
+ * RLS decides who appears: the database leaves out anyone the signed-in roles may not read, so this
+ * never filters by role itself.
  */
 export async function fetchMemberListPage(
   client: Client,
@@ -45,15 +46,11 @@ export async function fetchMemberListPage(
     logReadFailure(MEMBER_LIST_FAILURE_LOG, error);
     return { ok: false, error };
   }
-  const firstRowNumber = firstRowNumberOf(query);
   return {
     ok: true,
     data: {
-      rows: connection.edges.map(({ node }, index) =>
-        toMemberListRow(node, firstRowNumber + index),
-      ),
-      hasNextPage: connection.pageInfo.hasNextPage,
-      endCursor: connection.pageInfo.endCursor,
+      rows: connection.edges.map(({ node }) => toMemberListRow(node)),
+      totalCount: connection.totalCount,
     },
   };
 }

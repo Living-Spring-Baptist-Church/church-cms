@@ -33,7 +33,6 @@ export function buildMemberNode(overrides: Partial<MemberListNode> = {}): Member
 export function buildMemberListRow(overrides: Partial<MemberListRow> = {}): MemberListRow {
   return {
     id: "40000000-0000-4000-8000-000000000101",
-    rowNumber: 1,
     fullName: "Akua Appiah",
     gender: "female",
     phone: "+233240000001",

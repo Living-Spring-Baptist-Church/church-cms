@@ -43,8 +43,9 @@ function describeMember(row: MemberListRow): readonly MemberDetail[] {
 }
 
 /**
- * The member list on phones and tablets: one card per person in the sheet's order (S/N, name, gender,
- * contact, membership number, auxiliary, area, status), with nothing to scroll sideways.
+ * The member list on phones and tablets: one bordered card per person, styled like a table row under
+ * its shaded header, in the sheet's order (name, gender, contact, membership number, auxiliary, area,
+ * status), with nothing to scroll sideways.
  */
 export function MemberCardList({ rows }: MemberCardListProps) {
   return (
@@ -53,27 +54,19 @@ export function MemberCardList({ rows }: MemberCardListProps) {
         const nameId = `member-${row.id}-name`;
         return (
           <li key={row.id}>
-            <Card className="gap-3 py-4">
-              <article aria-labelledby={nameId} className="flex flex-col gap-3">
-                <CardHeader className="px-4">
-                  <p className="text-xs text-muted-foreground tabular-nums">
-                    <span aria-hidden="true">
-                      {MEMBERS_COPY.columns.rowNumberOf(row.rowNumber)}
-                    </span>
-                    <span className="sr-only">
-                      {MEMBERS_COPY.columns.rowNumberSpokenOf(row.rowNumber)}
-                    </span>
-                  </p>
+            <Card variant="outlined">
+              <article aria-labelledby={nameId}>
+                <CardHeader className="border-b border-border bg-secondary px-4 py-3">
                   <CardTitle id={nameId} className="text-base break-words">
                     {row.fullName}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="px-4">
-                  <dl className="flex flex-col gap-2 text-sm">
+                  <dl className="flex flex-col divide-y divide-border text-sm">
                     {describeMember(row).map((detail) => (
                       <div
                         key={detail.id}
-                        className="flex flex-wrap justify-between gap-x-4 gap-y-1"
+                        className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2"
                       >
                         <dt className="text-muted-foreground">{detail.label}</dt>
                         <dd className="min-w-0 text-right break-words">{detail.content}</dd>

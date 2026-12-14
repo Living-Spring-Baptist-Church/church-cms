@@ -5,7 +5,7 @@ import { MemberListSkeleton } from "@features/members/components";
 
 const SKELETON_FILTER_KEYS = ["status", "auxiliary", "area", "archived"] as const;
 
-/** Mirrors the members page: heading, the search box and filters, then the list. */
+/** Mirrors the members page: heading, the search box with its button, the filters, then the list. */
 export default function MembersLoading() {
   return (
     <main id="main-content" className={PAGE_MAIN_CLASS_NAME}>
@@ -14,13 +14,13 @@ export default function MembersLoading() {
         <Skeleton className="h-4 w-2/3" />
       </div>
       <div className="flex flex-col gap-4">
-        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-11 w-full max-w-2xl" />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {SKELETON_FILTER_KEYS.map((filterKey) => (
             <Skeleton key={filterKey} className="h-11 w-full" />
           ))}
         </div>
-        <Skeleton className="h-11 w-28" />
+        <div aria-hidden="true" className="min-h-11" />
       </div>
       <MemberListSkeleton />
     </main>

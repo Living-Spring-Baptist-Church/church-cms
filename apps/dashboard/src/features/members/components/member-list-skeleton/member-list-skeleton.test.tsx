@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { MemberListSkeleton } from "./member-list-skeleton";
 
 describe("MemberListSkeleton", () => {
-  it("should mirror the count, the table rows and the phone cards, hidden from screen readers", () => {
+  it("should mirror the table rows, the phone cards and the footer, hidden from screen readers", () => {
     const { container } = render(<MemberListSkeleton />);
 
     const placeholders = container.querySelectorAll("[data-slot='skeleton']");

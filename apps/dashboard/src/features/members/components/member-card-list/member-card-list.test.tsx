@@ -11,7 +11,7 @@ describe("MemberCardList", () => {
       <MemberCardList
         rows={[
           buildMemberListRow(),
-          buildMemberListRow({ id: "second", fullName: "Kwabena Ansah", rowNumber: 2 }),
+          buildMemberListRow({ id: "second", fullName: "Kwabena Ansah" }),
         ]}
       />,
     );
@@ -22,15 +22,17 @@ describe("MemberCardList", () => {
     expect(screen.getByRole("heading", { level: 3, name: "Akua Appiah" })).toBeInTheDocument();
   });
 
-  it("should read the S/N out as a row number, and show it as on the sheet", () => {
-    render(<MemberCardList rows={[buildMemberListRow({ rowNumber: 31 })]} />);
+  it("should draw each card bordered like the table, with the name in a shaded header", () => {
+    const { container } = render(<MemberCardList rows={[buildMemberListRow()]} />);
 
-    expect(screen.getByText("S/N 31")).toHaveAttribute("aria-hidden", "true");
-    expect(screen.getByText("Row number 31")).toHaveClass("sr-only");
+    expect(container.querySelector("[data-slot='card']")).toHaveClass("border", "rounded-md");
+    expect(container.querySelector("[data-slot='card']")).not.toHaveClass("shadow-soft");
+    expect(container.querySelector("[data-slot='card-header']")).toHaveClass("bg-secondary");
+    expect(screen.queryByText(/S\/N|Row number/)).not.toBeInTheDocument();
   });
 
-  it("should show every column of the sheet in its order: S/N, name, then gender to status", () => {
-    render(<MemberCardList rows={[buildMemberListRow({ status: "visitor", rowNumber: 12 })]} />);
+  it("should show every column of the sheet in its order: name, then gender to status", () => {
+    render(<MemberCardList rows={[buildMemberListRow({ status: "visitor" })]} />);
 
     const card = screen.getByRole("article", { name: "Akua Appiah" });
     const terms = within(card)
@@ -39,7 +41,7 @@ describe("MemberCardList", () => {
     const definitions = within(card)
       .getAllByRole("definition")
       .map((definition) => definition.textContent);
-    expect(card).toHaveTextContent(/^S\/N 12Row number 12Akua Appiah/);
+    expect(card).toHaveTextContent(/^Akua Appiah/);
     expect(terms).toEqual([
       "Gender",
       "Contact number",
