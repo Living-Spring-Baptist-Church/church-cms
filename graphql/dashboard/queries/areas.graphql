@@ -1,0 +1,17 @@
+query ActiveAreas($first: Int!) {
+  areasCollection(
+    first: $first
+    filter: { archivedAt: { is: NULL } }
+    orderBy: [{ name: AscNullsLast }]
+  ) {
+    pageInfo {
+      hasNextPage
+    }
+    edges {
+      node {
+        id
+        name
+      }
+    }
+  }
+}
