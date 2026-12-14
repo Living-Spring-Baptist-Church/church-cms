@@ -579,7 +579,7 @@ comment on schema public is e'@graphql({"inflect_names": true})';
 | Operation | Kind | Backed by | PRD |
 | --- | --- | --- | --- |
 | `membersCollection` | Query | `members` + RLS | MEM-01 |
-| `listMembers(pSearch, pStatus, pDepartmentId, pAreaId, pIncludeArchived)` | Query | stable `security invoker` function over `members` + RLS: name, membership number or phone search (local `024...` matches stored `+23324...`), status, department (auxiliary), area and archived filters; 30 rows a page, ordered by last name, first name, id (LBC-27) | MEM-04, MEM-06 |
+| `listMembers(pSearch, pStatus, pDepartmentId, pAreaId, pIncludeArchived)` | Query | stable `security invoker` function over `members` + RLS: name, membership number or phone search (local `024...` matches stored `+23324...`), status, department (auxiliary), area and archived filters; ordered by last name, first name, id. Numbered pages (owner, 14 Dec 2026): `first` is the page size, `offset` is (page - 1) times the page size, and `totalCount` counts only the rows the caller may read for the same search and filters. pg_graphql refuses a negative `first` or `offset`, caps `first` at 30 and answers an offset past the end with no rows and the total. The API does not restrict the page size to 10, 20 or 30: the frontend offers only those and clamps any other value from the URL to the nearest allowed one (LBC-27) | MEM-04, MEM-06 |
 | `registerChild(firstName, lastName, departmentId, ...)` | Mutation | function: creates a child and links the children's ministry department in one step (LBC-42) | MEM-01 |
 | `convertVisitorToMember(memberId)` | Mutation | function | MEM-02 |
 | `recordAttendanceCounts(serviceId, ...)` | Mutation | function (upsert, one per service) | ATT-02 |

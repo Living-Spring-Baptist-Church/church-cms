@@ -1002,6 +1002,9 @@ input MemberStatusFilter {
   neq: MemberStatus
 }
 
+"""
+Members and visitors in one table (MEM-01, MEM-02). Records of people under the age of majority are visible only to super admin, pastor, and, for the minors of a children's ministry department, the secretary and the head of that department. Archived instead of deleted (MEM-05). totalCount counts only the rows the caller may read.
+"""
 type Members implements Node {
   adultConfirmed: Boolean!
   archivedAt: Datetime
@@ -1153,6 +1156,9 @@ type Members implements Node {
 type MembersConnection {
   edges: [MembersEdge!]!
   pageInfo: PageInfo!
+
+  """The total number of records matching the `filter` criteria"""
+  totalCount: Int!
 }
 
 type MembersEdge {
