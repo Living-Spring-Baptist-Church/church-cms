@@ -21,6 +21,11 @@ export const SEED_STAFF = {
     fullName: "Demo Content Editor",
     needsTwoFactor: false,
   },
+  areaLeader: {
+    email: "area-leader@demo.church",
+    fullName: "Demo Area Leader",
+    needsTwoFactor: false,
+  },
 } as const;
 
 export type SeedStaffKey = keyof typeof SEED_STAFF;
