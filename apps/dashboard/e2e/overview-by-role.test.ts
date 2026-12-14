@@ -13,7 +13,7 @@ import {
   readRoleModules,
   readVisibleCardTitles,
   readVisibleQuickActions,
-  revealAccountNavigation,
+  revealSignOutArea,
   sidebar,
 } from "./support/overview-page";
 import { ROLE_EXPECTATIONS } from "./support/role-expectations";
@@ -49,7 +49,7 @@ for (const staffKey of SEED_STAFF_KEYS) {
       );
     });
 
-    test("should show the church name and the user menu when the overview loads", async ({
+    test("should show the church name and sign out, with account security only in the header, when the overview loads", async ({
       page,
     }, testInfo) => {
       if (isMobileProject(testInfo)) {
@@ -57,11 +57,12 @@ for (const staffKey of SEED_STAFF_KEYS) {
       } else {
         await expect(sidebar(page).getByText(CHURCH_NAME, { exact: true })).toBeVisible();
       }
-      const accountNavigation = await revealAccountNavigation(page, testInfo);
-      await expect(accountNavigation.getByRole("button", { name: "Sign out" })).toBeVisible();
-      const accountLink = accountNavigation.getByRole("link", { name: new RegExp(staff.fullName) });
-      await expect(accountLink).toBeVisible();
-      await expect(accountLink).toHaveAttribute("href", "/account/security");
+      const signOutArea = await revealSignOutArea(page, testInfo);
+      await expect(signOutArea.getByRole("button", { name: "Sign out" })).toBeVisible();
+      await expect(signOutArea.getByRole("link", { name: /Account security/ })).toHaveCount(0);
+      await expect(signOutArea.getByRole("link", { name: new RegExp(staff.fullName) })).toHaveCount(
+        0,
+      );
     });
 
     test("should show the role in the roles card when the overview loads", async ({ page }) => {

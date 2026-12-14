@@ -18,7 +18,7 @@ import {
   recordDarkClassAtFirstBody,
 } from "./support/theme";
 
-const LIGHT_PAGE_BACKGROUND = "rgb(253, 253, 253)";
+const LIGHT_PAGE_BACKGROUND = "rgb(247, 247, 247)";
 
 test.describe("dark mode as secretary", () => {
   test.use({ storageState: authStatePath("secretary") });

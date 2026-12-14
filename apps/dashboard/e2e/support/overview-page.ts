@@ -9,8 +9,8 @@ export const CHURCH_NAME = "Living Spring Baptist Church";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const MOBILE_PROJECT_NAME = "mobile-375";
 const NOT_AVAILABLE_NOTE = "Not available yet";
-// More than every focusable element before the main navigation (skip link, home and account links,
-// and on phones the page content before the tab bar).
+// More than every focusable element before the main navigation (skip link, home link, the header
+// controls, and on phones the page content before the tab bar).
 const MAX_TAB_PRESSES = 10;
 export const GREETING_PATTERN = /^Good (morning|afternoon|evening), \S+$/;
 
@@ -49,10 +49,9 @@ export async function openMoreSheet(page: Page): Promise<Locator> {
   return sheet;
 }
 
-/** The account links and sign out: in the sidebar on desktop, in the More sheet on phones. */
-export async function revealAccountNavigation(page: Page, testInfo: TestInfo): Promise<Locator> {
-  const container = isMobileProject(testInfo) ? await openMoreSheet(page) : sidebar(page);
-  return container.getByRole("navigation", { name: "Account" });
+/** Where sign out lives: the sidebar on desktop, the More sheet (opened here) on phones. */
+export async function revealSignOutArea(page: Page, testInfo: TestInfo): Promise<Locator> {
+  return isMobileProject(testInfo) ? openMoreSheet(page) : sidebar(page);
 }
 
 /** The module names in one list, without the "Not available yet" note. */

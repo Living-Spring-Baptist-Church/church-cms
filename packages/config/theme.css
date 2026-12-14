@@ -160,9 +160,9 @@
 }
 
 :root {
-  --background: #fdfdfd;
+  --background: #f7f7f7;
   --foreground: var(--color-navy-950);
-  --card: #ffffff;
+  --card: #fdfdfd;
   --card-foreground: var(--color-navy-950);
   --popover: #ffffff;
   --popover-foreground: var(--color-navy-950);

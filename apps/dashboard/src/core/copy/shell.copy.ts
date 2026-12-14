@@ -3,7 +3,6 @@ export const SHELL_COPY = {
   churchName: "Living Spring Baptist Church",
   homeLinkLabel: "Living Spring Baptist Church home",
   sidebarLabel: "Sidebar",
-  accountNavLabel: "Account",
   mainNavLabel: "Main",
   notAvailable: "Not available yet",
   accountSecurity: "Account security",
