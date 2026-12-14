@@ -128,6 +128,10 @@
   --spacing-tab-bar: 4rem;
   --spacing-header: 4rem;
 
+  /* Illustration widths: full page states (not found, errors) and the smaller empty state card. */
+  --spacing-illustration: 12rem;
+  --spacing-illustration-compact: 8rem;
+
   /*
    * Motion rulebook (docs/standards/frontend.md section 16). Animate only rare interactions
    * (sheets, dialogs, dropdowns, toasts), never navigation highlights or list rows. Enter and

@@ -20,6 +20,7 @@ import {
   searchBox,
 } from "./support/members-page";
 import {
+  DASHBOARD_NAME,
   expectNoAxeViolations,
   hasHorizontalOverflow,
   mainNavigation,
@@ -236,7 +237,7 @@ test.describe("member list as area leader", () => {
   test("should see only the overview and members in the navigation", async ({ page }, testInfo) => {
     await openMembers(page);
 
-    expect(await readRoleModules(page, testInfo)).toEqual(["Overview", "Members"]);
+    expect(await readRoleModules(page, testInfo)).toEqual([DASHBOARD_NAME, "Members"]);
   });
 });
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { isMobileProject, OVERVIEW_HEADING, revealSignOutArea } from "./support/overview-page";
+import { dashboardHeading, isMobileProject, revealSignOutArea } from "./support/overview-page";
 import { authStatePath, LOCAL_DEV_PASSWORD, SEED_STAFF } from "./support/seed-staff";
 import { signInWithPassword } from "./support/staff-admin";
 
@@ -16,7 +16,7 @@ test.describe("account security from the header", () => {
     page,
   }, testInfo) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toBeVisible();
+    await expect(dashboardHeading(page)).toBeVisible();
 
     const signOutArea = await revealSignOutArea(page, testInfo);
     await expect(signOutArea.getByRole("button", { name: "Sign out" })).toBeVisible();

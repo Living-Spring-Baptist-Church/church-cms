@@ -21,7 +21,7 @@ export const SHELL_COPY = {
     close: "Close",
   },
   modules: {
-    overview: "Overview",
+    dashboard: "Dashboard",
     members: "Members",
     groups: "Groups",
     attendance: "Attendance",

@@ -11,8 +11,8 @@ vi.mock("next/image", () => ({ default: () => null }));
 
 const MODULES: readonly NavigationModule[] = [
   {
-    id: "overview",
-    label: "Overview",
+    id: "dashboard",
+    label: "Dashboard",
     href: "/",
     icon: "house",
     isAvailable: true,

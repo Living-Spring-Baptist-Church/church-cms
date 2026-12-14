@@ -2,10 +2,11 @@ import { expect, test } from "@playwright/test";
 
 import {
   CHURCH_NAME,
+  DASHBOARD_NAME,
+  dashboardHeading,
   isMobileProject,
   mainNavigation,
   moreButton,
-  OVERVIEW_HEADING,
   readFocusRing,
   tabUntilFocused,
 } from "./support/overview-page";
@@ -68,9 +69,12 @@ test.describe("overview experience as secretary", () => {
     page,
   }, testInfo) => {
     test.skip(isMobileProject(testInfo), "Desktop shows the sidebar");
-    const overviewLink = mainNavigation(page).getByRole("link", { name: "Overview" });
-    await tabUntilFocused(page, overviewLink);
-    expect(await readFocusRing(overviewLink)).not.toBe(NO_FOCUS_RING);
+    const dashboardLink = mainNavigation(page).getByRole("link", {
+      name: DASHBOARD_NAME,
+      exact: true,
+    });
+    await tabUntilFocused(page, dashboardLink);
+    expect(await readFocusRing(dashboardLink)).not.toBe(NO_FOCUS_RING);
   });
 
   test("should show skeletons, not a spinner, when the overview is slow to load", async ({
@@ -82,9 +86,9 @@ test.describe("overview experience as secretary", () => {
     await overviewPrefetch;
     await page.getByRole("link", { name: `${CHURCH_NAME} home` }).click();
     await expect(page.locator('[data-slot="skeleton"]').first()).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toHaveCount(0);
+    await expect(dashboardHeading(page)).toHaveCount(0);
     expect(delayedNavigations.count()).toBeGreaterThan(0);
     await expect(page.locator('[role="progressbar"], .animate-spin')).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toBeVisible();
+    await expect(dashboardHeading(page)).toBeVisible();
   });
 });

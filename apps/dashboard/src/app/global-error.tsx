@@ -1,30 +1,26 @@
 "use client";
 
-import { ErrorState } from "@lbc/ui";
-
-import { AUTH_COPY } from "@core/copy/auth.copy";
-import { ERROR_MESSAGES } from "@core/errors/error-messages.data";
+import { AppErrorPage } from "@features/shell/components/app-error-page/app-error-page";
+import { buildColorSchemeScript } from "@helpers/theme.utils";
 
 import "./globals.css";
+
+const COLOR_SCHEME_SCRIPT = buildColorSchemeScript();
 
 type GlobalErrorProps = {
   error: Error & { digest?: string };
   reset: () => void;
 };
 
-// Replaces the root layout when it fails, so it brings its own html and body.
+// Replaces the root layout when it fails, so it brings its own html, body and theme script.
 export default function GlobalError({ reset }: GlobalErrorProps) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_SCRIPT }} />
+      </head>
       <body>
-        <main id="main-content" className="mx-auto w-full max-w-lg px-4 py-12">
-          <ErrorState
-            title={AUTH_COPY.errors.heading}
-            message={ERROR_MESSAGES.server}
-            retryLabel={AUTH_COPY.errors.retry}
-            onRetry={reset}
-          />
-        </main>
+        <AppErrorPage onRetry={reset} />
       </body>
     </html>
   );

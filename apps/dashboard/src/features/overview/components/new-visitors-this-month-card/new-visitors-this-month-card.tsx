@@ -14,7 +14,7 @@ function NewVisitorsBody({ result }: NewVisitorsThisMonthCardProps) {
     return <OverviewCardError message={result.error.message} />;
   }
   if (result.data === 0) {
-    return <EmptyState message={OVERVIEW_COPY.newVisitorsThisMonth.noVisitors} />;
+    return <EmptyState variant="compact" message={OVERVIEW_COPY.newVisitorsThisMonth.noVisitors} />;
   }
   return (
     <dl className="flex flex-col gap-1">

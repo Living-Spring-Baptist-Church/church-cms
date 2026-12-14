@@ -38,13 +38,13 @@ function AttendanceBody({ result }: LastSundayAttendanceCardProps) {
   }
   const service = result.data;
   if (service === null) {
-    return <EmptyState message={OVERVIEW_COPY.lastSundayAttendance.noService} />;
+    return <EmptyState variant="compact" message={OVERVIEW_COPY.lastSundayAttendance.noService} />;
   }
   if (service.headcount === null) {
     return (
       <div className="flex flex-col gap-3">
         <ServiceLine service={service} />
-        <EmptyState message={OVERVIEW_COPY.lastSundayAttendance.noCounts} />
+        <EmptyState variant="compact" message={OVERVIEW_COPY.lastSundayAttendance.noCounts} />
       </div>
     );
   }

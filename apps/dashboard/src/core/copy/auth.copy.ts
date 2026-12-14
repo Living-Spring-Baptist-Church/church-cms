@@ -81,8 +81,8 @@ export const AUTH_COPY = {
     disabledHeading: "Two-factor authentication is off",
   },
   home: {
-    pageTitle: "Home",
-    heading: "Overview",
+    pageTitle: "Dashboard",
+    heading: "Dashboard",
     rolesLabel: "Your roles",
   },
   /** Joins several role labels on one line: "Secretary, Usher". */
@@ -101,7 +101,8 @@ export const AUTH_COPY = {
     heading: "Something went wrong",
     retry: "Try again",
     notFoundHeading: "Page not found",
-    notFoundBody: "The page you are looking for does not exist or has moved.",
-    notFoundAction: "Go to the home page",
+    notFoundBody: "The page you are looking for does not exist or may have been moved.",
+    goBack: "Go back",
+    goToDashboard: "Go to Dashboard",
   },
 } as const;
