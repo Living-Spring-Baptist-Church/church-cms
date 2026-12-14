@@ -21,9 +21,7 @@ const MODULES: readonly NavigationModule[] = [
 ];
 
 function renderSidebar() {
-  return render(
-    <AppSidebar staffName="Demo Usher" modules={MODULES} signOut={vi.fn(async () => {})} />,
-  );
+  return render(<AppSidebar modules={MODULES} signOut={vi.fn(async () => {})} />);
 }
 
 describe("AppSidebar", () => {
@@ -35,13 +33,16 @@ describe("AppSidebar", () => {
     expect(homeLink).toHaveTextContent("Living Spring Baptist Church");
   });
 
-  it("should hold the main navigation and the account panel", () => {
+  it("should hold the main navigation and sign out, with no account security link", () => {
     renderSidebar();
 
     const sidebar = screen.getByRole("complementary", { name: "Sidebar" });
     expect(within(sidebar).getByRole("navigation", { name: "Main" })).toBeInTheDocument();
-    expect(within(sidebar).getByRole("navigation", { name: "Account" })).toBeInTheDocument();
     expect(within(sidebar).getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+    expect(
+      within(sidebar).queryByRole("link", { name: /Account security/ }),
+    ).not.toBeInTheDocument();
+    expect(within(sidebar).queryByRole("navigation", { name: "Account" })).not.toBeInTheDocument();
   });
 
   it("should stay hidden on phones and fixed to the left from tablet width", () => {

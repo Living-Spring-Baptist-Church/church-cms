@@ -30,16 +30,12 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
       >
         {SHELL_COPY.skipLink}
       </a>
-      <AppSidebar staffName={profile.fullName} modules={modules} signOut={logoutAction} />
+      <AppSidebar modules={modules} signOut={logoutAction} />
       <div className="flex min-h-dvh flex-col pb-above-tab-bar md:pb-0 md:pl-sidebar">
         <AppTopBar staffName={profile.fullName} roles={profile.roles} now={new Date()} />
         {children}
       </div>
-      <AppTabBar
-        staffName={profile.fullName}
-        modules={splitTabBarModules(modules)}
-        signOut={logoutAction}
-      />
+      <AppTabBar modules={splitTabBarModules(modules)} signOut={logoutAction} />
     </>
   );
 }

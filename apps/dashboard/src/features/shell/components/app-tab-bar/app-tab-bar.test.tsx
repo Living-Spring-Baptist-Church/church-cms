@@ -23,9 +23,7 @@ const MODULES: TabBarModules = {
 };
 
 function renderTabBar(modules: TabBarModules = MODULES) {
-  return render(
-    <AppTabBar staffName="Demo Secretary" modules={modules} signOut={vi.fn(async () => {})} />,
-  );
+  return render(<AppTabBar modules={modules} signOut={vi.fn(async () => {})} />);
 }
 
 function moreDialog(): HTMLDialogElement {
@@ -59,7 +57,7 @@ describe("AppTabBar", () => {
     expect(moreDialog().open).toBe(false);
   });
 
-  it("should open the More sheet with the other modules and the account when More is pressed", async () => {
+  it("should open the More sheet with the other modules and sign out when More is pressed", async () => {
     renderTabBar();
 
     await userEvent.click(screen.getByRole("button", { name: "More" }));
@@ -68,17 +66,17 @@ describe("AppTabBar", () => {
     const moreModules = within(sheet).getByRole("navigation", { name: "More modules" });
     expect(within(moreModules).getByText("Events")).toBeInTheDocument();
     expect(within(moreModules).getByText("Forms")).toBeInTheDocument();
-    expect(within(sheet).getByRole("link", { name: /Demo Secretary/ })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+    expect(within(sheet).queryByRole("link", { name: /Account security/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "More", expanded: true })).toBeInTheDocument();
   });
 
-  it("should close the sheet and return focus to More when the account link is followed", async () => {
-    renderTabBar();
+  it("should close the sheet and return focus to More when a module link is followed", async () => {
+    renderTabBar({ ...MODULES, overflow: [buildModule("events", "Events", true)] });
     const moreButton = screen.getByRole("button", { name: "More" });
     await userEvent.click(moreButton);
 
-    await userEvent.click(screen.getByRole("link", { name: /Demo Secretary/ }));
+    await userEvent.click(screen.getByRole("link", { name: "Events" }));
 
     expect(moreDialog().open).toBe(false);
     expect(moreButton).toHaveFocus();

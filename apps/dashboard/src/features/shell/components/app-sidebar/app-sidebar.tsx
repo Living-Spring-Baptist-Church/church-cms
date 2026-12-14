@@ -5,18 +5,17 @@ import Link from "next/link";
 import { SHELL_COPY } from "@core/copy/shell.copy";
 import { ROUTES } from "@core/data/routes.data";
 import type { NavigationModule } from "@core/types/navigation.types";
-import { AccountPanel } from "@features/shell/components/account-panel/account-panel";
+import { ShellSignOutButton } from "@features/shell/components/shell-sign-out-button/shell-sign-out-button";
 import { AppNav } from "@features/shell/components/app-nav/app-nav";
 
 type AppSidebarProps = {
-  staffName: string;
   /** Already filtered to the modules the signed-in roles may use, in menu order. */
   modules: readonly NavigationModule[];
   signOut: () => Promise<void>;
 };
 
-/** The fixed navy sidebar from tablet width up: church mark, modules, then the signed-in account. */
-export function AppSidebar({ staffName, modules, signOut }: AppSidebarProps) {
+/** The fixed navy sidebar from tablet width up: church mark, modules, then sign out. */
+export function AppSidebar({ modules, signOut }: AppSidebarProps) {
   return (
     <aside
       aria-label={SHELL_COPY.sidebarLabel}
@@ -32,7 +31,7 @@ export function AppSidebar({ staffName, modules, signOut }: AppSidebarProps) {
       </Link>
       <AppNav modules={modules} />
       <div className="border-t border-sidebar-border p-3">
-        <AccountPanel staffName={staffName} signOut={signOut} placement="sidebar" />
+        <ShellSignOutButton signOut={signOut} placement="sidebar" />
       </div>
     </aside>
   );
