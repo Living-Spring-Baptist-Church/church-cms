@@ -1,23 +1,26 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import {
+  dashboardHeading,
   expectNoAxeViolations,
   hasHorizontalOverflow,
   isMobileProject,
-  OVERVIEW_HEADING,
+  openDashboard,
 } from "./support/overview-page";
 import { authStatePath } from "./support/seed-staff";
 import { querySql, signInAsSuperAdmin } from "./support/staff-admin";
 import {
+  banner,
   hasDarkThemeClass,
   readDarkClassAtFirstBody,
   recordDarkClassAtFirstBody,
+  THEME_TOGGLE_NAME,
+  themeToggle,
 } from "./support/theme";
 
 // LBC-60 QA: the theme toggle and navy header under conditions the main spec does not reach.
 // The storage key is written out so the test does not reuse app code.
 const THEME_STORAGE_KEY = "lbc-dashboard-theme";
-const THEME_TOGGLE_NAME = "Use dark theme";
 const ACCOUNT_SECURITY_PATH = "/account/security";
 const STAFF_PATH = "/settings/staff";
 const STAFF_HEADING = "Staff";
@@ -34,19 +37,6 @@ const LONG_FAKE_NAME =
 const EXTRA_USHER_ROLES = ["secretary", "content_editor", "department_head"] as const;
 const SEED_DEPARTMENT_ID = "20000000-0000-4000-8000-000000000001";
 const TABLET_WIDTH = 768;
-
-function banner(page: Page): Locator {
-  return page.getByRole("banner");
-}
-
-function themeToggle(page: Page): Locator {
-  return banner(page).getByRole("button", { name: THEME_TOGGLE_NAME });
-}
-
-async function openOverview(page: Page): Promise<void> {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toBeVisible();
-}
 
 function collectPageErrors(page: Page): string[] {
   const pageErrors: string[] = [];
@@ -83,10 +73,10 @@ test.describe("theme toggle across two tabs as secretary", () => {
     context,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
-    await openOverview(page);
+    await openDashboard(page);
     const secondTab = await context.newPage();
     await secondTab.emulateMedia({ colorScheme: "light" });
-    await openOverview(secondTab);
+    await openDashboard(secondTab);
 
     await themeToggle(page).click();
     await expect.poll(() => hasDarkThemeClass(secondTab)).toBe(true);
@@ -102,12 +92,12 @@ test.describe("theme toggle across two tabs as secretary", () => {
     context,
   }) => {
     await page.emulateMedia({ colorScheme: "dark" });
-    await openOverview(page);
+    await openDashboard(page);
     await themeToggle(page).click();
     expect(await hasDarkThemeClass(page)).toBe(false);
     const secondTab = await context.newPage();
     await secondTab.emulateMedia({ colorScheme: "dark" });
-    await openOverview(secondTab);
+    await openDashboard(secondTab);
     expect(await hasDarkThemeClass(secondTab)).toBe(false);
 
     await page.evaluate((storageKey) => {
@@ -127,7 +117,7 @@ test.describe("theme toggle with blocked storage as secretary", () => {
     const pageErrors = collectPageErrors(page);
     await blockLocalStorage(page);
     await page.emulateMedia({ colorScheme: "light" });
-    await openOverview(page);
+    await openDashboard(page);
     await expect(themeToggle(page)).toHaveAttribute("aria-pressed", "false");
 
     await themeToggle(page).click();
@@ -138,7 +128,7 @@ test.describe("theme toggle with blocked storage as secretary", () => {
     expect(await hasDarkThemeClass(page)).toBe(true);
 
     await page.reload();
-    await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toBeVisible();
+    await expect(dashboardHeading(page)).toBeVisible();
     expect(await hasDarkThemeClass(page)).toBe(false);
     expect(pageErrors).toEqual([]);
   });
@@ -205,7 +195,7 @@ test.describe("instant theme switch as secretary", () => {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
-    await openOverview(page);
+    await openDashboard(page);
     const switchResult = await page.evaluate((toggleName) => {
       const toggle = document.querySelector<HTMLButtonElement>(`[aria-label="${toggleName}"]`);
       const before = getComputedStyle(document.body).backgroundColor;
@@ -265,7 +255,7 @@ test.describe("header with a long name and several roles", () => {
   test("should truncate the name and roles and keep every header control on screen", async ({
     page,
   }, testInfo) => {
-    await openOverview(page);
+    await openDashboard(page);
     const header = banner(page);
     const accountLink = header.getByRole("link", { name: /Account security/ });
     await expect(accountLink).toHaveAttribute("href", ACCOUNT_SECURITY_PATH);

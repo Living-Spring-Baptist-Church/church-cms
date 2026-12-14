@@ -2,6 +2,12 @@ export { cn } from "#helpers/cn.utils";
 export { formatMoney } from "#helpers/money.utils";
 
 export { Icon, ICON_NAMES, type IconName, type IconProps } from "#icons/icon";
+export {
+  Illustration,
+  ILLUSTRATION_NAMES,
+  type IllustrationName,
+  type IllustrationProps,
+} from "#illustrations/illustration";
 
 export { Alert, alertVariants, type AlertProps } from "#primitives/alert/alert";
 export { Badge, badgeVariants, type BadgeProps, type BadgeVariant } from "#primitives/badge/badge";
@@ -32,6 +38,7 @@ export { ConfirmDialog, type ConfirmDialogProps } from "#components/confirm-dial
 export { EmptyState, type EmptyStateProps } from "#components/empty-state/empty-state";
 export { ErrorState, type ErrorStateProps } from "#components/error-state/error-state";
 export { FormField, type FormFieldProps } from "#components/form-field/form-field";
+export { PageState, type PageStateProps } from "#components/page-state/page-state";
 export {
   Pagination,
   type PaginationLabels,

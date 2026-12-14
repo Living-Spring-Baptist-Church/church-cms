@@ -57,9 +57,9 @@ export function MemberListResults({ query, page }: MemberListResultsProps) {
         {statusText}
       </p>
       {isEmpty ? (
-        <EmptyState message={emptyResults.message}>
+        <EmptyState illustration="empty" message={emptyResults.message}>
           {emptyResults.action === null ? null : (
-            <Button asChild variant="outline" className="self-start">
+            <Button asChild variant="outline">
               <Link href={emptyResults.action.href}>{emptyResults.action.label}</Link>
             </Button>
           )}

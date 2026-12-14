@@ -45,8 +45,8 @@ const LEADERSHIP_ROLES: readonly StaffRoleName[] = ["super_admin", "pastor"];
 /** Every module in the sidebar, tab bar and More sheet, in menu order. `isAvailable` flips to true when its route is built. */
 export const NAVIGATION_MODULES: readonly NavigationModule[] = [
   {
-    id: "overview",
-    label: SHELL_COPY.modules.overview,
+    id: "dashboard",
+    label: SHELL_COPY.modules.dashboard,
     href: ROUTES.home,
     icon: "house",
     isAvailable: true,

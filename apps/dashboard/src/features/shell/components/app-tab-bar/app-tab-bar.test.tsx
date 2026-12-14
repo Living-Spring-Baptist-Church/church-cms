@@ -14,7 +14,7 @@ function buildModule(id: string, label: string, isAvailable = false): Navigation
 
 const MODULES: TabBarModules = {
   primary: [
-    { ...buildModule("overview", "Overview", true), href: "/" },
+    { ...buildModule("dashboard", "Dashboard", true), href: "/" },
     buildModule("members", "Members"),
     buildModule("groups", "Groups"),
     buildModule("attendance", "Attendance"),
@@ -41,7 +41,7 @@ describe("AppTabBar", () => {
     const navigation = screen.getByRole("navigation", { name: "Main" });
     const items = within(navigation).getAllByRole("listitem");
     expect(items).toHaveLength(MODULES.primary.length + 1);
-    expect(within(navigation).getByRole("link", { name: "Overview" })).toHaveAttribute(
+    expect(within(navigation).getByRole("link", { name: "Dashboard" })).toHaveAttribute(
       "aria-current",
       "page",
     );

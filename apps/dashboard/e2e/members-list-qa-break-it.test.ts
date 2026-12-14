@@ -12,6 +12,7 @@ import {
   shownEntries,
 } from "./support/members-page";
 import {
+  dashboardHeading,
   expectNoAxeViolations,
   hasHorizontalOverflow,
   isMobileProject,
@@ -288,7 +289,7 @@ test.describe("member list QA break-it as secretary", () => {
     const delayedNavigations = await slowDownNavigations(page);
     const membersPrefetch = waitForPrefetch(page, MEMBERS_PATH);
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+    await expect(dashboardHeading(page)).toBeVisible();
     await membersPrefetch;
 
     await mainNavigation(page).getByRole("link", { name: "Members" }).click();

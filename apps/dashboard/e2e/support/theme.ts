@@ -9,6 +9,16 @@ const RGB_CHANNEL_COUNT = 3;
 const FIRST_BODY_RECORD_KEY = "lbcE2eDarkAtFirstBody";
 // Navy surfaces measure about 0.10 to 0.14 here; white is 1 and light greys sit above 0.8.
 export const DARK_SURFACE_MAX_LUMINANCE = 0.25;
+export const THEME_TOGGLE_NAME = "Use dark theme";
+
+export function banner(page: Page): Locator {
+  return page.getByRole("banner");
+}
+
+/** The theme toggle in the header, while the page is light. */
+export function themeToggle(page: Page): Locator {
+  return banner(page).getByRole("button", { name: THEME_TOGGLE_NAME });
+}
 
 /** The colour the user actually sees behind the page: the body, or the root when the body is transparent. */
 export async function readPageBackground(page: Page): Promise<string> {

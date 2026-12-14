@@ -1,26 +1,29 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import {
+  dashboardHeading,
   expectNoAxeViolations,
   isMobileProject,
-  OVERVIEW_HEADING,
+  openDashboard,
   sidebar,
 } from "./support/overview-page";
 import { authStatePath, SEED_STAFF } from "./support/seed-staff";
 import { signInAs } from "./support/sign-in";
 import { signInAsSuperAdmin } from "./support/staff-admin";
 import {
+  banner,
   DARK_SURFACE_MAX_LUMINANCE,
   hasDarkThemeClass,
   readBackgroundLuminance,
   readDarkClassAtFirstBody,
   recordDarkClassAtFirstBody,
+  THEME_TOGGLE_NAME,
+  themeToggle,
 } from "./support/theme";
 
 // 1rem: the gap between the sidebar (or the phone screen edge) and the page, written out on purpose.
 const PAGE_INSET_PIXELS = 16;
 const LAYOUT_TOLERANCE_DIGITS = 0;
-const THEME_TOGGLE_NAME = "Use dark theme";
 const HOME_LINK_NAME = "Living Spring Baptist Church home";
 const SECRETARY = SEED_STAFF.secretary;
 const SECRETARY_ROLE_LABEL = "Secretary";
@@ -41,19 +44,6 @@ type FocusedPosition = {
   readonly top: number;
   readonly isInMain: boolean;
 };
-
-function banner(page: Page): Locator {
-  return page.getByRole("banner");
-}
-
-function themeToggle(page: Page): Locator {
-  return banner(page).getByRole("button", { name: THEME_TOGGLE_NAME });
-}
-
-async function openOverview(page: Page): Promise<void> {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toBeVisible();
-}
 
 async function readLeftEdge(target: Locator): Promise<number> {
   const box = await target.boundingBox();
@@ -136,7 +126,7 @@ test.describe("navy header and page inset as secretary", () => {
     page,
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: "light" });
-    await openOverview(page);
+    await openDashboard(page);
     const header = banner(page);
     expect(await readBackgroundLuminance(header)).toBeLessThan(DARK_SURFACE_MAX_LUMINANCE);
     expect(await header.evaluate((node) => getComputedStyle(node).position)).toBe("sticky");
@@ -161,7 +151,7 @@ test.describe("navy header and page inset as secretary", () => {
   test("should show the name and role beside the avatar on desktop and only the avatar on phones", async ({
     page,
   }, testInfo) => {
-    await openOverview(page);
+    await openDashboard(page);
     const accountLink = banner(page).getByRole("link", { name: /Account security/ });
     await expect(accountLink).toHaveAttribute("href", ACCOUNT_SECURITY_PATH);
     const staffName = accountLink.getByText(SECRETARY.fullName, { exact: true });
@@ -182,9 +172,9 @@ test.describe("navy header and page inset as secretary", () => {
   test("should start the page and header content 1rem from the sidebar or screen edge, left aligned", async ({
     page,
   }, testInfo) => {
-    await openOverview(page);
+    await openDashboard(page);
     const expectedLeft = await readExpectedContentLeft(page, isMobileProject(testInfo));
-    const heading = page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING });
+    const heading = dashboardHeading(page);
     expect(await readLeftEdge(heading)).toBeCloseTo(expectedLeft, LAYOUT_TOLERANCE_DIGITS);
     const firstHeaderItem = banner(page).locator(":scope > :visible").first();
     expect(await readLeftEdge(firstHeaderItem)).toBeCloseTo(expectedLeft, LAYOUT_TOLERANCE_DIGITS);
@@ -198,7 +188,7 @@ test.describe("theme toggle as secretary", () => {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
-    await openOverview(page);
+    await openDashboard(page);
     await expect(themeToggle(page)).toHaveAttribute("aria-pressed", "false");
     await themeToggle(page).click();
     expect(await hasDarkThemeClass(page)).toBe(true);
@@ -221,7 +211,7 @@ test.describe("theme toggle as secretary", () => {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "dark" });
-    await openOverview(page);
+    await openDashboard(page);
     await expect(themeToggle(page)).toHaveAttribute("aria-pressed", "true");
     await themeToggle(page).focus();
     await page.keyboard.press("Enter");
@@ -237,7 +227,7 @@ test.describe("theme toggle as secretary", () => {
 
   test("should follow the device setting until a theme is chosen", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
-    await openOverview(page);
+    await openDashboard(page);
     await expect(themeToggle(page)).toHaveAttribute("aria-pressed", "true");
     await page.emulateMedia({ colorScheme: "light" });
     await expect.poll(() => hasDarkThemeClass(page)).toBe(false);
@@ -253,7 +243,7 @@ test.describe("theme choice across sign-ins", () => {
     context,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
-    await openOverview(page);
+    await openDashboard(page);
     await themeToggle(page).click();
     await context.clearCookies();
     await recordDarkClassAtFirstBody(page);
@@ -271,7 +261,7 @@ test.describe("sticky header and the skip link as secretary", () => {
   test("should land the skip link target with its heading below the header", async ({ page }) => {
     const viewport = page.viewportSize();
     await page.setViewportSize({ width: viewport?.width ?? 0, height: SHORT_VIEWPORT_HEIGHT });
-    await openOverview(page);
+    await openDashboard(page);
     await page.evaluate(() => {
       window.scrollTo(0, document.documentElement.scrollHeight);
     });
@@ -283,9 +273,7 @@ test.describe("sticky header and the skip link as secretary", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#main-content$/);
     expect(await readScrollTop(page)).toBeLessThan(scrollBeforeSkip);
-    const headingBox = await page
-      .getByRole("heading", { level: 1, name: OVERVIEW_HEADING })
-      .boundingBox();
+    const headingBox = await dashboardHeading(page).boundingBox();
     expect(headingBox?.y ?? 0).toBeGreaterThanOrEqual(headerBottom - EDGE_TOLERANCE_PIXELS);
   });
 });

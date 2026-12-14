@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import {
+  DASHBOARD_NAME,
   expectNoAxeViolations,
   GREETING_PATTERN,
   hasHorizontalOverflow,
@@ -64,10 +65,9 @@ test.describe("staff settings in the shell as the super admin", () => {
     await expectStaffPageInsideShell(page);
     await expect(sidebar(page)).toBeVisible();
     await expect(settingsLink(mainNavigation(page))).toHaveAttribute("aria-current", "page");
-    await expect(mainNavigation(page).getByRole("link", { name: "Overview" })).not.toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    await expect(
+      mainNavigation(page).getByRole("link", { name: DASHBOARD_NAME, exact: true }),
+    ).not.toHaveAttribute("aria-current", "page");
     await expect(mainNavigation(page).locator('[aria-current="page"]')).toHaveCount(1);
     await expectNoAxeViolations(page);
     expect(await hasHorizontalOverflow(page)).toBe(false);

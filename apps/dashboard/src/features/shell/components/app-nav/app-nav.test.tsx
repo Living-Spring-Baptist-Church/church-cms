@@ -11,8 +11,8 @@ vi.mock("next/navigation", () => ({ usePathname: () => mocks.pathname }));
 
 const MODULES: readonly NavigationModule[] = [
   {
-    id: "overview",
-    label: "Overview",
+    id: "dashboard",
+    label: "Dashboard",
     href: "/",
     icon: "house",
     isAvailable: true,
@@ -52,15 +52,18 @@ describe("AppNav", () => {
     render(<AppNav modules={MODULES} />);
 
     const items = within(screen.getByRole("list")).getAllByRole("listitem");
-    expect(items.map((item) => item.textContent)).toEqual(["Overview", "MembersNot available yet"]);
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Dashboard",
+      "MembersNot available yet",
+    ]);
   });
 
   it("should link a built module to its route and mark it current", () => {
     render(<AppNav modules={MODULES} />);
 
-    const overviewLink = screen.getByRole("link", { name: "Overview" });
-    expect(overviewLink).toHaveAttribute("href", "/");
-    expect(overviewLink).toHaveAttribute("aria-current", "page");
+    const dashboardLink = screen.getByRole("link", { name: "Dashboard" });
+    expect(dashboardLink).toHaveAttribute("href", "/");
+    expect(dashboardLink).toHaveAttribute("aria-current", "page");
   });
 
   it("should show an unbuilt module as text with a note, not as a link", () => {
