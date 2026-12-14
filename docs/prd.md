@@ -44,6 +44,8 @@ Access is role-based: every staff account gets one or more roles, and each role 
 
 **Permission matrix** (V = view, E = create/edit, A = approve, - = no access)
 
+"V (names only)" for Members means name pickers on other screens (attendance, finance), not the member list.
+
 | Module | Super Admin | Pastor | Treasurer | Secretary | Usher | Dept Head | Area Leader |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Members & visitors | E | V (archived too) | V (names only) | E | V (names only) | V (own dept) | V (own area, adults only) |

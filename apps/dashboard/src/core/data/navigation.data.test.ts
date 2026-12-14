@@ -47,12 +47,22 @@ describe("NAVIGATION_MODULES", () => {
     expect(newModules.every((module) => !module.isAvailable)).toBe(true);
   });
 
-  it("should show an usher the overview, members, attendance and check-in only", () => {
-    expect(moduleIdsFor(["usher"])).toEqual(["overview", "members", "attendance", "check-in"]);
+  it("should make the members module a link now that the member list is built", () => {
+    const membersModule = NAVIGATION_MODULES.find((module) => module.id === "members");
+
+    expect(membersModule?.isAvailable).toBe(true);
   });
 
-  it("should show a treasurer the overview, members, finance and reports, but not attendance", () => {
-    expect(moduleIdsFor(["treasurer"])).toEqual(["overview", "members", "finance", "reports"]);
+  it("should show an usher the overview, attendance and check-in only, not the member list", () => {
+    expect(moduleIdsFor(["usher"])).toEqual(["overview", "attendance", "check-in"]);
+  });
+
+  it("should show an area leader the overview and the member list only", () => {
+    expect(moduleIdsFor(["area_leader"])).toEqual(["overview", "members"]);
+  });
+
+  it("should show a treasurer the overview, finance and reports, but not attendance or the member list", () => {
+    expect(moduleIdsFor(["treasurer"])).toEqual(["overview", "finance", "reports"]);
   });
 
   it("should show a secretary every module except finance, audit trail and settings", () => {
@@ -93,12 +103,12 @@ describe("NAVIGATION_MODULES", () => {
     expect(moduleIdsFor(["department_head"])).not.toContain("audit");
     expect(moduleIdsFor(["department_head"])).toContain("programs");
     expect(moduleIdsFor(["department_head"])).toContain("groups");
+    expect(moduleIdsFor(["department_head"])).toContain("members");
   });
 
   it("should show a staff member holding several roles every module any of those roles may use", () => {
     expect(moduleIdsFor(["usher", "treasurer"])).toEqual([
       "overview",
-      "members",
       "attendance",
       "check-in",
       "finance",
