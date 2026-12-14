@@ -69,6 +69,15 @@ describe("Card", () => {
     expect(cardRoot).toHaveClass("rounded-xl", "shadow-soft");
   });
 
+  it("should be flat and bordered with the table corner radius when outlined, to sit beside a table", () => {
+    const { container } = render(<Card variant="outlined">Akua Appiah</Card>);
+
+    const cardRoot = container.firstElementChild;
+    expect(cardRoot).toHaveClass("border", "border-border", "rounded-md", "bg-card");
+    expect(cardRoot).not.toHaveClass("shadow-soft");
+    expect(cardRoot).not.toHaveClass("py-6");
+  });
+
   it("should fire the footer action when its button is clicked", async () => {
     const handleAction = vi.fn();
     render(<SampleCard onAction={handleAction} />);

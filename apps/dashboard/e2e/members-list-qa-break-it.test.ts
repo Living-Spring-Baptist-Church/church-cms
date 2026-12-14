@@ -3,10 +3,13 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   MEMBERS_PATH,
   PAGE_SIZE,
+  SECRETARY_MEMBER_COUNT,
+  allEntries,
   openMembers,
   readMemberNames,
   resultsStatus,
   searchBox,
+  shownEntries,
 } from "./support/members-page";
 import {
   expectNoAxeViolations,
@@ -26,7 +29,6 @@ const NO_MATCH_MESSAGE = "No members match your search and filters.";
 const SEARCH_MAX_LENGTH = 100;
 const TABLET_VIEWPORT = { width: 768, height: 1024 };
 const SHEET_COLUMN_LABELS = [
-  "Row number",
   "Name",
   "Gender",
   "Contact number",
@@ -43,6 +45,9 @@ const CARD_DETAIL_LABELS = [
   "Area",
   "Status",
 ];
+
+const FIRST_PAGE_OF_EVERYONE = shownEntries(1, PAGE_SIZE, SECRETARY_MEMBER_COUNT);
+const MENSAH_COUNT = 3;
 
 /** Two fake people with long names, in the West Demo Area so no role count used elsewhere changes. */
 const LONG_NAME_MEMBERS = [
@@ -85,7 +90,7 @@ async function expectSearchHandled(page: Page, typed: string): Promise<void> {
 test.describe("member list QA break-it as secretary", () => {
   test.use({ storageState: authStatePath("secretary") });
 
-  test("should lay the table out in sheet order with a caption, column scopes and row scopes when on desktop", async ({
+  test("should lay the table out in sheet order with no S/N, a caption, column scopes and row scopes when on desktop", async ({
     page,
   }, testInfo) => {
     test.skip(isMobileProject(testInfo), "The table shows from lg up; phones get cards.");
@@ -102,13 +107,13 @@ test.describe("member list QA break-it as secretary", () => {
       (await table.getByRole("columnheader").allInnerTexts()).map(
         (label) => label.trim().split("\n")[0],
       ),
-    ).toEqual(["S/N", ...SHEET_COLUMN_LABELS.slice(1)]);
-    await expect(table.getByRole("columnheader").first()).toHaveAccessibleName(/Row number/);
+    ).toEqual(SHEET_COLUMN_LABELS);
+    await expect(table.getByText(/S\/N|Row number/)).toHaveCount(0);
     await expect(table.locator("tbody th[scope='row']")).toHaveCount(PAGE_SIZE);
     await expect(table.getByRole("rowheader").first()).toBeVisible();
   });
 
-  test("should show cards with S/N and every sheet field and no table when on a tablet", async ({
+  test("should show bordered cards with every sheet field, no S/N and no table when on a tablet", async ({
     page,
   }) => {
     await page.setViewportSize(TABLET_VIEWPORT);
@@ -116,7 +121,7 @@ test.describe("member list QA break-it as secretary", () => {
 
     await expect(page.getByRole("table")).toBeHidden();
     const firstCard = page.getByRole("main").getByRole("article").first();
-    await expect(firstCard).toContainText("S/N 1");
+    await expect(firstCard).not.toContainText("S/N");
     for (const label of CARD_DETAIL_LABELS) {
       await expect(firstCard.locator("dt", { hasText: label })).toHaveCount(1);
     }
@@ -128,7 +133,7 @@ test.describe("member list QA break-it as secretary", () => {
 
     await expect(resultsStatus(page)).toHaveAttribute("aria-live", "polite");
     await searchBox(page).fill("Mensah");
-    await expect(resultsStatus(page)).toHaveText("3 people found");
+    await expect(resultsStatus(page)).toHaveText(allEntries(MENSAH_COUNT));
   });
 
   test("should treat % _ \\ and ' as plain text when they are searched", async ({ page }) => {
@@ -157,7 +162,7 @@ test.describe("member list QA break-it as secretary", () => {
   test("should not match everyone when 233 or +233 is searched", async ({ page }) => {
     for (const typed of ["233", "+233", "00233"]) {
       await openMembers(page, `${MEMBERS_PATH}?q=${encodeURIComponent(typed)}`);
-      await expect(resultsStatus(page)).not.toHaveText(/^Showing 1 to /);
+      await expect(resultsStatus(page)).not.toHaveText(FIRST_PAGE_OF_EVERYONE);
     }
   });
 
@@ -167,11 +172,11 @@ test.describe("member list QA break-it as secretary", () => {
     insertLongNameMembers();
     try {
       await openMembers(page, `${MEMBERS_PATH}?q=${encodeURIComponent("o'neil")}`);
-      await expect(resultsStatus(page)).toHaveText("1 person found");
+      await expect(resultsStatus(page)).toHaveText(allEntries(1));
       await searchBox(page).fill("ɛfua adwoa o'neil");
-      await expect(resultsStatus(page)).toHaveText("1 person found");
+      await expect(resultsStatus(page)).toHaveText(allEntries(1));
       await searchBox(page).fill("ampɔnsah-asamoah");
-      await expect(resultsStatus(page)).toHaveText("1 person found");
+      await expect(resultsStatus(page)).toHaveText(allEntries(1));
 
       await openMembers(page, `${MEMBERS_PATH}?q=024%200000%20901`);
       expect(await readMemberNames(page, testInfo)).toHaveLength(1);
@@ -205,21 +210,37 @@ test.describe("member list QA break-it as secretary", () => {
     await openMembers(page);
     await searchBox(page).fill("Mensah");
     await page.getByRole("button", { name: "Search", exact: true }).dblclick();
-    await expect(resultsStatus(page)).toHaveText("3 people found");
+    await expect(resultsStatus(page)).toHaveText(allEntries(MENSAH_COUNT));
 
     await page.goBack();
     await expect(page).toHaveURL(MEMBERS_PATH);
-    await expect(resultsStatus(page)).toHaveText(`Showing 1 to ${String(PAGE_SIZE)}`);
+    await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE);
   });
 
-  test("should keep the S/N honest when the URL repeats page cursors", async ({ page }) => {
-    // Known minor bug (LBC-27 QA bug 2): the S/N counts every `after` in the URL, valid or not.
-    await openMembers(page);
-    const nextHref = await page.getByRole("link", { name: "Next" }).getAttribute("href");
-    const cursor = new URL(nextHref ?? "", "http://localhost").searchParams.get("after") ?? "";
+  test("should ignore an old after cursor link and show page 1", async ({ page }) => {
+    await openMembers(page, `${MEMBERS_PATH}?after=not-a-real-cursor`);
 
-    await openMembers(page, `${MEMBERS_PATH}?after=x&after=y&after=${encodeURIComponent(cursor)}`);
-    await expect(resultsStatus(page)).toHaveText(/^Showing 31 to /);
+    await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE);
+    await expect(page.locator("[data-slot='error-state']")).toHaveCount(0);
+  });
+
+  test("should let a keyboard user reach every page link with a visible focus ring", async ({
+    page,
+  }) => {
+    await openMembers(page);
+    const pageTwo = page
+      .getByRole("navigation", { name: "Member list pages" })
+      .getByRole("link", { name: "Page 2" });
+
+    await tabUntilFocused(page, pageTwo);
+    expect(await readFocusRing(pageTwo)).not.toBe("none");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(`${MEMBERS_PATH}?page=2`);
+    await expect(
+      page
+        .getByRole("navigation", { name: "Member list pages" })
+        .getByRole("link", { name: "Page 2" }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   test("should let a keyboard user search and filter with a visible focus ring", async ({
@@ -229,7 +250,7 @@ test.describe("member list QA break-it as secretary", () => {
     await tabUntilFocused(page, searchBox(page));
     expect(await readFocusRing(searchBox(page))).not.toBe("none");
     await page.keyboard.type("Mensah");
-    await expect(resultsStatus(page)).toHaveText("3 people found");
+    await expect(resultsStatus(page)).toHaveText(allEntries(MENSAH_COUNT));
 
     const statusSelect = page.getByRole("combobox", { name: "Status" });
     await tabUntilFocused(page, statusSelect);
@@ -245,14 +266,18 @@ test.describe("member list QA break-it as secretary", () => {
     await expect(searchBox(page)).toHaveValue("");
   });
 
-  test("should pass axe in light and dark when the list is empty or broken", async ({ page }) => {
+  test("should pass axe in light and dark when the list is empty or on a later page", async ({
+    page,
+  }) => {
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       await openMembers(page, `${MEMBERS_PATH}?q=nobody-has-this-name`);
       await expect(page.locator("[data-slot='empty-state']")).toBeVisible();
       await expectNoAxeViolations(page);
-      await openMembers(page, `${MEMBERS_PATH}?after=not-a-real-cursor`);
-      await expect(page.locator("[data-slot='error-state']")).toBeVisible();
+      await openMembers(page, `${MEMBERS_PATH}?page=3&size=20`);
+      await expect(resultsStatus(page)).toHaveText(
+        shownEntries(SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT),
+      );
       await expectNoAxeViolations(page);
     }
   });
@@ -271,7 +296,7 @@ test.describe("member list QA break-it as secretary", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Members" })).toHaveCount(0);
     expect(delayedNavigations.count()).toBeGreaterThan(0);
     await expect(page.locator("[role='progressbar'], .animate-spin")).toHaveCount(0);
-    await expect(resultsStatus(page)).toHaveText(`Showing 1 to ${String(PAGE_SIZE)}`, {
+    await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE, {
       timeout: 60_000,
     });
   });
@@ -286,7 +311,7 @@ test.describe("member list QA break-it as secretary", () => {
     );
     try {
       await openMembers(page);
-      await expect(resultsStatus(page)).toHaveText(`Showing 1 to ${String(PAGE_SIZE)}`);
+      await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE);
       await expect(page.getByRole("combobox", { name: "Auxiliary" })).toBeDisabled();
       await expect(page.getByRole("combobox", { name: "Area" })).toBeDisabled();
       await expect(page.getByRole("combobox", { name: "Status" })).toBeEnabled();

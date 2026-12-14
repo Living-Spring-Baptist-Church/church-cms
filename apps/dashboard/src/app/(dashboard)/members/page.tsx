@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { ARCHIVED_MEMBER_ROLES, MEMBER_LIST_ROLES, hasRole } from "@core/auth/roles";
 import { requireRole } from "@core/auth/session";
@@ -10,6 +11,9 @@ import {
 } from "@core/services/members/members.service";
 import { MemberListError, MemberListResults, MemberSearchForm } from "@features/members/components";
 import {
+  buildMemberListHref,
+  findPageOutOfRange,
+  memberListPageQuery,
   parseMemberListQuery,
   toUrlSearchParams,
   type NextSearchParams,
@@ -21,7 +25,10 @@ type MembersPageProps = {
   searchParams: Promise<NextSearchParams>;
 };
 
-/** MEM-04 and MEM-06: the member list with search and filters. RLS decides who appears for each role. */
+/**
+ * MEM-04 and MEM-06: the member list with search, filters and numbered pages. RLS decides who appears
+ * for each role. A page past the end redirects to the last page, or to page 1 when nothing matches.
+ */
 export default async function MembersPage({ searchParams }: MembersPageProps) {
   const { profile, client } = await requireRole(MEMBER_LIST_ROLES);
   const canSeeArchived = hasRole(profile.roles, ARCHIVED_MEMBER_ROLES);
@@ -30,6 +37,12 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
     loadMemberFilterOptions(client),
     fetchMemberListPage(client, query),
   ]);
+  const pageOutOfRange = pageResult.ok
+    ? findPageOutOfRange(query, pageResult.data.totalCount)
+    : null;
+  if (pageOutOfRange !== null) {
+    redirect(buildMemberListHref(memberListPageQuery(query, pageOutOfRange)));
+  }
   // Partial data (frontend.md §15): if the choices fail, the list still shows and those selects say so.
   const filterOptions = optionsResult.ok ? optionsResult.data : null;
   return (
@@ -43,6 +56,7 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
         </header>
         <MemberSearchForm
           filters={query.filters}
+          pageSize={query.pageSize}
           options={filterOptions}
           canSeeArchived={canSeeArchived}
         />

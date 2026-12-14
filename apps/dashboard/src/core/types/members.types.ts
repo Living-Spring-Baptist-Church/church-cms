@@ -2,6 +2,9 @@ import type { MemberStatus } from "@lbc/db/dashboard";
 
 import type { DepartmentOption } from "@core/types/staff.types";
 
+/** The rows per page the member list offers (MEMBER_PAGE_SIZES in core/data lists them in order). */
+export type MemberPageSize = 10 | 20 | 30;
+
 /** The search and filters of the member list (MEM-04), as they appear in the URL. */
 export type MemberListFilters = {
   /** Trimmed search text; empty when there is no search. */
@@ -12,18 +15,16 @@ export type MemberListFilters = {
   readonly includeArchived: boolean;
 };
 
-/** One page of the member list: the filters, plus the cursor that ends each earlier page, oldest first. */
+/** One numbered page of the member list: the filters, the page (from 1) and the rows per page. */
 export type MemberListQuery = {
   readonly filters: MemberListFilters;
-  /** Empty on the first page. The last one is the `after` cursor of this page. */
-  readonly cursors: readonly string[];
+  readonly page: number;
+  readonly pageSize: MemberPageSize;
 };
 
 /** A row of the member list, in the column order of the area membership registration sheet (MEM-06). */
 export type MemberListRow = {
   readonly id: string;
-  /** S/N: the position of the row in the whole list, counting earlier pages. */
-  readonly rowNumber: number;
   readonly fullName: string;
   readonly gender: string | null;
   readonly phone: string | null;
@@ -37,9 +38,8 @@ export type MemberListRow = {
 
 export type MemberListPage = {
   readonly rows: readonly MemberListRow[];
-  readonly hasNextPage: boolean;
-  /** The cursor after the last row, used to open the next page. */
-  readonly endCursor: string | null;
+  /** Everyone the signed-in roles may see for the same search and filters, across all pages. */
+  readonly totalCount: number;
 };
 
 /** An area a member can belong to, for the area filter. */

@@ -5,8 +5,7 @@ query NewVisitorsThisMonth {
 # MEM-04 and MEM-06 (LBC-27): one page of the member list. Visibility comes from RLS; the order is fixed here so the
 # pages stay stable (pg_graphql adds the id after last and first name). A page holds at most 30 rows.
 # Numbered pages: first = page size (10, 20 or 30), offset = (page - 1) * page size, and totalCount for
-# "Showing x to y of n". offset counts from after when both are sent, so numbered pages send offset without after.
-# after and endCursor stay until the list moves to numbered pages.
+# "Showing x to y of n". The list pages by offset only, so it sends no after cursor.
 query ListMembers(
   $search: String
   $status: String
@@ -14,7 +13,6 @@ query ListMembers(
   $areaId: UUID
   $includeArchived: Boolean
   $first: Int!
-  $after: Cursor
   $offset: Int
 ) {
   listMembers(
@@ -24,15 +22,10 @@ query ListMembers(
     pAreaId: $areaId
     pIncludeArchived: $includeArchived
     first: $first
-    after: $after
     offset: $offset
     orderBy: [{ lastName: AscNullsLast }, { firstName: AscNullsLast }]
   ) {
     totalCount
-    pageInfo {
-      hasNextPage
-      endCursor
-    }
     edges {
       node {
         id

@@ -4,13 +4,27 @@ import type { SelectOption } from "@lbc/ui";
 import { MEMBERS_COPY } from "@core/copy/members.copy";
 import {
   ARCHIVED_PARAM_VALUE,
+  DEFAULT_MEMBER_PAGE_SIZE,
   MEMBER_LIST_PARAMS,
-  MEMBER_PAGE_SIZE,
+  MEMBER_PAGE_NUMBER_MAX,
+  MEMBER_PAGE_SIZES,
   MEMBER_SEARCH_MAX_LENGTH,
   MEMBER_STATUSES,
 } from "@core/data/members.data";
 import { ROUTES } from "@core/data/routes.data";
-import type { MemberListFilters, MemberListQuery, MemberListRow } from "@core/types/members.types";
+import type {
+  MemberListFilters,
+  MemberListPage,
+  MemberListQuery,
+  MemberListRow,
+} from "@core/types/members.types";
+import {
+  clampPageSize,
+  lastPageNumber,
+  pageOffset,
+  pageRowRange,
+  parsePageNumber,
+} from "@helpers/pagination.utils";
 
 type MemberListNode = NonNullable<ListMembersQuery["listMembers"]>["edges"][number]["node"];
 
@@ -71,43 +85,27 @@ export function parseMemberListFilters(
   };
 }
 
-/** pg_graphql cursors are base64 encoded JSON arrays: the sort values and the id of a row. */
-export function isWellFormedCursor(cursor: string): boolean {
-  try {
-    const decoded: unknown = JSON.parse(atob(cursor));
-    return Array.isArray(decoded);
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The cursor trail of the URL. The S/N counts the earlier pages, so only distinct, well-formed earlier
- * cursors are kept. The last cursor stays as typed: the API judges it, and a bad one reaches the
- * broken-cursor message with its way back to page 1.
- */
-function readCursorTrail(params: SearchParamsReader): readonly string[] {
-  const cursors = params.getAll(MEMBER_LIST_PARAMS.after).filter((cursor) => cursor !== "");
-  const lastCursor = cursors.at(-1);
-  if (lastCursor === undefined) {
-    return [];
-  }
-  const earlierCursors = cursors
-    .slice(0, -1)
-    .filter((cursor) => cursor !== lastCursor && isWellFormedCursor(cursor));
-  return [...new Set(earlierCursors), lastCursor];
-}
-
-/** Reads the filters and the page cursors. */
+/** Reads the filters, the page number and the page size (moved to the nearest size offered). */
 export function parseMemberListQuery(
   params: SearchParamsReader,
   options: ParseOptions,
 ): MemberListQuery {
-  return { filters: parseMemberListFilters(params, options), cursors: readCursorTrail(params) };
+  return {
+    filters: parseMemberListFilters(params, options),
+    page: parsePageNumber(params.get(MEMBER_LIST_PARAMS.page), MEMBER_PAGE_NUMBER_MAX),
+    pageSize: clampPageSize(
+      params.get(MEMBER_LIST_PARAMS.pageSize),
+      MEMBER_PAGE_SIZES,
+      DEFAULT_MEMBER_PAGE_SIZE,
+    ),
+  };
 }
 
-/** The /members address of a query, with parameters in a fixed order so equal queries give equal links. */
-export function buildMemberListHref({ filters, cursors }: MemberListQuery): string {
+/**
+ * The /members address of a query, with parameters in a fixed order so equal queries give equal links.
+ * Page 1 and the default page size are left out, so the plain list stays at the bare route.
+ */
+export function buildMemberListHref({ filters, page, pageSize }: MemberListQuery): string {
   const params = new URLSearchParams();
   const namedValues: readonly (readonly [string, string | null])[] = [
     [MEMBER_LIST_PARAMS.search, filters.search === "" ? null : filters.search],
@@ -115,14 +113,13 @@ export function buildMemberListHref({ filters, cursors }: MemberListQuery): stri
     [MEMBER_LIST_PARAMS.department, filters.departmentId],
     [MEMBER_LIST_PARAMS.area, filters.areaId],
     [MEMBER_LIST_PARAMS.archived, filters.includeArchived ? ARCHIVED_PARAM_VALUE : null],
+    [MEMBER_LIST_PARAMS.page, page === 1 ? null : String(page)],
+    [MEMBER_LIST_PARAMS.pageSize, pageSize === DEFAULT_MEMBER_PAGE_SIZE ? null : String(pageSize)],
   ];
   namedValues.forEach(([name, paramValue]) => {
     if (paramValue !== null) {
       params.append(name, paramValue);
     }
-  });
-  cursors.forEach((cursor) => {
-    params.append(MEMBER_LIST_PARAMS.after, cursor);
   });
   const queryString = params.toString();
   return queryString === "" ? ROUTES.members : `${ROUTES.members}?${queryString}`;
@@ -148,27 +145,21 @@ export function areFiltersEqual(first: MemberListFilters, second: MemberListFilt
   );
 }
 
-export function nextPageQuery(query: MemberListQuery, endCursor: string): MemberListQuery {
-  return { ...query, cursors: [...query.cursors, endCursor] };
+/** Another page of the same search, filters and page size. */
+export function memberListPageQuery(query: MemberListQuery, page: number): MemberListQuery {
+  return { ...query, page };
 }
 
-export function previousPageQuery(query: MemberListQuery): MemberListQuery {
-  return { ...query, cursors: query.cursors.slice(0, -1) };
-}
-
-/** The first page of the same search and filters. */
+/** The first page of the same search, filters and page size. */
 export function firstPageQuery(query: MemberListQuery): MemberListQuery {
-  return { ...query, cursors: [] };
+  return memberListPageQuery(query, 1);
 }
 
-/** The S/N of the first row on this page: each earlier page holds a full page of rows. */
-export function firstRowNumberOf(query: MemberListQuery): number {
-  return query.cursors.length * MEMBER_PAGE_SIZE + 1;
-}
-
+/** The variables of one numbered page: offset only, never an after cursor. */
 export function toListMembersVariables({
   filters,
-  cursors,
+  page,
+  pageSize,
 }: MemberListQuery): ListMembersQueryVariables {
   return {
     search: filters.search === "" ? null : filters.search,
@@ -176,9 +167,18 @@ export function toListMembersVariables({
     departmentId: filters.departmentId,
     areaId: filters.areaId,
     includeArchived: filters.includeArchived,
-    first: MEMBER_PAGE_SIZE,
-    after: cursors.at(-1) ?? null,
+    first: pageSize,
+    offset: pageOffset(page, pageSize),
   };
+}
+
+/**
+ * The page to send the reader to when the one in the URL is past the end (a shared link after people
+ * were archived, a typed page number), or null when the page exists. An empty list goes to page 1.
+ */
+export function findPageOutOfRange(query: MemberListQuery, totalCount: number): number | null {
+  const lastPage = lastPageNumber(totalCount, query.pageSize);
+  return query.page > lastPage ? lastPage : null;
 }
 
 function readAuxiliaries(node: MemberListNode): readonly string[] {
@@ -187,11 +187,10 @@ function readAuxiliaries(node: MemberListNode): readonly string[] {
   );
 }
 
-/** Maps one API row to the sheet's columns. `rowNumber` is its S/N in the whole list. */
-export function toMemberListRow(node: MemberListNode, rowNumber: number): MemberListRow {
+/** Maps one API row to the sheet's columns. */
+export function toMemberListRow(node: MemberListNode): MemberListRow {
   return {
     id: node.id,
-    rowNumber,
     fullName: `${node.firstName} ${node.lastName}`,
     gender: node.gender,
     phone: node.phone,
@@ -225,19 +224,16 @@ export function formatAuxiliaries(auxiliaries: readonly string[]): string {
     : auxiliaries.join(MEMBERS_COPY.auxiliarySeparator);
 }
 
-type ShownRowsSummary = {
-  readonly firstRow: number;
-  readonly rowCount: number;
-  readonly hasNextPage: boolean;
-};
-
-/** The visible and announced count: "12 people found", "Showing 31 to 60" or "Showing 31 to 45 of 45". */
-export function describeShownRows({ firstRow, rowCount, hasNextPage }: ShownRowsSummary): string {
-  const lastRow = firstRow + rowCount - 1;
-  if (hasNextPage) {
-    return MEMBERS_COPY.shownRows.range(firstRow, lastRow);
-  }
-  return firstRow === 1
-    ? MEMBERS_COPY.shownRows.found(rowCount)
-    : MEMBERS_COPY.shownRows.rangeOfTotal(firstRow, lastRow, lastRow);
+/** The visible and announced count of a page that has rows: "Showing 11 to 20 of 41 entries". */
+export function describeShownRows(
+  query: MemberListQuery,
+  { rows, totalCount }: MemberListPage,
+): string {
+  const { firstRow, lastRow } = pageRowRange({
+    page: query.page,
+    pageSize: query.pageSize,
+    rowCount: rows.length,
+    totalCount,
+  });
+  return MEMBERS_COPY.shownRows(firstRow, lastRow, totalCount);
 }

@@ -193,6 +193,8 @@
   --sidebar-foreground: var(--color-neutral-200);
   --sidebar-active: var(--color-gold-300);
   --sidebar-border: var(--color-navy-900);
+  /* A quiet scrollbar thumb on the navy sidebar: visible, never brighter than the text. */
+  --sidebar-scrollbar: var(--color-navy-800);
 }
 
 .dark {
@@ -235,6 +237,7 @@
   --sidebar-foreground: var(--color-neutral-200);
   --sidebar-active: var(--color-gold-300);
   --sidebar-border: var(--color-navy-900);
+  --sidebar-scrollbar: var(--color-navy-800);
 }
 
 @theme inline {
@@ -301,6 +304,12 @@
 @utility transition-presence {
   transition-property: opacity, transform, translate, scale, display, overlay;
   transition-behavior: allow-discrete;
+}
+
+/* A thin scrollbar that blends into the navy sidebar, in light and dark themes, on a clear track. */
+@utility scrollbar-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-scrollbar) transparent;
 }
 
 /* Keeps content clear of the phone home indicator. Needs viewport-fit=cover on the page. */

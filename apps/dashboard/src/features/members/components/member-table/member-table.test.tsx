@@ -6,7 +6,7 @@ import { buildMemberListRow } from "@test/member-list-fakes";
 import { MemberTable } from "./member-table";
 
 describe("MemberTable", () => {
-  it("should be a real table named by its caption, with the sheet's columns in order", () => {
+  it("should be a real table named by its caption, with the sheet's columns in order and no S/N", () => {
     render(<MemberTable rows={[buildMemberListRow()]} />);
 
     const table = screen.getByRole("table", { name: "Members and visitors, sorted by last name" });
@@ -14,7 +14,6 @@ describe("MemberTable", () => {
       .getAllByRole("columnheader")
       .map((header) => header.textContent);
     expect(headers).toEqual([
-      "S/NRow number",
       "Name",
       "Gender",
       "Contact number",
@@ -31,7 +30,7 @@ describe("MemberTable", () => {
   });
 
   it("should show each row as on the sheet, with the name as the row header", () => {
-    render(<MemberTable rows={[buildMemberListRow({ rowNumber: 31 })]} />);
+    render(<MemberTable rows={[buildMemberListRow()]} />);
 
     const row = screen.getByRole("row", { name: /Akua Appiah/ });
     expect(within(row).getByRole("rowheader", { name: "Akua Appiah" })).toHaveAttribute(
@@ -42,7 +41,6 @@ describe("MemberTable", () => {
       .getAllByRole("cell")
       .map((cell) => cell.textContent);
     expect(cellTexts).toEqual([
-      "31",
       "female",
       "+233240000001",
       "0001",
@@ -69,6 +67,13 @@ describe("MemberTable", () => {
 
     expect(screen.getAllByText("Not recorded")).toHaveLength(4);
     expect(screen.getByRole("cell", { name: "None" })).toBeInTheDocument();
+  });
+
+  it("should shade the header row and keep the caption for screen readers only", () => {
+    const { container } = render(<MemberTable rows={[buildMemberListRow()]} />);
+
+    expect(container.querySelector("thead")).toHaveClass("bg-secondary");
+    expect(container.querySelector("caption")).toHaveClass("sr-only");
   });
 
   it("should let keyboard users reach the scroll container", () => {

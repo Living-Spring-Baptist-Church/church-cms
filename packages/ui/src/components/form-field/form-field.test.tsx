@@ -41,3 +41,29 @@ describe("FormField", () => {
     expect(screen.getByLabelText("Name")).toHaveValue("Ama");
   });
 });
+
+describe("FormField with an icon and a joined control", () => {
+  it("should show a decorative icon inside the input and leave room for it", () => {
+    const { container } = render(<FormField label="Search" type="search" startIcon="search" />);
+
+    expect(container.querySelector("[data-slot='icon']")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveClass("pl-10");
+  });
+
+  it("should join the end control to the input's right edge", () => {
+    render(<FormField label="Search" type="search" endAddon={<button type="submit">Go</button>} />);
+
+    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveClass("rounded-r-none");
+    expect(screen.getByRole("button", { name: "Go" }).parentElement).toHaveClass(
+      "*:rounded-l-none",
+    );
+  });
+
+  it("should keep plain corners and padding without an icon or a joined control", () => {
+    render(<FormField label="Name" />);
+
+    const nameInput = screen.getByRole("textbox", { name: "Name" });
+    expect(nameInput).not.toHaveClass("pl-10");
+    expect(nameInput).not.toHaveClass("rounded-r-none");
+  });
+});

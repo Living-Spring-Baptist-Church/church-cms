@@ -18,7 +18,14 @@ export type SelectFieldProps = Omit<ComponentProps<"select">, "id" | "children">
   /** Validation message shown next to the field. An empty value hides it. */
   error?: string | undefined;
   id?: string;
+  /** "inline" puts the label beside a narrow select, for a small control in a toolbar or footer. */
+  layout?: "stacked" | "inline";
 };
+
+const LAYOUT_CLASS_NAMES = {
+  stacked: "flex flex-col gap-2",
+  inline: "flex flex-wrap items-center gap-2",
+} as const;
 
 /** A labelled native select with optional hint and inline error. Native, so it works well on phones. */
 export function SelectField({
@@ -29,6 +36,7 @@ export function SelectField({
   error,
   id,
   className,
+  layout = "stacked",
   ...selectProps
 }: SelectFieldProps) {
   const generatedId = useId();
@@ -36,14 +44,15 @@ export function SelectField({
   const ids = describeField(fieldId, hint, error);
 
   return (
-    <div data-slot="select-field" className="flex flex-col gap-2">
+    <div data-slot="select-field" className={LAYOUT_CLASS_NAMES[layout]}>
       <Label htmlFor={fieldId}>{label}</Label>
       <select
         id={fieldId}
         aria-invalid={ids.hasError}
         aria-describedby={ids.describedBy}
         className={cn(
-          "flex h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm",
+          layout === "inline" ? "w-auto" : "w-full",
+          "flex h-11 min-w-0 rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm",
           className,
         )}
         {...selectProps}

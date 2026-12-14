@@ -22,18 +22,13 @@ vi.mock("@core/services/staff/staff-directory.service", () => ({
 }));
 
 const CLIENT = {} as never;
-const FIRST_PAGE = { filters: EMPTY_MEMBER_LIST_FILTERS, cursors: [] };
+const FIRST_PAGE = { filters: EMPTY_MEMBER_LIST_FILTERS, page: 1, pageSize: 10 } as const;
 const SERVER_FAILURE = { ok: false, error: createAppError("server", "boom") };
 
-function memberConnection(nodes: readonly unknown[], hasNextPage: boolean) {
+function memberConnection(nodes: readonly unknown[], totalCount: number) {
   return {
     ok: true,
-    data: {
-      listMembers: {
-        pageInfo: { hasNextPage, endCursor: hasNextPage ? "cursor-end" : null },
-        edges: nodes.map((node) => ({ node })),
-      },
-    },
+    data: { listMembers: { totalCount, edges: nodes.map((node) => ({ node })) } },
   };
 }
 
@@ -42,12 +37,13 @@ beforeEach(() => {
 });
 
 describe("fetchMemberListPage", () => {
-  it("should ask for one page of 30 with the search, filters and the last cursor", async () => {
-    mocks.runQuery.mockResolvedValue(memberConnection([], false));
+  it("should ask for one numbered page by size and offset with the search and filters", async () => {
+    mocks.runQuery.mockResolvedValue(memberConnection([], 0));
 
     await fetchMemberListPage(CLIENT, {
       filters: { ...EMPTY_MEMBER_LIST_FILTERS, search: "024", departmentId: FAKE_CHOIR_ID },
-      cursors: ["page-1-end", "page-2-end"],
+      page: 3,
+      pageSize: 20,
     });
 
     expect(mocks.runQuery).toHaveBeenCalledWith(
@@ -56,39 +52,32 @@ describe("fetchMemberListPage", () => {
         variables: expect.objectContaining({
           search: "024",
           departmentId: FAKE_CHOIR_ID,
-          first: 30,
-          after: "page-2-end",
+          first: 20,
+          offset: 40,
         }) as unknown,
       }),
     );
   });
 
-  it("should number the rows from where the page starts in the whole list", async () => {
+  it("should return the page's rows with the total across every page", async () => {
     mocks.runQuery.mockResolvedValue(
-      memberConnection([buildMemberNode({ id: "a" }), buildMemberNode({ id: "b" })], true),
+      memberConnection([buildMemberNode({ id: "a" }), buildMemberNode({ id: "b" })], 41),
     );
 
-    const result = await fetchMemberListPage(CLIENT, { ...FIRST_PAGE, cursors: ["page-1-end"] });
+    const result = await fetchMemberListPage(CLIENT, { ...FIRST_PAGE, page: 5 });
 
     expect(result).toMatchObject({
       ok: true,
-      data: {
-        rows: [
-          { id: "a", rowNumber: 31 },
-          { id: "b", rowNumber: 32 },
-        ],
-        hasNextPage: true,
-        endCursor: "cursor-end",
-      },
+      data: { rows: [{ id: "a" }, { id: "b" }], totalCount: 41 },
     });
   });
 
   it("should return an empty page when nobody matches", async () => {
-    mocks.runQuery.mockResolvedValue(memberConnection([], false));
+    mocks.runQuery.mockResolvedValue(memberConnection([], 0));
 
     const result = await fetchMemberListPage(CLIENT, FIRST_PAGE);
 
-    expect(result).toEqual({ ok: true, data: { rows: [], hasNextPage: false, endCursor: null } });
+    expect(result).toEqual({ ok: true, data: { rows: [], totalCount: 0 } });
   });
 
   it("should log and return the classified error when the read fails", async () => {

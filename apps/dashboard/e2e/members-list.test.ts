@@ -6,6 +6,7 @@ import {
   CHILD_MEMBER_NAME,
   CHOIR_MEMBER_COUNT,
   CHOIR_NAME,
+  LARGEST_PAGE_SIZE,
   MEMBERS_PATH,
   MEMBERSHIP_NUMBER_SEARCH,
   NORTH_AREA_NAME,
@@ -13,11 +14,15 @@ import {
   PAGE_SIZE,
   PHONE_SEARCH,
   SECRETARY_MEMBER_COUNT,
+  allEntries,
   memberEntries,
+  memberPages,
   openMembers,
+  pageSizeSelect,
   readMemberNames,
   resultsStatus,
   searchBox,
+  shownEntries,
 } from "./support/members-page";
 import {
   expectNoAxeViolations,
@@ -29,34 +34,107 @@ import { authStatePath } from "./support/seed-staff";
 
 // LBC-27 (MEM-04, MEM-06): the member list, per role, at 375px and desktop (the two projects).
 
+const FIRST_PAGE_OF_EVERYONE = shownEntries(1, PAGE_SIZE, SECRETARY_MEMBER_COUNT);
+/** 41 people at 10 a page: page 5 holds the last one. */
+const SECRETARY_LAST_PAGE = 5;
+const SECOND_PAGE_FIRST_ROW = 11;
+const SECOND_PAGE_LAST_ROW = 20;
+const THIRD_PAGE_FIRST_ROW = 21;
+const THIRD_PAGE_LAST_ROW = 30;
+const NO_MATCH_MESSAGE = "No members match your search and filters.";
+
 test.describe("member list as secretary", () => {
   test.use({ storageState: authStatePath("secretary") });
 
-  test("should page through more than 30 people with Next and Previous, keeping the page in the URL", async ({
+  test("should move between numbered pages, keeping the page in the URL through reload, back and forward", async ({
     page,
   }, testInfo) => {
     await openMembers(page);
-    await expect(resultsStatus(page)).toHaveText(`Showing 1 to ${String(PAGE_SIZE)}`);
-    expect(await readMemberNames(page, testInfo)).toHaveLength(PAGE_SIZE);
+    await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE);
+    await expect(page.getByText(FIRST_PAGE_OF_EVERYONE, { exact: true }).last()).toBeVisible();
     const firstPageNames = await readMemberNames(page, testInfo);
-
-    await page.getByRole("link", { name: "Next" }).click();
-    await expect(resultsStatus(page)).toHaveText(
-      `Showing 31 to ${String(SECRETARY_MEMBER_COUNT)} of ${String(SECRETARY_MEMBER_COUNT)}`,
+    expect(firstPageNames).toHaveLength(PAGE_SIZE);
+    await expect(memberPages(page).getByRole("link", { name: "Page 1" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
-    await expect(page).toHaveURL(/after=/);
-    await expect(page.getByRole("button", { name: "Next" })).toBeDisabled();
+    await expect(memberPages(page).getByRole("button", { name: "Previous" })).toBeDisabled();
+
+    await memberPages(page).getByRole("link", { name: "Page 2" }).click();
+    await expect(page).toHaveURL(`${MEMBERS_PATH}?page=2`);
+    await expect(resultsStatus(page)).toHaveText(
+      shownEntries(SECOND_PAGE_FIRST_ROW, SECOND_PAGE_LAST_ROW, SECRETARY_MEMBER_COUNT),
+    );
     const secondPageNames = await readMemberNames(page, testInfo);
-    expect(secondPageNames).toHaveLength(SECRETARY_MEMBER_COUNT - PAGE_SIZE);
     expect(secondPageNames.some((name) => firstPageNames.includes(name))).toBe(false);
 
+    await page.reload();
+    await expect(memberPages(page).getByRole("link", { name: "Page 2" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await memberPages(page).getByRole("link", { name: "Next" }).click();
+    await expect(resultsStatus(page)).toHaveText(
+      shownEntries(THIRD_PAGE_FIRST_ROW, THIRD_PAGE_LAST_ROW, SECRETARY_MEMBER_COUNT),
+    );
     await page.goBack();
-    await expect(resultsStatus(page)).toHaveText(`Showing 1 to ${String(PAGE_SIZE)}`);
+    await expect(page).toHaveURL(`${MEMBERS_PATH}?page=2`);
     await page.goForward();
-    await expect(resultsStatus(page)).toHaveText(/^Showing 31 to /);
-    await page.getByRole("link", { name: "Previous" }).click();
+    await expect(page).toHaveURL(`${MEMBERS_PATH}?page=3`);
+    await page.goBack();
+    await memberPages(page).getByRole("link", { name: "Previous" }).click();
     await expect(page).toHaveURL(MEMBERS_PATH);
     expect(await readMemberNames(page, testInfo)).toEqual(firstPageNames);
+
+    await memberPages(page)
+      .getByRole("link", { name: `Page ${String(SECRETARY_LAST_PAGE)}` })
+      .click();
+    await expect(resultsStatus(page)).toHaveText(
+      shownEntries(SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT),
+    );
+    await expect(memberPages(page).getByRole("button", { name: "Next" })).toBeDisabled();
+  });
+
+  test("should change the rows per page, keep it in the URL with the filters, and clamp sizes that are not offered", async ({
+    page,
+  }, testInfo) => {
+    await openMembers(page, `${MEMBERS_PATH}?page=2`);
+    await pageSizeSelect(page).selectOption(String(LARGEST_PAGE_SIZE));
+
+    await expect(page).toHaveURL(`${MEMBERS_PATH}?size=${String(LARGEST_PAGE_SIZE)}`);
+    await expect(resultsStatus(page)).toHaveText(
+      shownEntries(1, LARGEST_PAGE_SIZE, SECRETARY_MEMBER_COUNT),
+    );
+    expect(await readMemberNames(page, testInfo)).toHaveLength(LARGEST_PAGE_SIZE);
+    await page.reload();
+    await expect(pageSizeSelect(page)).toHaveValue(String(LARGEST_PAGE_SIZE));
+
+    await page.getByRole("combobox", { name: "Status" }).selectOption({ label: "Visitor" });
+    await expect(page).toHaveURL(
+      `${MEMBERS_PATH}?status=visitor&size=${String(LARGEST_PAGE_SIZE)}`,
+    );
+
+    await openMembers(page, `${MEMBERS_PATH}?size=500`);
+    await expect(pageSizeSelect(page)).toHaveValue(String(LARGEST_PAGE_SIZE));
+    await openMembers(page, `${MEMBERS_PATH}?size=7`);
+    await expect(pageSizeSelect(page)).toHaveValue(String(PAGE_SIZE));
+    await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE);
+  });
+
+  test("should send a page past the end to the last page, and show the empty state with no range when nothing matches", async ({
+    page,
+  }) => {
+    await openMembers(page, `${MEMBERS_PATH}?page=99`);
+    await expect(page).toHaveURL(`${MEMBERS_PATH}?page=${String(SECRETARY_LAST_PAGE)}`);
+    await expect(resultsStatus(page)).toHaveText(
+      shownEntries(SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT),
+    );
+
+    await openMembers(page, `${MEMBERS_PATH}?q=nobody-has-this-name&page=3`);
+    await expect(page).toHaveURL(`${MEMBERS_PATH}?q=nobody-has-this-name`);
+    await expect(resultsStatus(page)).toHaveText(NO_MATCH_MESSAGE);
+    await expect(page.getByText(/^Showing /)).toHaveCount(0);
+    await expect(memberPages(page)).toHaveCount(0);
   });
 
   test("should find a person by a local 024 phone number typed with spaces, as you type, and go Back to the full list", async ({
@@ -65,14 +143,14 @@ test.describe("member list as secretary", () => {
     await openMembers(page);
     await searchBox(page).pressSequentially(PHONE_SEARCH.typed);
 
-    await expect(resultsStatus(page)).toHaveText("1 person found");
+    await expect(resultsStatus(page)).toHaveText(allEntries(1));
     expect(await readMemberNames(page, testInfo)).toEqual([PHONE_SEARCH.name]);
     await expect(page).toHaveURL(/q=024/);
     await expect(searchBox(page)).toBeFocused();
 
     await page.goBack();
     await expect(page).toHaveURL(MEMBERS_PATH);
-    await expect(resultsStatus(page)).toHaveText(`Showing 1 to ${String(PAGE_SIZE)}`);
+    await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE);
     await expect(searchBox(page)).toHaveValue("");
   });
 
@@ -83,7 +161,7 @@ test.describe("member list as secretary", () => {
     await searchBox(page).fill(MEMBERSHIP_NUMBER_SEARCH.typed);
     await searchBox(page).press("Enter");
 
-    await expect(resultsStatus(page)).toHaveText("1 person found");
+    await expect(resultsStatus(page)).toHaveText(allEntries(1));
     await expect(memberEntries(page, testInfo)).toContainText([MEMBERSHIP_NUMBER_SEARCH.typed]);
     await page.reload();
     await expect(searchBox(page)).toHaveValue(MEMBERSHIP_NUMBER_SEARCH.typed);
@@ -98,7 +176,7 @@ test.describe("member list as secretary", () => {
     await expect(page).toHaveURL(/status=visitor/);
     await page.getByRole("combobox", { name: "Area" }).selectOption({ label: NORTH_AREA_NAME });
     await expect(page).toHaveURL(/status=visitor&area=/);
-    await expect(resultsStatus(page)).toHaveText(`${String(NORTH_VISITOR_COUNT)} people found`);
+    await expect(resultsStatus(page)).toHaveText(allEntries(NORTH_VISITOR_COUNT));
     const filteredEntries = await memberEntries(page, testInfo).allInnerTexts();
     expect(filteredEntries).toHaveLength(NORTH_VISITOR_COUNT);
     filteredEntries.forEach((entryText) => {
@@ -115,7 +193,7 @@ test.describe("member list as secretary", () => {
     await page.getByRole("link", { name: "Clear search and filters" }).click();
     await expect(page).toHaveURL(MEMBERS_PATH);
     await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue("");
-    await expect(resultsStatus(page)).toHaveText(`Showing 1 to ${String(PAGE_SIZE)}`);
+    await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE);
   });
 
   test("should say no members match and offer to clear filters when nothing matches", async ({
@@ -123,43 +201,23 @@ test.describe("member list as secretary", () => {
   }) => {
     await openMembers(page, `${MEMBERS_PATH}?q=nobody-has-this-name`);
 
-    await expect(resultsStatus(page)).toHaveText("No members match your search and filters.");
-    await expect(page.locator("[data-slot='empty-state']")).toContainText(
-      "No members match your search and filters.",
-    );
+    await expect(resultsStatus(page)).toHaveText(NO_MATCH_MESSAGE);
+    await expect(page.locator("[data-slot='empty-state']")).toContainText(NO_MATCH_MESSAGE);
     const clearLinks = page.getByRole("link", { name: "Clear search and filters" });
     await expect(clearLinks).toHaveCount(2);
     await clearLinks.last().click();
     await expect(page).toHaveURL(MEMBERS_PATH);
-    await expect(resultsStatus(page)).toHaveText(`Showing 1 to ${String(PAGE_SIZE)}`);
+    await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE);
   });
 
   test("should show archived records only when asked", async ({ page }, testInfo) => {
     await openMembers(page, `${MEMBERS_PATH}?q=${ARCHIVED_MEMBER_NAME}`);
-    await expect(resultsStatus(page)).toHaveText("No members match your search and filters.");
+    await expect(resultsStatus(page)).toHaveText(NO_MATCH_MESSAGE);
 
     await page.getByRole("checkbox", { name: "Show archived records" }).check();
     await expect(page).toHaveURL(/archived=true/);
-    await expect(resultsStatus(page)).toHaveText("1 person found");
+    await expect(resultsStatus(page)).toHaveText(allEntries(1));
     await expect(memberEntries(page, testInfo)).toContainText(["Archived"]);
-  });
-
-  test("should show a plain message and offer page 1 when the page cursor in the URL is broken", async ({
-    page,
-  }) => {
-    await openMembers(page, `${MEMBERS_PATH}?q=a&after=not-a-real-cursor`);
-
-    await expect(
-      page.getByRole("heading", { level: 2, name: "The member list could not load" }),
-    ).toBeVisible();
-    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-      "Something went wrong on our side. Try again in a moment.",
-    );
-    await expect(page.getByText(/decode|cursor/i)).toHaveCount(0);
-
-    await page.getByRole("link", { name: "Start again from the first page" }).click();
-    await expect(page).toHaveURL(`${MEMBERS_PATH}?q=a`);
-    await expect(resultsStatus(page)).toHaveText(/^Showing 1 to |found$/);
   });
 
   test("should fit a 375px screen without sideways scrolling and pass axe in light and dark", async ({
@@ -168,7 +226,8 @@ test.describe("member list as secretary", () => {
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       await openMembers(page);
-      await expect(resultsStatus(page)).toHaveText(`Showing 1 to ${String(PAGE_SIZE)}`);
+      await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE);
+      await expect(memberPages(page)).toBeVisible();
       expect(await hasHorizontalOverflow(page)).toBe(false);
       await expectNoAxeViolations(page);
     }
@@ -200,9 +259,9 @@ test.describe("member list as department head", () => {
   test("should list only the members of the department they head, with no archived option", async ({
     page,
   }, testInfo) => {
-    await openMembers(page);
+    await openMembers(page, `${MEMBERS_PATH}?size=${String(LARGEST_PAGE_SIZE)}`);
 
-    await expect(resultsStatus(page)).toHaveText(`${String(CHOIR_MEMBER_COUNT)} people found`);
+    await expect(resultsStatus(page)).toHaveText(allEntries(CHOIR_MEMBER_COUNT));
     const entries = await memberEntries(page, testInfo).allInnerTexts();
     expect(entries).toHaveLength(CHOIR_MEMBER_COUNT);
     entries.forEach((entryText) => {
@@ -217,11 +276,9 @@ test.describe("member list as area leader", () => {
   test.use({ storageState: authStatePath("areaLeader") });
 
   test("should list only the adults of their own area", async ({ page }, testInfo) => {
-    await openMembers(page);
+    await openMembers(page, `${MEMBERS_PATH}?size=${String(LARGEST_PAGE_SIZE)}`);
 
-    await expect(resultsStatus(page)).toHaveText(
-      `${String(AREA_LEADER_MEMBER_COUNT)} people found`,
-    );
+    await expect(resultsStatus(page)).toHaveText(allEntries(AREA_LEADER_MEMBER_COUNT));
     const entries = await memberEntries(page, testInfo).allInnerTexts();
     expect(entries).toHaveLength(AREA_LEADER_MEMBER_COUNT);
     entries.forEach((entryText) => {

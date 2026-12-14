@@ -5,11 +5,13 @@ import {
   CHILD_MEMBER_NAME,
   MEMBERS_PATH,
   PAGE_SIZE,
+  allEntries,
   memberEntries,
   openMembers,
   readMemberNames,
   resultsStatus,
   searchBox,
+  shownEntries,
 } from "./support/members-page";
 import { expectNoAxeViolations, mainNavigation } from "./support/overview-page";
 import { authStatePath } from "./support/seed-staff";
@@ -19,6 +21,11 @@ import { signInAsSuperAdmin } from "./support/staff-admin";
 
 /** Every person who is not archived: 7 fixture people and 35 generated ones, minors included. */
 const EVERYONE_NOT_ARCHIVED_COUNT = 42;
+/** The secretary sees everyone but the youth minor. */
+const SECRETARY_VISIBLE_COUNT = 41;
+/** 42 people at 10 a page: the fifth page holds the last two. */
+const EVERYONE_LAST_PAGE = 5;
+const EVERYONE_LAST_PAGE_FIRST_ROW = 41;
 /** The youth minor (not in the children's ministry): only super admin and pastor may see him. */
 const YOUTH_MINOR_NAME = "Yaw Owusu";
 const YOUTH_MINOR_LAST_NAME = "Owusu";
@@ -40,19 +47,28 @@ test.describe("member list QA as super admin", () => {
     await signInAsSuperAdmin(page);
     await openMembers(page, `${MEMBERS_PATH}?q=${YOUTH_MINOR_LAST_NAME}`);
 
-    await expect(resultsStatus(page)).toHaveText("2 people found");
+    await expect(resultsStatus(page)).toHaveText(allEntries(2));
     expect(await readMemberNames(page, testInfo)).toContain(YOUTH_MINOR_NAME);
 
     await openMembers(page);
-    await expect(resultsStatus(page)).toHaveText(`Showing 1 to ${String(PAGE_SIZE)}`);
-    await page.getByRole("link", { name: "Next" }).click();
     await expect(resultsStatus(page)).toHaveText(
-      `Showing 31 to ${String(EVERYONE_NOT_ARCHIVED_COUNT)} of ${String(EVERYONE_NOT_ARCHIVED_COUNT)}`,
+      shownEntries(1, PAGE_SIZE, EVERYONE_NOT_ARCHIVED_COUNT),
+    );
+    await page
+      .getByRole("navigation", { name: "Member list pages" })
+      .getByRole("link", { name: `Page ${String(EVERYONE_LAST_PAGE)}` })
+      .click();
+    await expect(resultsStatus(page)).toHaveText(
+      shownEntries(
+        EVERYONE_LAST_PAGE_FIRST_ROW,
+        EVERYONE_NOT_ARCHIVED_COUNT,
+        EVERYONE_NOT_ARCHIVED_COUNT,
+      ),
     );
 
     await openMembers(page, `${MEMBERS_PATH}?q=${ARCHIVED_MEMBER_NAME}&archived=true`);
     await expect(page.getByRole("checkbox", { name: "Show archived records" })).toBeChecked();
-    await expect(resultsStatus(page)).toHaveText("1 person found");
+    await expect(resultsStatus(page)).toHaveText(allEntries(1));
   });
 });
 
@@ -68,7 +84,7 @@ test.describe("member list QA as pastor", () => {
     await openMembers(page, `${MEMBERS_PATH}?q=${ARCHIVED_MEMBER_NAME}`);
     await expect(resultsStatus(page)).toHaveText(NO_MATCH_MESSAGE);
     await page.getByRole("checkbox", { name: "Show archived records" }).check();
-    await expect(resultsStatus(page)).toHaveText("1 person found");
+    await expect(resultsStatus(page)).toHaveText(allEntries(1));
     await expect(memberEntries(page, testInfo)).toContainText(["Archived"]);
   });
 });
@@ -81,7 +97,7 @@ test.describe("member list QA as secretary", () => {
   }, testInfo) => {
     await openMembers(page, `${MEMBERS_PATH}?q=${YOUTH_MINOR_LAST_NAME}`);
 
-    await expect(resultsStatus(page)).toHaveText("1 person found");
+    await expect(resultsStatus(page)).toHaveText(allEntries(1));
     expect(await readMemberNames(page, testInfo)).not.toContain(YOUTH_MINOR_NAME);
   });
 
@@ -93,6 +109,18 @@ test.describe("member list QA as secretary", () => {
     expect(await readMemberNames(page, testInfo)).toEqual([CHILD_MEMBER_NAME]);
   });
 
+  test("should read a malformed page or page size as page 1 of 10 when the URL is tampered with", async ({
+    page,
+  }) => {
+    await openMembers(page, `${MEMBERS_PATH}?page=-3&size=abc`);
+
+    await expect(resultsStatus(page)).toHaveText(
+      shownEntries(1, PAGE_SIZE, SECRETARY_VISIBLE_COUNT),
+    );
+    await expect(page.getByRole("combobox", { name: "Per page" })).toHaveValue(String(PAGE_SIZE));
+    await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+  });
+
   test("should drop malformed status, area and auxiliary values when the URL is tampered with", async ({
     page,
   }) => {
@@ -101,7 +129,9 @@ test.describe("member list QA as secretary", () => {
       `${MEMBERS_PATH}?status=dead&area=not-a-uuid&department=%27%20or%201%3D1&archived=yes`,
     );
 
-    await expect(resultsStatus(page)).toHaveText(`Showing 1 to ${String(PAGE_SIZE)}`);
+    await expect(resultsStatus(page)).toHaveText(
+      shownEntries(1, PAGE_SIZE, SECRETARY_VISIBLE_COUNT),
+    );
     await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue("");
     await expect(page.getByRole("checkbox", { name: "Show archived records" })).not.toBeChecked();
     await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
@@ -131,7 +161,7 @@ test.describe("member list QA as department head", () => {
   }, testInfo) => {
     await openMembers(page, `${MEMBERS_PATH}?q=${CHOIR_AND_YOUTH_MEMBER}`);
 
-    await expect(resultsStatus(page)).toHaveText("1 person found");
+    await expect(resultsStatus(page)).toHaveText(allEntries(1));
     const entryText = (await memberEntries(page, testInfo).allInnerTexts()).join(" ");
     expect(entryText).toContain("Choir");
     expect(entryText).not.toContain("Youth");

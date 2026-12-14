@@ -39,6 +39,15 @@ describe("AppNav", () => {
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
   });
 
+  it("should scroll on its own with the thin navy sidebar scrollbar", () => {
+    render(<AppNav modules={MODULES} />);
+
+    expect(screen.getByRole("navigation", { name: "Main" })).toHaveClass(
+      "overflow-y-auto",
+      "scrollbar-sidebar",
+    );
+  });
+
   it("should render one list item per module, in order", () => {
     render(<AppNav modules={MODULES} />);
 
