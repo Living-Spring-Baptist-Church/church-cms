@@ -13,6 +13,7 @@ describe("classifyBackendCode", () => {
     ["STAFF_ALREADY_EXISTS", "staff_already_exists"],
     ["STAFF_INVITE_RATE_LIMITED", "staff_invite_rate_limited"],
     ["STAFF_INVITE_UNAVAILABLE", "staff_invite_unavailable"],
+    ["MEMBER_NUMBER_TAKEN", "member_number_taken"],
   ])("should map %s to %s", (backendCode, expected) => {
     expect(classifyBackendCode(backendCode)).toBe(expected);
   });
@@ -24,6 +25,7 @@ describe("classifyBackendCode", () => {
 
   it("should treat an unknown or empty code as a server fault", () => {
     expect(classifyBackendCode("INTERNAL_ERROR")).toBe("server");
+    expect(classifyBackendCode("Failed to decode cursor")).toBe("server");
     expect(classifyBackendCode("")).toBe("server");
   });
 });

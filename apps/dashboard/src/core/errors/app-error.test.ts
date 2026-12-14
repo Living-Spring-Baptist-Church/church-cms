@@ -15,6 +15,12 @@ describe("app errors", () => {
     expect(ERROR_MESSAGES.invalid_credentials).toBe("Email or password is incorrect.");
   });
 
+  it("should tell the user plainly when a membership number is taken", () => {
+    expect(ERROR_MESSAGES.member_number_taken).toBe(
+      "Another member already has this membership number.",
+    );
+  });
+
   it("should keep the technical detail off the view shown to users", () => {
     const error = createAppError("server", "stack trace here");
 

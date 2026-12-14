@@ -20,6 +20,7 @@ export const APP_ERROR_CODES = [
   "invite_link_invalid",
   "weak_password",
   "invite_session_ended",
+  "member_number_taken",
 ] as const;
 
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];

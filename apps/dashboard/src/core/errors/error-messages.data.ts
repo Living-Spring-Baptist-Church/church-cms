@@ -26,4 +26,5 @@ export const ERROR_MESSAGES: Readonly<Record<AppErrorCode, string>> = {
   weak_password: `Use at least ${String(MIN_PASSWORD_LENGTH)} characters with upper and lower case letters and a number.`,
   invite_session_ended:
     "We could not finish setting your password. Open the invite link again, or ask your administrator for a new invite.",
+  member_number_taken: "Another member already has this membership number.",
 };
