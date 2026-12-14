@@ -106,7 +106,7 @@ Inside `packages/ui`, import across folders with the package's subpath imports (
 | Gold | `#E5C164` (gold-300), `#D5A33D` (gold-400) | The glory of God, the light of Christ | The logo, active nav item, highlights, primary buttons in dark mode |
 | Crimson | `#9B0D1A` (crimson-700) | The blood of Christ, the Holy Spirit's fire | Design accents: public site hero accents, section dividers, quote marks, event date blocks, sermon series markers |
 | Danger red | `#F00D10` (danger-500), `#CE121B` (danger-600) | (the bright logo red) | Errors and destructive actions only |
-| White | `#FFFFFF` | Purity and holiness | Page and card surfaces |
+| White | `#FFFFFF` | Purity and holiness | Menus and sheets (popover); light page is `#F7F7F7` and cards `#FDFDFD` (owner choice, Dec 2026) |
 
 - **Two reds, two jobs.** Deep crimson (`bg-crimson`, `text-crimson-text`) is a design colour for decoration and emphasis. Bright danger red (`bg-destructive`, `text-destructive-text`) means "something needs attention" and is used for nothing else.
 - **Crimson never looks like an error.** Don't use it on form fields, validation messages, status badges, alerts or buttons, and don't put it next to an error. Errors always come with an icon and a message, never colour alone.
