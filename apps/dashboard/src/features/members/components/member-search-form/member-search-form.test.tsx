@@ -276,4 +276,28 @@ describe("MemberSearchForm", () => {
     );
     expect(screen.getByRole("combobox", { name: "Auxiliary" })).not.toHaveAccessibleDescription();
   });
+
+  it("should show an area or auxiliary from the URL that is no longer offered instead of All", () => {
+    const UNLISTED_ID = "00000000-0000-4000-8000-0000000000ff";
+    renderForm({ ...EMPTY_MEMBER_LIST_FILTERS, areaId: UNLISTED_ID, departmentId: UNLISTED_ID });
+
+    expect(screen.getByRole("combobox", { name: "Area" })).toHaveDisplayValue(
+      "Area no longer listed",
+    );
+    expect(screen.getByRole("combobox", { name: "Auxiliary" })).toHaveDisplayValue(
+      "Auxiliary no longer listed",
+    );
+  });
+
+  it("should not invent a choice when the choices could not load", () => {
+    render(
+      <MemberSearchForm
+        filters={{ ...EMPTY_MEMBER_LIST_FILTERS, areaId: FAKE_NORTH_AREA_ID }}
+        options={null}
+        canSeeArchived
+      />,
+    );
+
+    expect(screen.queryByRole("option", { name: "Area no longer listed" })).not.toBeInTheDocument();
+  });
 });

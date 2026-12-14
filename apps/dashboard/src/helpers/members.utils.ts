@@ -1,4 +1,5 @@
 import type { ListMembersQuery, ListMembersQueryVariables, MemberStatus } from "@lbc/db/dashboard";
+import type { SelectOption } from "@lbc/ui";
 
 import { MEMBERS_COPY } from "@core/copy/members.copy";
 import {
@@ -70,13 +71,39 @@ export function parseMemberListFilters(
   };
 }
 
-/** Reads the filters and the page cursors. A cursor is passed through as is; the API judges it. */
+/** pg_graphql cursors are base64 encoded JSON arrays: the sort values and the id of a row. */
+export function isWellFormedCursor(cursor: string): boolean {
+  try {
+    const decoded: unknown = JSON.parse(atob(cursor));
+    return Array.isArray(decoded);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The cursor trail of the URL. The S/N counts the earlier pages, so only distinct, well-formed earlier
+ * cursors are kept. The last cursor stays as typed: the API judges it, and a bad one reaches the
+ * broken-cursor message with its way back to page 1.
+ */
+function readCursorTrail(params: SearchParamsReader): readonly string[] {
+  const cursors = params.getAll(MEMBER_LIST_PARAMS.after).filter((cursor) => cursor !== "");
+  const lastCursor = cursors.at(-1);
+  if (lastCursor === undefined) {
+    return [];
+  }
+  const earlierCursors = cursors
+    .slice(0, -1)
+    .filter((cursor) => cursor !== lastCursor && isWellFormedCursor(cursor));
+  return [...new Set(earlierCursors), lastCursor];
+}
+
+/** Reads the filters and the page cursors. */
 export function parseMemberListQuery(
   params: SearchParamsReader,
   options: ParseOptions,
 ): MemberListQuery {
-  const cursors = params.getAll(MEMBER_LIST_PARAMS.after).filter((cursor) => cursor !== "");
-  return { filters: parseMemberListFilters(params, options), cursors };
+  return { filters: parseMemberListFilters(params, options), cursors: readCursorTrail(params) };
 }
 
 /** The /members address of a query, with parameters in a fixed order so equal queries give equal links. */
@@ -174,6 +201,21 @@ export function toMemberListRow(node: MemberListNode, rowNumber: number): Member
     status: node.status,
     isArchived: node.archivedAt !== null,
   };
+}
+
+/**
+ * The choices of a filter select, plus the one in the URL when it is not among them (an archived area,
+ * an old link), so the select shows what the list is really filtered by instead of "All".
+ */
+export function withUnlistedChoice(
+  choices: readonly SelectOption[],
+  selected: string | null,
+  unlistedLabel: string,
+): readonly SelectOption[] {
+  if (selected === null || choices.some((choice) => choice.value === selected)) {
+    return choices;
+  }
+  return [...choices, { value: selected, label: unlistedLabel }];
 }
 
 /** The auxiliaries as one comma separated line, or "None". */

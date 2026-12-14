@@ -64,7 +64,7 @@ export function MemberCardList({ rows }: MemberCardListProps) {
                       {MEMBERS_COPY.columns.rowNumberSpokenOf(row.rowNumber)}
                     </span>
                   </p>
-                  <CardTitle id={nameId} className="text-base">
+                  <CardTitle id={nameId} className="text-base break-words">
                     {row.fullName}
                   </CardTitle>
                 </CardHeader>

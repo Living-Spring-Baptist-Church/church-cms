@@ -29,6 +29,8 @@ export const MEMBERS_COPY = {
     allAreas: "All areas",
     showArchived: "Show archived records",
     clearAll: "Clear search and filters",
+    unlistedAuxiliary: "Auxiliary no longer listed",
+    unlistedArea: "Area no longer listed",
     optionsUnavailable: "These choices could not load. Reload the page to try again.",
     moreAreas: (shownCount: number) => `Only the first ${String(shownCount)} areas are listed.`,
   },

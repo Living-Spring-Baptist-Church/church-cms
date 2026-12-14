@@ -10,6 +10,7 @@ import {
 } from "@core/data/members.data";
 import { toDepartmentOptions } from "@core/data/staff.data";
 import type { MemberFilterOptions, MemberListFilters } from "@core/types/members.types";
+import { withUnlistedChoice } from "@helpers/members.utils";
 
 type MemberFilterFieldsProps = {
   filters: MemberListFilters;
@@ -67,7 +68,13 @@ function buildSelectFilters(
       name: MEMBER_LIST_PARAMS.department,
       label: copy.auxiliary,
       placeholder: copy.allAuxiliaries,
-      options: toDepartmentOptions(options?.departments ?? []),
+      options: isUnavailable
+        ? []
+        : withUnlistedChoice(
+            toDepartmentOptions(options.departments),
+            filters.departmentId,
+            copy.unlistedAuxiliary,
+          ),
       selected: filters.departmentId,
       isDisabled: isUnavailable,
       hint: isUnavailable ? copy.optionsUnavailable : undefined,
@@ -77,7 +84,13 @@ function buildSelectFilters(
       name: MEMBER_LIST_PARAMS.area,
       label: copy.area,
       placeholder: copy.allAreas,
-      options: (options?.areas ?? []).map((area) => ({ value: area.id, label: area.name })),
+      options: isUnavailable
+        ? []
+        : withUnlistedChoice(
+            options.areas.map((area) => ({ value: area.id, label: area.name })),
+            filters.areaId,
+            copy.unlistedArea,
+          ),
       selected: filters.areaId,
       isDisabled: isUnavailable,
       hint: describeAreaHint(options),

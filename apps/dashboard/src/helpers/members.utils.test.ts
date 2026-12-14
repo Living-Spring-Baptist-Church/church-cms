@@ -12,6 +12,7 @@ import {
   firstRowNumberOf,
   formatAuxiliaries,
   hasActiveFilters,
+  isWellFormedCursor,
   nextPageQuery,
   parseMemberListFilters,
   parseMemberListQuery,
@@ -19,7 +20,12 @@ import {
   toListMembersVariables,
   toMemberListRow,
   toUrlSearchParams,
+  withUnlistedChoice,
 } from "./members.utils";
+
+// Shaped like pg_graphql cursors: base64 encoded JSON arrays of the sort values and the id.
+const FIRST_CURSOR = btoa(JSON.stringify(["Appiah", "Akua", "member-30"]));
+const SECOND_CURSOR = btoa(JSON.stringify(["Ofori", "Fiifi", "member-60"]));
 
 const CAN_SEE_ARCHIVED = { canSeeArchived: true };
 const CANNOT_SEE_ARCHIVED = { canSeeArchived: false };
@@ -32,7 +38,7 @@ const FILTERED_QUERY: MemberListQuery = {
     areaId: FAKE_NORTH_AREA_ID,
     includeArchived: true,
   },
-  cursors: ["first-end", "second-end"],
+  cursors: [FIRST_CURSOR, SECOND_CURSOR],
 };
 
 describe("toUrlSearchParams", () => {
@@ -48,7 +54,7 @@ describe("toUrlSearchParams", () => {
 describe("parseMemberListQuery", () => {
   it("should read the search, every filter and the cursors in order", () => {
     const params = new URLSearchParams(
-      `q=%20024%201%20&status=visitor&department=${FAKE_CHOIR_ID}&area=${FAKE_NORTH_AREA_ID}&archived=true&after=first-end&after=second-end`,
+      `q=%20024%201%20&status=visitor&department=${FAKE_CHOIR_ID}&area=${FAKE_NORTH_AREA_ID}&archived=true&after=${encodeURIComponent(FIRST_CURSOR)}&after=${encodeURIComponent(SECOND_CURSOR)}`,
     );
 
     expect(parseMemberListQuery(params, CAN_SEE_ARCHIVED)).toEqual(FILTERED_QUERY);
@@ -86,6 +92,24 @@ describe("parseMemberListQuery", () => {
     expect(parseMemberListFilters(params, CAN_SEE_ARCHIVED).search).toHaveLength(100);
   });
 
+  it("should drop junk and repeated earlier cursors so the S/N counts only real pages", () => {
+    const params = new URLSearchParams();
+    for (const cursor of ["x", FIRST_CURSOR, "y", FIRST_CURSOR, SECOND_CURSOR, SECOND_CURSOR]) {
+      params.append("after", cursor);
+    }
+
+    const query = parseMemberListQuery(params, CAN_SEE_ARCHIVED);
+
+    expect(query.cursors).toEqual([FIRST_CURSOR, SECOND_CURSOR]);
+    expect(firstRowNumberOf(query)).toBe(61);
+  });
+
+  it("should keep a broken last cursor as typed, so the API refuses it and page 1 is offered", () => {
+    const params = new URLSearchParams("after=x&after=y&after=not-a-real-cursor");
+
+    expect(parseMemberListQuery(params, CAN_SEE_ARCHIVED).cursors).toEqual(["not-a-real-cursor"]);
+  });
+
   it("should skip empty cursors", () => {
     const params = new URLSearchParams("after=&after=real");
 
@@ -102,7 +126,7 @@ describe("buildMemberListHref", () => {
 
   it("should write the parameters in a fixed order with repeated cursors", () => {
     expect(buildMemberListHref(FILTERED_QUERY)).toBe(
-      `/members?q=024+1&status=visitor&department=${FAKE_CHOIR_ID}&area=${FAKE_NORTH_AREA_ID}&archived=true&after=first-end&after=second-end`,
+      `/members?q=024+1&status=visitor&department=${FAKE_CHOIR_ID}&area=${FAKE_NORTH_AREA_ID}&archived=true&after=${encodeURIComponent(FIRST_CURSOR)}&after=${encodeURIComponent(SECOND_CURSOR)}`,
     );
   });
 
@@ -151,7 +175,7 @@ describe("paging", () => {
   it("should add the end cursor for the next page and drop the last for the previous", () => {
     const next = nextPageQuery(FILTERED_QUERY, "third-end");
 
-    expect(next.cursors).toEqual(["first-end", "second-end", "third-end"]);
+    expect(next.cursors).toEqual([FIRST_CURSOR, SECOND_CURSOR, "third-end"]);
     expect(previousPageQuery(next)).toEqual(FILTERED_QUERY);
     expect(firstPageQuery(next)).toEqual({ ...FILTERED_QUERY, cursors: [] });
   });
@@ -174,7 +198,7 @@ describe("paging", () => {
     expect(toListMembersVariables(FILTERED_QUERY)).toMatchObject({
       search: "024 1",
       includeArchived: true,
-      after: "second-end",
+      after: SECOND_CURSOR,
     });
   });
 });
@@ -242,5 +266,34 @@ describe("describeShownRows", () => {
     expect(describeShownRows({ firstRow: 31, rowCount: 15, hasNextPage: false })).toBe(
       "Showing 31 to 45 of 45",
     );
+  });
+});
+
+describe("isWellFormedCursor", () => {
+  it("should accept base64 encoded JSON arrays, the shape pg_graphql writes", () => {
+    expect(isWellFormedCursor(FIRST_CURSOR)).toBe(true);
+  });
+
+  it.each(["x", "not-a-real-cursor", btoa("not json"), btoa(JSON.stringify({ id: 1 }))])(
+    "should refuse %s",
+    (cursor) => {
+      expect(isWellFormedCursor(cursor)).toBe(false);
+    },
+  );
+});
+
+describe("withUnlistedChoice", () => {
+  const CHOICES = [{ value: FAKE_NORTH_AREA_ID, label: "North Demo Area" }];
+
+  it("should keep the choices when nothing is selected or the selection is offered", () => {
+    expect(withUnlistedChoice(CHOICES, null, "Area no longer listed")).toBe(CHOICES);
+    expect(withUnlistedChoice(CHOICES, FAKE_NORTH_AREA_ID, "Area no longer listed")).toBe(CHOICES);
+  });
+
+  it("should add the selected id when it is not offered, so the select shows the real filter", () => {
+    expect(withUnlistedChoice(CHOICES, FAKE_CHOIR_ID, "Area no longer listed")).toEqual([
+      ...CHOICES,
+      { value: FAKE_CHOIR_ID, label: "Area no longer listed" },
+    ]);
   });
 });

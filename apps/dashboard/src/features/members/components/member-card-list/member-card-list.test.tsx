@@ -75,4 +75,11 @@ describe("MemberCardList", () => {
     expect(screen.getAllByText("Not recorded")).toHaveLength(3);
     expect(screen.getByText("None")).toBeInTheDocument();
   });
+
+  it("should let a name with one very long word wrap instead of widening the page", () => {
+    const longName = "Adwoaakosuaabenaamaefuaakuaadjoaafuayaa Mensah";
+    render(<MemberCardList rows={[buildMemberListRow({ fullName: longName })]} />);
+
+    expect(screen.getByRole("heading", { level: 3, name: longName })).toHaveClass("break-words");
+  });
 });
