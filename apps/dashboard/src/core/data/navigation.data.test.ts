@@ -13,7 +13,7 @@ function moduleIdsFor(roles: readonly StaffRoleName[]): readonly string[] {
 describe("NAVIGATION_MODULES", () => {
   it("should list the modules in menu order", () => {
     expect(NAVIGATION_MODULES.map((module) => module.id)).toEqual([
-      "overview",
+      "dashboard",
       "members",
       "groups",
       "attendance",
@@ -53,21 +53,21 @@ describe("NAVIGATION_MODULES", () => {
     expect(membersModule?.isAvailable).toBe(true);
   });
 
-  it("should show an usher the overview, attendance and check-in only, not the member list", () => {
-    expect(moduleIdsFor(["usher"])).toEqual(["overview", "attendance", "check-in"]);
+  it("should show an usher the Dashboard, attendance and check-in only, not the member list", () => {
+    expect(moduleIdsFor(["usher"])).toEqual(["dashboard", "attendance", "check-in"]);
   });
 
-  it("should show an area leader the overview and the member list only", () => {
-    expect(moduleIdsFor(["area_leader"])).toEqual(["overview", "members"]);
+  it("should show an area leader the Dashboard and the member list only", () => {
+    expect(moduleIdsFor(["area_leader"])).toEqual(["dashboard", "members"]);
   });
 
-  it("should show a treasurer the overview, finance and reports, but not attendance or the member list", () => {
-    expect(moduleIdsFor(["treasurer"])).toEqual(["overview", "finance", "reports"]);
+  it("should show a treasurer the Dashboard, finance and reports, but not attendance or the member list", () => {
+    expect(moduleIdsFor(["treasurer"])).toEqual(["dashboard", "finance", "reports"]);
   });
 
   it("should show a secretary every module except finance, audit trail and settings", () => {
     expect(moduleIdsFor(["secretary"])).toEqual([
-      "overview",
+      "dashboard",
       "members",
       "groups",
       "attendance",
@@ -94,8 +94,8 @@ describe("NAVIGATION_MODULES", () => {
     expect(moduleIdsFor(["super_admin"])).toEqual(NAVIGATION_MODULES.map((module) => module.id));
   });
 
-  it("should show a content editor the overview, events and content only", () => {
-    expect(moduleIdsFor(["content_editor"])).toEqual(["overview", "events", "content"]);
+  it("should show a content editor the Dashboard, events and content only", () => {
+    expect(moduleIdsFor(["content_editor"])).toEqual(["dashboard", "events", "content"]);
   });
 
   it("should show a department head the modules for their own department, not finance or audit", () => {
@@ -108,7 +108,7 @@ describe("NAVIGATION_MODULES", () => {
 
   it("should show a staff member holding several roles every module any of those roles may use", () => {
     expect(moduleIdsFor(["usher", "treasurer"])).toEqual([
-      "overview",
+      "dashboard",
       "attendance",
       "check-in",
       "finance",

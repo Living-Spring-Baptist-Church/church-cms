@@ -1,7 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
 
-import { ALL_CARDS, ALL_QUICK_ACTIONS } from "./role-expectations";
+import { ALL_CARDS, ALL_QUICK_ACTIONS, DASHBOARD_NAME } from "./role-expectations";
+
+export { DASHBOARD_NAME };
 
 export const CHURCH_NAME = "Living Spring Baptist Church";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
@@ -10,11 +12,20 @@ const NOT_AVAILABLE_NOTE = "Not available yet";
 // More than every focusable element before the main navigation (skip link, home and account links,
 // and on phones the page content before the tab bar).
 const MAX_TAB_PRESSES = 10;
-export const OVERVIEW_HEADING = "Overview";
 export const GREETING_PATTERN = /^Good (morning|afternoon|evening), \S+$/;
 
 export function isMobileProject(testInfo: TestInfo): boolean {
   return testInfo.project.name === MOBILE_PROJECT_NAME;
+}
+
+/** The Dashboard's level one heading. Exact, so the login heading "...staff dashboard" never matches. */
+export function dashboardHeading(page: Page): Locator {
+  return page.getByRole("heading", { level: 1, name: DASHBOARD_NAME, exact: true });
+}
+
+export async function openDashboard(page: Page): Promise<void> {
+  await page.goto("/");
+  await expect(dashboardHeading(page)).toBeVisible();
 }
 
 /** The visible main navigation: the sidebar from tablet width, the bottom tab bar on phones. */

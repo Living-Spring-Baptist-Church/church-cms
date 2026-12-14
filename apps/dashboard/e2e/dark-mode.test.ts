@@ -1,11 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import {
   CHURCH_NAME,
   expectNoAxeViolations,
   isMobileProject,
+  openDashboard,
   openMoreSheet,
-  OVERVIEW_HEADING,
   sidebar,
 } from "./support/overview-page";
 import { authStatePath } from "./support/seed-staff";
@@ -20,11 +20,6 @@ import {
 
 const LIGHT_PAGE_BACKGROUND = "rgb(253, 253, 253)";
 
-async function openOverview(page: Page): Promise<void> {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toBeVisible();
-}
-
 test.describe("dark mode as secretary", () => {
   test.use({ storageState: authStatePath("secretary") });
 
@@ -37,7 +32,7 @@ test.describe("dark mode as secretary", () => {
     });
     await page.emulateMedia({ colorScheme: "dark" });
     await recordDarkClassAtFirstBody(page);
-    await openOverview(page);
+    await openDashboard(page);
     expect(await readDarkClassAtFirstBody(page)).toBe("true");
     expect(consoleErrors).toEqual([]);
     expect(await hasDarkThemeClass(page)).toBe(true);
@@ -48,7 +43,7 @@ test.describe("dark mode as secretary", () => {
   test("should stay light when the device prefers light", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await recordDarkClassAtFirstBody(page);
-    await openOverview(page);
+    await openDashboard(page);
     expect(await readDarkClassAtFirstBody(page)).toBe("false");
     expect(await readPageBackground(page)).toBe(LIGHT_PAGE_BACKGROUND);
   });
@@ -57,7 +52,7 @@ test.describe("dark mode as secretary", () => {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
-    await openOverview(page);
+    await openDashboard(page);
     expect(await hasDarkThemeClass(page)).toBe(false);
     await page.emulateMedia({ colorScheme: "dark" });
     await expect.poll(() => hasDarkThemeClass(page)).toBe(true);
@@ -73,7 +68,7 @@ test.describe("dark mode as secretary", () => {
     }, testInfo) => {
       test.skip(isMobileProject(testInfo), "Phones have no sidebar");
       await page.emulateMedia({ colorScheme });
-      await openOverview(page);
+      await openDashboard(page);
       await expect(sidebar(page).getByText(CHURCH_NAME, { exact: true })).toBeVisible();
       expect(await readBackgroundLuminance(sidebar(page))).toBeLessThan(DARK_SURFACE_MAX_LUMINANCE);
     });
@@ -83,7 +78,7 @@ test.describe("dark mode as secretary", () => {
     page,
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: "dark" });
-    await openOverview(page);
+    await openDashboard(page);
     await expectNoAxeViolations(page);
     if (isMobileProject(testInfo)) {
       await openMoreSheet(page);
@@ -108,7 +103,7 @@ test.describe("dark mode empty overview as content editor", () => {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "dark" });
-    await openOverview(page);
+    await openDashboard(page);
     await expect(page.getByText("No figures are shown for your roles yet.")).toBeVisible();
     await expectNoAxeViolations(page);
   });

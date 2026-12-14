@@ -14,3 +14,7 @@ export const PAGE_MAIN_CLASS_NAME = `flex w-full flex-col gap-8 py-6 md:py-8 ${P
 /** Ghost buttons on the navy sidebar and top bar: light text, a faint hover and a gold focus ring. */
 export const SIDEBAR_GHOST_BUTTON_CLASS_NAME =
   "text-sidebar-foreground hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground focus-visible:ring-sidebar-active focus-visible:ring-offset-sidebar";
+
+/** The <main> of a page shown outside the shell (not found, errors): its content centred on the screen. */
+export const STATE_PAGE_MAIN_CLASS_NAME =
+  "mx-auto flex min-h-dvh w-full max-w-2xl flex-col items-center justify-center px-4 py-12";

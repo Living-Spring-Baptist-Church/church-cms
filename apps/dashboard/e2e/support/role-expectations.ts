@@ -1,9 +1,12 @@
 import type { SeedStaffKey } from "./seed-staff";
 
+/** The landing page title: its level one heading and its label in the main navigation. */
+export const DASHBOARD_NAME = "Dashboard";
+
 // What each seed role must see on the overview, from the PRD permission matrix (docs/prd.md) and
 // OVR-01 / OVR-02, plus the LBC-53 modules with their provisional roles. Written out by hand on purpose, so the test does not reuse the app's own data.
 export const ALL_MODULES = [
-  "Overview",
+  DASHBOARD_NAME,
   "Members",
   "Groups",
   "Attendance",
@@ -39,14 +42,14 @@ export type RoleExpectation = {
 export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> = {
   usher: {
     roleLabel: "Usher",
-    modules: ["Overview", "Attendance", "Check-in"],
+    modules: [DASHBOARD_NAME, "Attendance", "Check-in"],
     cards: ["Last Sunday's attendance"],
     quickActions: ["Record attendance"],
   },
   secretary: {
     roleLabel: "Secretary",
     modules: [
-      "Overview",
+      DASHBOARD_NAME,
       "Members",
       "Groups",
       "Attendance",
@@ -66,7 +69,7 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
   pastor: {
     roleLabel: "Pastor",
     modules: [
-      "Overview",
+      DASHBOARD_NAME,
       "Members",
       "Groups",
       "Attendance",
@@ -87,14 +90,14 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
   },
   treasurer: {
     roleLabel: "Treasurer",
-    modules: ["Overview", "Finance", "Reports"],
+    modules: [DASHBOARD_NAME, "Finance", "Reports"],
     cards: [],
     quickActions: ["Record offering"],
   },
   departmentHead: {
     roleLabel: "Department head",
     modules: [
-      "Overview",
+      DASHBOARD_NAME,
       "Members",
       "Groups",
       "Attendance",
@@ -113,13 +116,13 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
   },
   contentEditor: {
     roleLabel: "Content editor",
-    modules: ["Overview", "Events", "Content"],
+    modules: [DASHBOARD_NAME, "Events", "Content"],
     cards: [],
     quickActions: [],
   },
   areaLeader: {
     roleLabel: "Area leader",
-    modules: ["Overview", "Members"],
+    modules: [DASHBOARD_NAME, "Members"],
     cards: [],
     quickActions: [],
   },

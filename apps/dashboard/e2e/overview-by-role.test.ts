@@ -2,13 +2,14 @@ import { expect, test } from "@playwright/test";
 
 import {
   CHURCH_NAME,
+  DASHBOARD_NAME,
+  dashboardHeading,
   expectNoAxeViolations,
   GREETING_PATTERN,
   hasHorizontalOverflow,
   isMobileProject,
   mainNavigation,
   openMoreSheet,
-  OVERVIEW_HEADING,
   readRoleModules,
   readVisibleCardTitles,
   readVisibleQuickActions,
@@ -27,7 +28,7 @@ for (const staffKey of SEED_STAFF_KEYS) {
 
     test.beforeEach(async ({ page }) => {
       await page.goto("/");
-      await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toBeVisible();
+      await expect(dashboardHeading(page)).toBeVisible();
     });
 
     test("should greet the user, show their role and offer notifications as not available yet when the overview loads", async ({
@@ -73,10 +74,9 @@ for (const staffKey of SEED_STAFF_KEYS) {
       page,
     }, testInfo) => {
       expect(await readRoleModules(page, testInfo)).toEqual(expectation.modules);
-      await expect(mainNavigation(page).getByRole("link", { name: "Overview" })).toHaveAttribute(
-        "aria-current",
-        "page",
-      );
+      await expect(
+        mainNavigation(page).getByRole("link", { name: DASHBOARD_NAME, exact: true }),
+      ).toHaveAttribute("aria-current", "page");
       await expect(mainNavigation(page).getByRole("link", { name: /Groups/ })).toHaveCount(0);
     });
 

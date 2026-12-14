@@ -13,7 +13,7 @@ type StaffDirectoryProps = {
 /** Every staff account with roles and status (SET-02, super admin only). */
 export function StaffDirectory({ staffMembers, departments, actions }: StaffDirectoryProps) {
   if (staffMembers.length === 0) {
-    return <EmptyState message={STAFF_COPY.empty} />;
+    return <EmptyState illustration="empty" message={STAFF_COPY.empty} />;
   }
   return (
     <ul className="grid gap-6 lg:grid-cols-2">

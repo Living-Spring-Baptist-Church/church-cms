@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { LOCAL_DEV_PASSWORD, SEED_STAFF, type SeedStaffKey } from "./seed-staff";
 import { generateTotpCode } from "./totp";
+import { dashboardHeading } from "./overview-page";
 
 const SIGN_IN_TIMEOUT_MILLISECONDS = 30_000;
 
@@ -28,7 +29,7 @@ export async function signInAs(page: Page, staffKey: SeedStaffKey): Promise<void
     ).toBeVisible({ timeout: SIGN_IN_TIMEOUT_MILLISECONDS });
     await completeTwoFactorEnrolment(page);
   }
-  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible({
+  await expect(dashboardHeading(page)).toBeVisible({
     timeout: SIGN_IN_TIMEOUT_MILLISECONDS,
   });
 }

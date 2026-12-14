@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, type Page } from "@playwright/test";
 
-import { OVERVIEW_HEADING } from "./overview-page";
+import { dashboardHeading } from "./overview-page";
 import { LOCAL_DEV_PASSWORD } from "./seed-staff";
 import { generateTotpCode } from "./totp";
 
@@ -71,7 +71,7 @@ export async function signInWithPassword(
     await page.getByRole("button", { name: "Finish setup" }).click();
   }
   // LBC-52: the signed-in landing page is the overview inside the shell, greeting by first name.
-  await expect(page.getByRole("heading", { level: 1, name: OVERVIEW_HEADING })).toBeVisible({
+  await expect(dashboardHeading(page)).toBeVisible({
     timeout: SIGN_IN_TIMEOUT_MILLISECONDS,
   });
   await expect(page.getByRole("banner")).toContainText(firstNameOf(account.fullName));
