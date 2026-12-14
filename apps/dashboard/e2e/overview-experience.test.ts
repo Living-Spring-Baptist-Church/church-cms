@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import {
   CHURCH_NAME,
@@ -10,45 +10,12 @@ import {
   tabUntilFocused,
 } from "./support/overview-page";
 import { authStatePath } from "./support/seed-staff";
+import { slowDownNavigations, waitForPrefetch } from "./support/slow-navigation";
 
-const ROUTER_DELAY_MILLISECONDS = 3000;
 const NO_FOCUS_RING = "none";
-const RSC_REQUEST_PATTERN = /\?_rsc=/;
-const PREFETCH_HEADER = "next-router-prefetch";
 const OVERVIEW_PATH = "/";
 // More than every focusable element in the sheet, so the loop would leave it if focus were not kept inside.
 const SHEET_TAB_PRESSES = 8;
-
-function isPrefetchRequest(headers: Readonly<Record<string, string>>): boolean {
-  return headers[PREFETCH_HEADER] === "1";
-}
-
-/**
- * Slows every navigation fetch while letting link prefetches through. The skeleton comes from the
- * loading boundary in the overview prefetch, so a delayed prefetch would leave no skeleton to show.
- * Returns a counter so the test can prove the navigation really went through the slow path.
- */
-async function slowDownNavigations(page: Page): Promise<{ readonly count: () => number }> {
-  let delayedNavigations = 0;
-  await page.route(RSC_REQUEST_PATTERN, async (route) => {
-    if (!isPrefetchRequest(route.request().headers())) {
-      delayedNavigations += 1;
-      await new Promise((resolve) => setTimeout(resolve, ROUTER_DELAY_MILLISECONDS));
-    }
-    await route.continue();
-  });
-  return { count: () => delayedNavigations };
-}
-
-async function waitForOverviewPrefetch(page: Page): Promise<void> {
-  await page.waitForResponse(
-    (response) =>
-      new URL(response.url()).pathname === OVERVIEW_PATH &&
-      isPrefetchRequest(response.request().headers()),
-  );
-  // The overview prefetch arrives in more than one request; let them all settle before clicking.
-  await page.waitForLoadState("networkidle");
-}
 
 test.describe("overview experience as secretary", () => {
   test.use({ storageState: authStatePath("secretary") });
@@ -110,7 +77,7 @@ test.describe("overview experience as secretary", () => {
     page,
   }) => {
     const delayedNavigations = await slowDownNavigations(page);
-    const overviewPrefetch = waitForOverviewPrefetch(page);
+    const overviewPrefetch = waitForPrefetch(page, OVERVIEW_PATH);
     await page.goto("/account/security");
     await overviewPrefetch;
     await page.getByRole("link", { name: `${CHURCH_NAME} home` }).click();
