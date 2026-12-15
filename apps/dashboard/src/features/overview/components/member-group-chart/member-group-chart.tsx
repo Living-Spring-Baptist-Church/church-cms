@@ -24,7 +24,7 @@ function BarRow({ bar }: BarRowProps) {
     <li className="flex flex-col gap-1">
       <span
         className={cn(
-          "text-sm break-words",
+          "text-sm wrap-anywhere",
           isNamedGroup ? "text-foreground" : "text-muted-foreground",
         )}
       >

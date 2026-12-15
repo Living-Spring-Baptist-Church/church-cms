@@ -28,7 +28,7 @@ function MemberStatisticsBody({ result }: MemberStatisticsProps) {
       <MemberStatCards counts={statistics.counts} monthStartsOn={statistics.monthStartsOn} />
       <ul className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
         {MEMBER_CHART_ORDER.map((chartId) => (
-          <li key={chartId}>
+          <li key={chartId} className="min-w-0">
             <MemberGroupChart config={MEMBER_CHARTS[chartId]} chart={statistics.charts[chartId]} />
           </li>
         ))}
