@@ -192,6 +192,13 @@
   --info-surface: var(--color-spring-50);
   --border: var(--color-neutral-200);
   --input: var(--color-neutral-300);
+  /* The fill of every text field and select (owner choice, Dec 2026). */
+  --input-background: #ececec;
+  /* Placeholder text on that fill: neutral-600 is 4.27:1 on #ececec, neutral-700 is 6.04:1. */
+  --input-placeholder: var(--color-neutral-700);
+  /* The hovered or keyboard-focused choice in an open dropdown. */
+  --option-highlight: var(--color-navy-100);
+  --option-highlight-foreground: var(--color-navy-950);
   --ring: var(--color-spring-600);
   --sidebar: var(--color-navy-950);
   --sidebar-foreground: var(--color-neutral-200);
@@ -236,6 +243,11 @@
   --info-surface: var(--color-spring-950);
   --border: var(--color-navy-800);
   --input: var(--color-navy-700);
+  /* navy-800 stands apart from both the page (navy-950) and cards (navy-900). */
+  --input-background: var(--color-navy-800);
+  --input-placeholder: var(--color-neutral-300);
+  --option-highlight: var(--color-navy-700);
+  --option-highlight-foreground: var(--color-neutral-50);
   --ring: var(--color-spring-400);
   --sidebar: #0b1230;
   --sidebar-foreground: var(--color-neutral-200);
@@ -277,11 +289,20 @@
   --color-info-surface: var(--info-surface);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-input-placeholder: var(--input-placeholder);
+  --color-option-highlight: var(--option-highlight);
+  --color-option-highlight-foreground: var(--option-highlight-foreground);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-active: var(--sidebar-active);
   --color-sidebar-border: var(--sidebar-border);
+
+  /* An open dropdown is at least as wide as its field and never larger than the room on screen. */
+  --spacing-select-trigger: var(--radix-select-trigger-width);
+  --spacing-select-available-height: var(--radix-select-content-available-height);
+  --spacing-select-available-width: var(--radix-select-content-available-width);
 }
 
 @layer base {
@@ -314,6 +335,16 @@
 @utility scrollbar-sidebar {
   scrollbar-width: thin;
   scrollbar-color: var(--sidebar-scrollbar) transparent;
+}
+
+/* An open dropdown grows out of its field, wherever Radix placed it. */
+@utility origin-select {
+  transform-origin: var(--radix-select-content-transform-origin);
+}
+
+/* Enter for elements that unmount on close (a dropdown list): fade and scale only. */
+@utility transition-fade-scale {
+  transition-property: opacity, transform, scale;
 }
 
 /* Keeps content clear of the phone home indicator. Needs viewport-fit=cover on the page. */

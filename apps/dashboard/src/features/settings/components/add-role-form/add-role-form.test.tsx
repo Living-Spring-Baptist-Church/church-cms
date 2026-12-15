@@ -1,3 +1,4 @@
+import { chooseSelectOption, openSelectOptions } from "@lbc/ui/testing/select-field";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -22,11 +23,19 @@ function renderForm(result: ActionResult = { ok: true, data: undefined }) {
   return { grantRole };
 }
 
+function roleField() {
+  return screen.getByRole("combobox", { name: "Add a role" });
+}
+
+async function chooseRole(roleLabel: string) {
+  await chooseSelectOption(userEvent.setup(), roleField(), roleLabel);
+}
+
 describe("AddRoleForm", () => {
-  it("should offer only the available roles", () => {
+  it("should offer only the available roles", async () => {
     renderForm();
 
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+    expect(await openSelectOptions(userEvent.setup(), roleField())).toEqual([
       "Choose a role",
       "Pastor",
       "Department head",
@@ -36,7 +45,7 @@ describe("AddRoleForm", () => {
   it("should grant the chosen role and confirm it", async () => {
     const { grantRole } = renderForm();
 
-    await userEvent.selectOptions(screen.getByLabelText("Add a role"), "pastor");
+    await chooseRole("Pastor");
     await userEvent.click(screen.getByRole("button", { name: "Add role" }));
 
     expect(grantRole).toHaveBeenCalledWith({
@@ -45,18 +54,19 @@ describe("AddRoleForm", () => {
       departmentId: null,
     });
     expect(await screen.findByText("Role added.")).toBeInTheDocument();
+    expect(roleField()).toHaveTextContent("Choose a role");
   });
 
   it("should require a department for department head", async () => {
     const { grantRole } = renderForm();
 
-    await userEvent.selectOptions(screen.getByLabelText("Add a role"), "department_head");
+    await chooseRole("Department head");
     await userEvent.click(screen.getByRole("button", { name: "Add role" }));
 
     expect(await screen.findByText("Choose the department they lead.")).toBeInTheDocument();
     expect(grantRole).not.toHaveBeenCalled();
 
-    await userEvent.selectOptions(screen.getByLabelText("Department"), DEPARTMENT_ID);
+    await chooseSelectOption(userEvent.setup(), screen.getByLabelText("Department"), "Choir");
     await userEvent.click(screen.getByRole("button", { name: "Add role" }));
 
     expect(grantRole).toHaveBeenCalledWith({
@@ -84,7 +94,7 @@ describe("AddRoleForm", () => {
       },
     });
 
-    await userEvent.selectOptions(screen.getByLabelText("Add a role"), "pastor");
+    await chooseRole("Pastor");
     await userEvent.click(screen.getByRole("button", { name: "Add role" }));
 
     expect(await screen.findByText("This staff member already has that role.")).toBeInTheDocument();

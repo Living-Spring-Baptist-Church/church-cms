@@ -15,6 +15,7 @@ import {
 } from "./support/members-page";
 import { expectNoAxeViolations, mainNavigation } from "./support/overview-page";
 import { authStatePath } from "./support/seed-staff";
+import { submittedSelectValue } from "./support/select-field";
 import { signInAsSuperAdmin } from "./support/staff-admin";
 
 // LBC-27 QA: who sees what on /members, and what URL tampering cannot change. Seed data only (supabase/seed.sql).
@@ -117,7 +118,7 @@ test.describe("member list QA as secretary", () => {
     await expect(resultsStatus(page)).toHaveText(
       shownEntries(1, PAGE_SIZE, SECRETARY_VISIBLE_COUNT),
     );
-    await expect(page.getByRole("combobox", { name: "Per page" })).toHaveValue(String(PAGE_SIZE));
+    await expect(page.getByRole("combobox", { name: "Per page" })).toHaveText(String(PAGE_SIZE));
     await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
   });
 
@@ -132,7 +133,7 @@ test.describe("member list QA as secretary", () => {
     await expect(resultsStatus(page)).toHaveText(
       shownEntries(1, PAGE_SIZE, SECRETARY_VISIBLE_COUNT),
     );
-    await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue("");
+    await expect(page.getByRole("combobox", { name: "Status" })).toHaveText("All statuses");
     await expect(page.getByRole("checkbox", { name: "Show archived records" })).not.toBeChecked();
     await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
   });
@@ -144,12 +145,8 @@ test.describe("member list QA as secretary", () => {
     await openMembers(page, `${MEMBERS_PATH}?area=00000000-0000-4000-8000-0000000000ff`);
 
     await expect(resultsStatus(page)).toHaveText(NO_MATCH_MESSAGE);
-    const areaSelect = page.getByRole("combobox", { name: "Area" });
-    const shownLabel = await areaSelect.evaluate(
-      (element: HTMLSelectElement) => element.selectedOptions[0]?.text ?? "",
-    );
     // The list is filtered, so the select must not claim "All areas".
-    expect(shownLabel).not.toBe("All areas");
+    await expect(page.getByRole("combobox", { name: "Area" })).not.toHaveText("All areas");
   });
 });
 
@@ -187,7 +184,7 @@ test.describe("member list QA as area leader", () => {
     await openMembers(page, `${MEMBERS_PATH}?area=${OTHER_AREA_ID}`);
 
     await expect(resultsStatus(page)).toHaveText(NO_MATCH_MESSAGE);
-    await expect(page.getByRole("combobox", { name: "Area" })).toHaveValue(OTHER_AREA_ID);
+    await expect(submittedSelectValue(page, "area")).toHaveValue(OTHER_AREA_ID);
     await expect(page.getByRole("table")).toHaveCount(0);
   });
 

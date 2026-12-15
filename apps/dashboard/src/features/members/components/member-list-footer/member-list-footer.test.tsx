@@ -21,7 +21,7 @@ describe("MemberListFooter", () => {
     );
 
     expect(screen.getByText("Showing 51 to 60 of 115 entries")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Per page" })).toHaveValue("10");
+    expect(screen.getByRole("combobox", { name: "Per page" })).toHaveTextContent("10");
     const pages = screen.getByRole("navigation", { name: "Member list pages" });
     expect(within(pages).getByRole("link", { name: "Page 6" })).toHaveAttribute(
       "aria-current",

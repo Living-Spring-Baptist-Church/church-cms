@@ -1,4 +1,6 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { chooseSelectOption, openSelectOptions } from "@lbc/ui/testing/select-field";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EMPTY_MEMBER_LIST_FILTERS } from "@core/data/members.data";
@@ -21,40 +23,36 @@ beforeEach(() => {
 });
 
 describe("MemberPageSizeSelect", () => {
-  it("should offer 10, 20 and 30 rows per page with the current size chosen", () => {
+  it("should offer 10, 20 and 30 rows per page with the current size chosen", async () => {
     render(<MemberPageSizeSelect query={{ ...THIRD_PAGE, pageSize: 20 }} />);
 
     const select = screen.getByRole("combobox", { name: "Per page" });
-    expect(select).toHaveValue("20");
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
-      "10",
-      "20",
-      "30",
-    ]);
+    expect(select).toHaveTextContent("20");
+    expect(await openSelectOptions(userEvent.setup(), select)).toEqual(["10", "20", "30"]);
   });
 
-  it("should go to page 1 of the new size, keeping the filters, when a size is chosen", () => {
+  it("should go to page 1 of the new size, keeping the filters, when a size is chosen", async () => {
     render(<MemberPageSizeSelect query={THIRD_PAGE} />);
 
-    act(() => {
-      fireEvent.change(screen.getByRole("combobox", { name: "Per page" }), {
-        target: { value: "30" },
-      });
-    });
+    await chooseSelectOption(
+      userEvent.setup(),
+      screen.getByRole("combobox", { name: "Per page" }),
+      "30",
+    );
 
     expect(router.push).toHaveBeenCalledWith("/members?status=visitor&size=30", {
       scroll: false,
     });
   });
 
-  it("should drop the size from the address when the default is chosen again", () => {
+  it("should drop the size from the address when the default is chosen again", async () => {
     render(<MemberPageSizeSelect query={{ ...THIRD_PAGE, pageSize: 30 }} />);
 
-    act(() => {
-      fireEvent.change(screen.getByRole("combobox", { name: "Per page" }), {
-        target: { value: "10" },
-      });
-    });
+    await chooseSelectOption(
+      userEvent.setup(),
+      screen.getByRole("combobox", { name: "Per page" }),
+      "10",
+    );
 
     expect(router.push).toHaveBeenCalledWith("/members?status=visitor", { scroll: false });
   });

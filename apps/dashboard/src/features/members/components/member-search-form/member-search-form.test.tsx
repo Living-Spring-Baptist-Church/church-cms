@@ -1,4 +1,6 @@
+import { chooseSelectOption, openSelectOptions } from "@lbc/ui/testing/select-field";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_MEMBER_PAGE_SIZE, EMPTY_MEMBER_LIST_FILTERS } from "@core/data/members.data";
@@ -13,6 +15,16 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const DEBOUNCE_MILLISECONDS = 300;
 const NAVIGATION_OPTIONS = { scroll: false };
+
+// Opening a dropdown waits for it on real timers; the tests that pick a filter need no debounce.
+function setupUserWithRealTimers() {
+  vi.useRealTimers();
+  return userEvent.setup();
+}
+
+function filterField(name: string) {
+  return screen.getByRole("combobox", { name });
+}
 
 function renderForm(filters: MemberListFilters = EMPTY_MEMBER_LIST_FILTERS, canSeeArchived = true) {
   return render(
@@ -162,40 +174,48 @@ describe("MemberSearchForm", () => {
     expect(router.push).toHaveBeenCalledWith("/members?q=ama", NAVIGATION_OPTIONS);
   });
 
-  it("should apply a filter at once and add a history entry", () => {
+  it("should apply a filter at once and add a history entry", async () => {
     renderForm();
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Auxiliary" }), {
-      target: { value: FAKE_CHOIR_ID },
-    });
+    await chooseSelectOption(setupUserWithRealTimers(), filterField("Auxiliary"), "Choir");
 
     expect(router.push).toHaveBeenCalledWith(
       `/members?department=${FAKE_CHOIR_ID}`,
       NAVIGATION_OPTIONS,
     );
-    expect(screen.getByRole("combobox", { name: "Auxiliary" })).toHaveValue(FAKE_CHOIR_ID);
+    expect(filterField("Auxiliary")).toHaveTextContent("Choir");
   });
 
-  it("should offer every status, the departments and the areas from the API, each with an All choice", () => {
+  it("should offer every status, the departments and the areas from the API, each with an All choice", async () => {
+    const user = setupUserWithRealTimers();
     renderForm();
 
-    expect(screen.getByRole("option", { name: "All statuses" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Visitor" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "WMU" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "North Demo Area" })).toBeInTheDocument();
+    expect(await openSelectOptions(user, filterField("Status"))).toEqual(
+      expect.arrayContaining(["All statuses", "Visitor"]),
+    );
+    await user.keyboard("{Escape}");
+    expect(await openSelectOptions(user, filterField("Auxiliary"))).toEqual(
+      expect.arrayContaining(["WMU"]),
+    );
+    await user.keyboard("{Escape}");
+    expect(await openSelectOptions(user, filterField("Area"))).toEqual([
+      "All areas",
+      "North Demo Area",
+    ]);
+  });
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Status" }), {
-      target: { value: "visitor" },
-    });
-    fireEvent.change(screen.getByRole("combobox", { name: "Area" }), {
-      target: { value: FAKE_NORTH_AREA_ID },
-    });
+  it("should combine filters at once and drop one when its All choice is taken again", async () => {
+    const user = setupUserWithRealTimers();
+    renderForm();
+
+    await chooseSelectOption(user, filterField("Status"), "Visitor");
+    await chooseSelectOption(user, filterField("Area"), "North Demo Area");
     expect(router.push).toHaveBeenLastCalledWith(
       `/members?status=visitor&area=${FAKE_NORTH_AREA_ID}`,
       NAVIGATION_OPTIONS,
     );
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Status" }), { target: { value: "" } });
+    await chooseSelectOption(user, filterField("Status"), "All statuses");
     expect(router.push).toHaveBeenLastCalledWith(
       `/members?area=${FAKE_NORTH_AREA_ID}`,
       NAVIGATION_OPTIONS,
@@ -279,7 +299,7 @@ describe("MemberSearchForm", () => {
     );
 
     expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("");
-    expect(screen.getByRole("combobox", { name: "Status" })).toHaveValue("inactive");
+    expect(filterField("Status")).toHaveTextContent("Inactive");
   });
 
   it("should keep text typed after a search was sent when that search's results arrive", () => {
@@ -343,12 +363,8 @@ describe("MemberSearchForm", () => {
     const UNLISTED_ID = "00000000-0000-4000-8000-0000000000ff";
     renderForm({ ...EMPTY_MEMBER_LIST_FILTERS, areaId: UNLISTED_ID, departmentId: UNLISTED_ID });
 
-    expect(screen.getByRole("combobox", { name: "Area" })).toHaveDisplayValue(
-      "Area no longer listed",
-    );
-    expect(screen.getByRole("combobox", { name: "Auxiliary" })).toHaveDisplayValue(
-      "Auxiliary no longer listed",
-    );
+    expect(filterField("Area")).toHaveTextContent("Area no longer listed");
+    expect(filterField("Auxiliary")).toHaveTextContent("Auxiliary no longer listed");
   });
 
   it("should not invent a choice when the choices could not load", () => {
@@ -361,6 +377,6 @@ describe("MemberSearchForm", () => {
       />,
     );
 
-    expect(screen.queryByRole("option", { name: "Area no longer listed" })).not.toBeInTheDocument();
+    expect(filterField("Area")).not.toHaveTextContent("Area no longer listed");
   });
 });

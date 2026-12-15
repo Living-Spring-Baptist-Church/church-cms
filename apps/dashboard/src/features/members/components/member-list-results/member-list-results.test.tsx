@@ -74,7 +74,7 @@ describe("MemberListResults", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Showing 1 to 3 of 3 entries");
     expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
-    expect(screen.getByRole("combobox", { name: "Per page" })).toHaveValue("10");
+    expect(screen.getByRole("combobox", { name: "Per page" })).toHaveTextContent("10");
   });
 
   it("should say no members match and offer to clear the search and filters, keeping the size", () => {
