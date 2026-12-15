@@ -204,6 +204,8 @@
   --input: var(--color-neutral-300);
   /* The fill of every text field and select (owner choice, Dec 2026). */
   --input-background: #ececec;
+  /* Field edge (owner choice, Dec 2026): neutral-500 is 3.3:1 on the page and 3:1 on #ececec. */
+  --input-border: var(--color-neutral-500);
   /* Placeholder text on that fill: neutral-600 is 4.27:1 on #ececec, neutral-700 is 6.04:1. */
   --input-placeholder: var(--color-neutral-700);
   /* The hovered or keyboard-focused choice in an open dropdown. */
@@ -255,6 +257,7 @@
   --input: var(--color-navy-700);
   /* navy-800 stands apart from both the page (navy-950) and cards (navy-900). */
   --input-background: var(--color-navy-800);
+  --input-border: var(--color-navy-700);
   --input-placeholder: var(--color-neutral-300);
   --option-highlight: var(--color-navy-700);
   --option-highlight-foreground: var(--color-neutral-50);
@@ -300,6 +303,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-input-background: var(--input-background);
+  --color-input-border: var(--input-border);
   --color-input-placeholder: var(--input-placeholder);
   --color-option-highlight: var(--option-highlight);
   --color-option-highlight-foreground: var(--option-highlight-foreground);
