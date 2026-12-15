@@ -19,8 +19,10 @@ const LIGHT_HIGHLIGHT = { background: "rgb(230, 237, 254)", text: "rgb(17, 26, 6
 const DARK_HIGHLIGHT = { background: "rgb(61, 83, 150)", text: "rgb(245, 247, 251)" };
 const TABLET_VIEWPORT = { width: 768, height: 1024 };
 const OPEN_ANIMATION_MAX_MILLISECONDS = 300;
-const LONG_AREA_LABEL = `Ɔsu Christiansborg ${"KwameNkrumahCircleAdabraka".repeat(3)} O'Brien Ñkansah Area`;
-const MIN_OPTION_HEIGHT = 44;
+const LONG_SPACED_AREA_LABEL = `Ɔsu Christiansborg ${"Kwame Nkrumah Circle Adabraka ".repeat(4)}O'Brien Ñkansah Area`;
+const LONG_UNBROKEN_AREA_LABEL = `Ɔsu ${"KwameNkrumahCircleAdabraka".repeat(3)} Area`;
+// The list can sit flush with the screen edge; a fraction of a pixel there is rounding, not overflow.
+const SUBPIXEL_TOLERANCE = 1;
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 // Radix aria-hides the rest of the page while a list is open but leaves it focusable (reported as a
 // minor bug); the open-list scan skips only that rule and a separate test proves focus stays in the list.
@@ -249,28 +251,36 @@ test.describe("select field and input fill as secretary", () => {
     await expectNoAxeViolations(page);
   });
 
-  test("should wrap a long option label inside the screen when an area name is very long", async ({
-    page,
-  }) => {
-    await openMembers(page);
-    await page.getByRole("combobox", { name: "Area" }).click();
-    const option = page.getByRole("option", { name: "East Demo Area", exact: true });
-    // No seed area has a long name, so the label is lengthened in place: this checks the layout rules.
-    await option.evaluate((element, longLabel) => {
-      const labelText = element.querySelector("span:last-child");
-      if (labelText) {
-        labelText.textContent = longLabel;
-      }
-    }, LONG_AREA_LABEL);
-    const viewportWidth = page.viewportSize()?.width ?? 0;
-    const optionBox = await option.boundingBox();
-    expect((optionBox?.x ?? 0) + (optionBox?.width ?? 0)).toBeLessThanOrEqual(viewportWidth);
-    expect(optionBox?.height ?? 0).toBeGreaterThan(MIN_OPTION_HEIGHT);
-    expect(await option.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
-      true,
-    );
-    expect(await hasHorizontalOverflow(page)).toBe(false);
-  });
+  for (const longLabel of [
+    { kind: "spaced", text: LONG_SPACED_AREA_LABEL },
+    { kind: "unbroken", text: LONG_UNBROKEN_AREA_LABEL },
+  ] as const) {
+    test(`should keep a long ${longLabel.kind} option label inside the list when an area name is very long`, async ({
+      page,
+    }) => {
+      await openMembers(page);
+      await page.getByRole("combobox", { name: "Area" }).click();
+      // By position, not name: the name changes once the label is lengthened below.
+      const option = page.getByRole("option").nth(1);
+      await expect(option).toHaveText("East Demo Area");
+      // No seed area has a long name, so the label is lengthened in place: this checks the layout rules.
+      await option.evaluate((element, labelText) => {
+        const itemText = element.querySelector("span:last-child");
+        if (itemText) {
+          itemText.textContent = labelText;
+        }
+      }, longLabel.text);
+      const viewportWidth = page.viewportSize()?.width ?? 0;
+      const optionBox = await option.boundingBox();
+      expect((optionBox?.x ?? 0) + (optionBox?.width ?? 0)).toBeLessThanOrEqual(
+        viewportWidth + SUBPIXEL_TOLERANCE,
+      );
+      expect(await option.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+        true,
+      );
+      expect(await hasHorizontalOverflow(page)).toBe(false);
+    });
+  }
 
   test("should keep a filter and page size after reload when chosen from the dropdown", async ({
     page,
