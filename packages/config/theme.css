@@ -119,6 +119,8 @@
   --radius-lg: 0.75rem;
   /* Soft cards, the sidebar pills and sheets. */
   --radius-xl: 1rem;
+  /* The rounded data end of a chart bar. */
+  --radius-bar: 0.25rem;
 
   /* A soft, low lift for cards. Navy-tinted so it reads as part of the palette. */
   --shadow-soft: 0 1px 2px rgb(17 26 61 / 0.04), 0 4px 16px rgb(17 26 61 / 0.06);
@@ -199,6 +201,9 @@
   --sidebar-border: var(--color-navy-900);
   /* A quiet scrollbar thumb on the navy sidebar: visible, never brighter than the text. */
   --sidebar-scrollbar: var(--color-navy-800);
+  /* Chart bars: one brand hue for every group, and a quiet grey for the unassigned and folded groups. */
+  --chart-bar: var(--color-navy-900);
+  --chart-bar-recessive: var(--color-neutral-400);
 }
 
 .dark {
@@ -242,6 +247,8 @@
   --sidebar-active: var(--color-gold-300);
   --sidebar-border: var(--color-navy-900);
   --sidebar-scrollbar: var(--color-navy-800);
+  --chart-bar: var(--color-gold-300);
+  --chart-bar-recessive: var(--color-neutral-500);
 }
 
 @theme inline {
@@ -282,6 +289,8 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-active: var(--sidebar-active);
   --color-sidebar-border: var(--sidebar-border);
+  --color-chart-bar: var(--chart-bar);
+  --color-chart-bar-recessive: var(--chart-bar-recessive);
 }
 
 @layer base {

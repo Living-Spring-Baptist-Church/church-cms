@@ -1,17 +1,18 @@
-import { LastSundayAttendanceDocument, NewVisitorsThisMonthDocument } from "@lbc/db/dashboard";
+import { LastSundayAttendanceDocument, MemberStatisticsDocument } from "@lbc/db/dashboard";
 import type { Client } from "@urql/core";
 
 import { logger } from "@config/logger";
 import { runQuery } from "@config/graphql-client";
 import type { StaffRoleName } from "@core/auth/roles";
-import { OVERVIEW_CARD_IDS } from "@core/data/overview.data";
+import { MEMBER_GROUP_PAGE_SIZE, OVERVIEW_CARD_IDS } from "@core/data/overview.data";
 import { createAppError, type AppError, type Result } from "@core/errors/app-error";
 import type {
   AttendanceHeadcount,
   LastSundayAttendance,
+  MemberStatistics,
   OverviewData,
 } from "@core/types/overview.types";
-import { isOverviewCardVisible } from "@helpers/overview.utils";
+import { isOverviewCardVisible, toMemberStatistics } from "@helpers/overview.utils";
 
 type AttendanceCountRow = {
   readonly men: number;
@@ -21,7 +22,7 @@ type AttendanceCountRow = {
 } | null;
 
 const ATTENDANCE_FAILURE_LOG = "Could not load last Sunday's attendance";
-const NEW_VISITORS_FAILURE_LOG = "Could not load new visitors this month";
+const MEMBER_STATISTICS_FAILURE_LOG = "Could not load the member statistics";
 
 function logReadFailure(message: string, error: AppError): void {
   logger.error(message, { code: error.code, detail: error.technicalDetail });
@@ -65,21 +66,28 @@ export async function fetchLastSundayAttendance(
   };
 }
 
-/** Reads the count of first visits this month. The database refuses roles that may not see it. */
-export async function fetchNewVisitorsThisMonth(client: Client): Promise<Result<number>> {
-  const result = await runQuery({ client, document: NewVisitorsThisMonthDocument, variables: {} });
+/**
+ * Reads the number cards and the three charts in one request. RLS limits every count to the people the
+ * signed-in user may read, so a role that reads no one gets zeros and empty charts. A missing statistics
+ * row is a server error; a null count or chart inside a returned response reads as zero.
+ */
+export async function fetchMemberStatistics(client: Client): Promise<Result<MemberStatistics>> {
+  const result = await runQuery({
+    client,
+    document: MemberStatisticsDocument,
+    variables: { first: MEMBER_GROUP_PAGE_SIZE },
+  });
   if (!result.ok) {
-    logReadFailure(NEW_VISITORS_FAILURE_LOG, result.error);
+    logReadFailure(MEMBER_STATISTICS_FAILURE_LOG, result.error);
     return result;
   }
-  const visitorCount = result.data.getNewVisitorsThisMonth;
-  if (visitorCount === null) {
-    // A count is never null for a permitted role, so null means the API broke its contract.
-    const error = createAppError("server", "getNewVisitorsThisMonth returned null");
-    logReadFailure(NEW_VISITORS_FAILURE_LOG, error);
+  if (result.data.getMemberStatistics === null) {
+    // The function always returns one row, zeros included, so null means the API broke its contract.
+    const error = createAppError("server", "getMemberStatistics returned null");
+    logReadFailure(MEMBER_STATISTICS_FAILURE_LOG, error);
     return { ok: false, error };
   }
-  return { ok: true, data: visitorCount };
+  return { ok: true, data: toMemberStatistics(result.data) };
 }
 
 export type LoadOverviewOptions = {
@@ -91,11 +99,11 @@ export type LoadOverviewOptions = {
 /** Reads only the cards the roles may see, in parallel. A card the role may not see is never queried. */
 export async function loadOverview(options: LoadOverviewOptions): Promise<OverviewData> {
   const { client, roles, asOf } = options;
+  const canSeeMembers = isOverviewCardVisible(roles, OVERVIEW_CARD_IDS.memberStatistics);
   const canSeeAttendance = isOverviewCardVisible(roles, OVERVIEW_CARD_IDS.lastSundayAttendance);
-  const canSeeNewVisitors = isOverviewCardVisible(roles, OVERVIEW_CARD_IDS.newVisitorsThisMonth);
-  const [lastSundayAttendance, newVisitorsThisMonth] = await Promise.all([
+  const [memberStatistics, lastSundayAttendance] = await Promise.all([
+    canSeeMembers ? fetchMemberStatistics(client) : null,
     canSeeAttendance ? fetchLastSundayAttendance(client, asOf) : null,
-    canSeeNewVisitors ? fetchNewVisitorsThisMonth(client) : null,
   ]);
-  return { lastSundayAttendance, newVisitorsThisMonth };
+  return { memberStatistics, lastSundayAttendance };
 }
