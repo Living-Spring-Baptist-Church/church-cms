@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { chooseSelectOption, openSelectOptions } from "#test/select-field-helpers";
 
@@ -122,6 +122,45 @@ describe("SelectField closed label", () => {
     await user.tab();
 
     expect(handleBlur).toHaveBeenCalled();
+  });
+});
+
+describe("SelectField open list", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("should name the open list after the field's label", async () => {
+    const user = userEvent.setup();
+    render(<SelectField label="Role" options={OPTIONS} />);
+
+    await user.click(screen.getByRole("combobox", { name: "Role" }));
+
+    expect(await screen.findByRole("listbox", { name: "Role" })).toBeInTheDocument();
+  });
+
+  it("should close the list when the browser goes back or forward", async () => {
+    const user = userEvent.setup();
+    render(<SelectField label="Role" options={OPTIONS} />);
+    await user.click(screen.getByRole("combobox", { name: "Role" }));
+    expect(await screen.findByRole("listbox")).toBeInTheDocument();
+
+    act(() => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("should measure the room to keep clear at the bottom of the screen each time it opens", async () => {
+    const user = userEvent.setup();
+    const readStyle = vi.spyOn(window, "getComputedStyle");
+    render(<SelectField label="Role" options={OPTIONS} />);
+    expect(readStyle).not.toHaveBeenCalledWith(document.documentElement);
+
+    await user.click(screen.getByRole("combobox", { name: "Role" }));
+
+    expect(readStyle).toHaveBeenCalledWith(document.documentElement);
   });
 });
 

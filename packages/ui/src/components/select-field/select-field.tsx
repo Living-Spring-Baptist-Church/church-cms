@@ -1,10 +1,11 @@
 "use client";
 
 import { Root } from "@radix-ui/react-select";
-import { useId, useState, type Ref } from "react";
+import { useEffect, useId, useState, type Ref } from "react";
 
 import { describeField, FieldHelp } from "#components/form-field/field-help";
 import { cn } from "#helpers/cn.utils";
+import { readRootLengthInPixels } from "#helpers/css.utils";
 import { Label } from "#primitives/label/label";
 import { SelectContent } from "#primitives/select/select-content";
 import { SelectItem } from "#primitives/select/select-item";
@@ -70,6 +71,40 @@ function initialValue(props: SelectFieldProps): string {
     : PLACEHOLDER_VALUE;
 }
 
+// Room to keep free at the bottom of the screen (the phone tab bar), set by the app's CSS.
+const BOTTOM_CLEARANCE_PROPERTY = "--select-bottom-clearance";
+
+/**
+ * Whether the list is open. It closes on browser Back or Forward, since the page it belonged to
+ * changed, and each time it opens it measures the room to keep clear at the bottom of the screen.
+ */
+function useDropdownOpenState() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [bottomClearance, setBottomClearance] = useState(0);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+    const close = () => {
+      setIsOpen(false);
+    };
+    window.addEventListener("popstate", close);
+    return () => {
+      window.removeEventListener("popstate", close);
+    };
+  }, [isOpen]);
+
+  function changeOpen(shouldOpen: boolean) {
+    if (shouldOpen) {
+      setBottomClearance(readRootLengthInPixels(BOTTOM_CLEARANCE_PROPERTY));
+    }
+    setIsOpen(shouldOpen);
+  }
+
+  return { isOpen, bottomClearance, changeOpen };
+}
+
 /**
  * The text the closed field shows, worked out here rather than by Radix, so the server HTML already
  * has it and the field never changes width on hydration. A value with no matching option shows the
@@ -88,6 +123,7 @@ export function SelectField(props: SelectFieldProps) {
   const { name, value, onChange, onBlur, disabled, required, ref } = props;
   const [ownValue, setOwnValue] = useState(() => initialValue(props));
   const shownValue = value ?? ownValue;
+  const { isOpen, bottomClearance, changeOpen } = useDropdownOpenState();
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   const labelId = `${fieldId}-label`;
@@ -102,6 +138,8 @@ export function SelectField(props: SelectFieldProps) {
       <Root
         name={name}
         value={shownValue}
+        open={isOpen}
+        onOpenChange={changeOpen}
         disabled={disabled}
         required={required}
         onValueChange={(chosenValue) => {
@@ -122,7 +160,7 @@ export function SelectField(props: SelectFieldProps) {
           aria-describedby={ids.describedBy}
           className={cn(layout === "inline" ? "w-auto" : "w-full", className)}
         />
-        <SelectContent>
+        <SelectContent aria-labelledby={labelId} collisionPadding={{ bottom: bottomClearance }}>
           {placeholder === undefined ? null : (
             <SelectItem value={PLACEHOLDER_VALUE} label={placeholder} />
           )}

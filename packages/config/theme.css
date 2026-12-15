@@ -150,6 +150,16 @@
   --transition-duration-sheet-exit: 200ms;
 }
 
+/*
+ * Room an open dropdown keeps free at the bottom of the screen, such as for a fixed tab bar. An app
+ * sets it; registered as a length so the browser hands SelectField a number of pixels.
+ */
+@property --select-bottom-clearance {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 /* Hover styles only for a mouse or trackpad, so a tap on a phone never leaves an item stuck hovered. */
 @custom-variant hover {
   @media (hover: hover) and (pointer: fine) {
