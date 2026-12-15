@@ -951,7 +951,7 @@ input MemberDepartmentsOrderBy {
 }
 
 """
-Dashboard charts (OVR-01): how many non-archived people the signed-in user may read per area, per department (auxiliary) and per gender. A group appears only when it holds at least one readable person; people with no area, no readable department or no gender form the unassigned group of each breakdown. A person in two departments counts in both. Read it through listMemberGroupCounts.
+Dashboard charts (OVR-01): how many non-archived members (active or inactive, the population of totalCount in getMemberStatistics) the signed-in user may read per area, per department (auxiliary) and per gender. A group appears only when it holds at least one readable member; members with no area, no readable department or no gender form the unassigned group of each breakdown. A person in two departments counts in both. Read it through listMemberGroupCounts.
 """
 type MemberGroupCounts implements Node {
   breakdown: MemberBreakdown
@@ -1054,7 +1054,7 @@ input MemberNamesOrderBy {
 }
 
 """
-Dashboard number cards (OVR-01): counts of the non-archived people the signed-in user may read. One row; zeros when the user reads nobody. Read it through getMemberStatistics.
+Dashboard number cards (OVR-01): counts of the non-archived members and visitors the signed-in user may read. One row; zeros when the user reads nobody. Read it through getMemberStatistics.
 """
 type MemberStatistics implements Node {
   activeCount: Int
