@@ -1,0 +1,16 @@
+# MEM-01 (LBC-28): households to choose from on the member form. The address lives on the household.
+query ActiveHouseholds($first: Int!) {
+  householdsCollection(
+    first: $first
+    filter: { archivedAt: { is: NULL } }
+    orderBy: [{ name: AscNullsLast }]
+  ) {
+    edges {
+      node {
+        id
+        name
+        address
+      }
+    }
+  }
+}

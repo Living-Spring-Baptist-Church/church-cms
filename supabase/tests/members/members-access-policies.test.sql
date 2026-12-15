@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(307);
+select plan(309);
 
 -- Fixture: start from an empty congregation and identity model so the demo seed cannot influence the results.
 set local session_replication_role = replica;
@@ -385,7 +385,7 @@ select throws_ok(pg_temp.attempt('super_admin', $$update public.members set stat
 -- Archive: an UPDATE of archived_at that hides the member from the people who read non-archived rows only
 
 select is(
-  pg_temp.run_as('secretary', $$update public.members set archived_at = now() where first_name = 'AdultChoir'$$),
+  pg_temp.run_as('secretary', $$update public.members set archived_at = now(), archive_reason = 'Moved away' where first_name = 'AdultChoir'$$),
   1::bigint,
   'should let the secretary archive an adult'
 );
@@ -395,34 +395,46 @@ select is(pg_temp.seen_as('pastor', 'public.members', 'first_name') like '%Adult
 select is(pg_temp.seen_as('secretary', 'public.members', 'first_name') like '%AdultChoir%', true, 'should keep an archived adult visible to the secretary');
 select is(pg_temp.seen_as('super_admin', 'public.members', 'first_name') like '%AdultChoir%', true, 'should keep an archived member visible to the super admin');
 
+select throws_ok(
+  pg_temp.attempt('secretary', $$update public.members set archived_at = null where first_name = 'AdultChoir'$$),
+  'P0001', 'AUTH_FORBIDDEN',
+  'should refuse the secretary restoring an archived adult (LBC-28: super admin only)'
+);
+
 select is(
-  pg_temp.run_as('secretary', $$update public.members set archived_at = null where first_name = 'AdultChoir'$$),
+  pg_temp.run_as('super_admin', $$update public.members set archived_at = null where first_name = 'AdultChoir'$$),
   1::bigint,
-  'should let the secretary restore an archived adult'
+  'should let the super admin restore an archived adult'
 );
 
 select is(pg_temp.seen_as('head_choir', 'public.members', 'first_name'), 'AdultBoth,AdultChoir', 'should show a restored member to the department head again');
 
 select is(
-  pg_temp.run_as('secretary', $$update public.members set archived_at = now() where first_name = 'MinorChoir'$$),
+  pg_temp.run_as('secretary', $$update public.members set archived_at = now(), archive_reason = 'Moved away' where first_name = 'MinorChoir'$$),
   0::bigint,
   'should not let the secretary archive a minor outside the children''s ministry'
 );
 
 select is(
-  pg_temp.run_as('secretary', $$update public.members set archived_at = now() where first_name = 'MinorChildren'$$),
+  pg_temp.run_as('secretary', $$update public.members set archived_at = now(), archive_reason = 'Moved away' where first_name = 'MinorChildren'$$),
   1::bigint,
   'should let the secretary archive a child of the children''s ministry'
 );
 
-select is(
-  pg_temp.run_as('secretary', $$update public.members set archived_at = null where first_name = 'MinorChildren'$$),
-  1::bigint,
-  'should let the secretary restore a child of the children''s ministry'
+select throws_ok(
+  pg_temp.attempt('secretary', $$update public.members set archived_at = null where first_name = 'MinorChildren'$$),
+  'P0001', 'AUTH_FORBIDDEN',
+  'should refuse the secretary restoring a child of the children''s ministry (LBC-28: super admin only)'
 );
 
 select is(
-  pg_temp.run_as('super_admin', $$update public.members set archived_at = now() where first_name = 'MinorChildren'$$),
+  pg_temp.run_as('super_admin', $$update public.members set archived_at = null where first_name = 'MinorChildren'$$),
+  1::bigint,
+  'should let the super admin restore a child of the children''s ministry'
+);
+
+select is(
+  pg_temp.run_as('super_admin', $$update public.members set archived_at = now(), archive_reason = 'Moved away' where first_name = 'MinorChildren'$$),
   1::bigint,
   'should let the super admin archive a minor'
 );

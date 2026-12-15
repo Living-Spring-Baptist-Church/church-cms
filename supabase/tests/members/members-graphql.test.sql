@@ -237,7 +237,7 @@ $$;
 -- name would make one relationship silently resolve to the wrong table)
 
 select is(pg_temp.type_fields('Members'),
-  '["adultConfirmed", "archivedAt", "area", "areaId", "attendanceCheckinsCollection", "consentRecordedAt", "createdAt", "dateOfBirth", "email", "firstName", "firstVisitOn", "gender", "household", "householdId", "id", "joinedOn", "lastName", "maritalStatus", "memberDepartmentsCollection", "membershipNumber", "nodeId", "phone", "programParticipantsCollection", "smsOptOut", "staffCollection", "status", "updatedAt", "visitorFollowupsCollection"]'::jsonb,
+  '["adultConfirmed", "archivedAt", "archiveReason", "area", "areaId", "attendanceCheckinsCollection", "consentRecordedAt", "createdAt", "dateOfBirth", "email", "firstName", "firstVisitOn", "gender", "household", "householdId", "id", "joinedOn", "lastName", "maritalStatus", "memberDepartmentsCollection", "membershipNumber", "nodeId", "phone", "programParticipantsCollection", "smsOptOut", "staffCollection", "status", "updatedAt", "visitorFollowupsCollection"]'::jsonb,
   'should list exactly these fields on Members');
 select is(pg_temp.type_fields('Households'),
   '["address", "archivedAt", "createdAt", "id", "membersCollection", "name", "nodeId", "updatedAt"]'::jsonb,
@@ -381,7 +381,7 @@ select is(
 );
 
 select is(
-  pg_temp.graphql_as('secretary', $$mutation { updateMembersCollection(set: { archivedAt: "2026-10-01T00:00:00Z" }, filter: { firstName: { eq: "Gql" } }) { affectedCount } }$$) #>> '{data,updateMembersCollection,affectedCount}',
+  pg_temp.graphql_as('secretary', $$mutation { updateMembersCollection(set: { archivedAt: "2026-10-01T00:00:00Z", archiveReason: "Moved away" }, filter: { firstName: { eq: "Gql" } }) { affectedCount } }$$) #>> '{data,updateMembersCollection,affectedCount}',
   '1',
   'should let the secretary archive a member through GraphQL'
 );

@@ -1007,6 +1007,7 @@ Members and visitors in one table (MEM-01, MEM-02). Records of people under the 
 """
 type Members implements Node {
   adultConfirmed: Boolean!
+  archiveReason: String
   archivedAt: Datetime
   area: Areas
   areaId: UUID
@@ -1173,6 +1174,7 @@ input MembersFilter {
   Returns true only if all its inner filters are true, otherwise returns false
   """
   and: [MembersFilter!]
+  archiveReason: StringFilter
   archivedAt: DatetimeFilter
   areaId: UUIDFilter
   consentRecordedAt: DatetimeFilter
@@ -1232,6 +1234,7 @@ type MembersInsertResponse {
 
 input MembersOrderBy {
   adultConfirmed: OrderByDirection
+  archiveReason: OrderByDirection
   archivedAt: OrderByDirection
   areaId: OrderByDirection
   consentRecordedAt: OrderByDirection
@@ -1255,6 +1258,7 @@ input MembersOrderBy {
 
 input MembersUpdateInput {
   adultConfirmed: Boolean
+  archiveReason: String
   archivedAt: Datetime
   areaId: UUID
   consentRecordedAt: Datetime
@@ -1287,7 +1291,9 @@ type Mutation {
   approveContent(pId: UUID!): ContentItems
   approveSermon(pId: UUID!): Sermons
   archiveContent(pId: UUID!): ContentItems
+  archiveMember(pMemberId: UUID!, pReason: String!): Members
   archiveSermon(pId: UUID!): Sermons
+  createMember(pAdultConfirmed: Boolean = false, pAreaId: UUID, pConsentGiven: Boolean!, pDateOfBirth: Date, pEmail: String, pFirstName: String!, pFirstVisitOn: Date, pGender: String, pHouseholdId: UUID, pJoinedOn: Date, pLastName: String!, pMaritalStatus: String, pMembershipNumber: String, pPhone: String, pSmsOptOut: Boolean = false, pStatus: String!): Members
   deactivateStaff(pStaffId: UUID!): Staff
 
   """Deletes zero or more records from the `AttendanceCheckins` collection"""
@@ -1379,9 +1385,11 @@ type Mutation {
   publishSermon(pId: UUID!): Sermons
   recordAttendanceCounts(pChildren: Int!, pMen: Int!, pServiceId: UUID!, pVisitors: Int!, pWomen: Int!): AttendanceCounts
   registerChild(pDateOfBirth: Date, pDepartmentId: UUID!, pFirstName: String!, pGender: String, pHouseholdId: UUID, pLastName: String!): Members
+  restoreMember(pMemberId: UUID!): Members
   returnContentToDraft(pId: UUID!): ContentItems
   returnSermonToDraft(pId: UUID!): Sermons
   revokeRole(pDepartmentId: UUID, pRole: String!, pStaffId: UUID!): StaffRoles
+  setMemberDepartments(pDepartmentIds: [UUID]!, pMemberId: UUID!): Members
   submitContentForReview(pId: UUID!): ContentItems
   submitSermonForReview(pId: UUID!): Sermons
 
@@ -1448,6 +1456,7 @@ type Mutation {
     """
     set: HouseholdsUpdateInput!
   ): HouseholdsUpdateResponse!
+  updateMember(pAdultConfirmed: Boolean = false, pAreaId: UUID, pConsentGiven: Boolean!, pDateOfBirth: Date, pEmail: String, pFirstName: String!, pFirstVisitOn: Date, pGender: String, pHouseholdId: UUID, pJoinedOn: Date, pLastName: String!, pMaritalStatus: String, pMemberId: UUID!, pMembershipNumber: String, pPhone: String, pSmsOptOut: Boolean = false, pStatus: String!): Members
 
   """Updates zero or more records in the `Members` collection"""
   updateMembersCollection(
@@ -1996,6 +2005,35 @@ type Query {
     """Sort order to apply to the collection"""
     orderBy: [HouseholdsOrderBy!]
   ): HouseholdsConnection!
+  listMemberDuplicates(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MembersFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MembersOrderBy!]
+    pDateOfBirth: Date
+    pExcludeMemberId: UUID
+    pFirstName: String
+    pLastName: String
+    pPhone: String
+  ): MembersConnection
   listMembers(
     """Query values in the collection after the provided cursor"""
     after: Cursor
