@@ -9,9 +9,8 @@ export const CHURCH_NAME = "Living Spring Baptist Church";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const MOBILE_PROJECT_NAME = "mobile-375";
 const NOT_AVAILABLE_NOTE = "Not available yet";
-// More than every focusable element before the main navigation (skip link, home link, the header
-// controls, and on phones the page content before the tab bar).
-const MAX_TAB_PRESSES = 10;
+// More than one full pass of the busiest page: /members has about 20 stops before its last page link.
+const MAX_TAB_PRESSES = 30;
 export const GREETING_PATTERN = /^Good (morning|afternoon|evening), \S+$/;
 
 export function isMobileProject(testInfo: TestInfo): boolean {
