@@ -21,6 +21,7 @@ import {
   tabUntilFocused,
 } from "./support/overview-page";
 import { authStatePath } from "./support/seed-staff";
+import { chooseOption } from "./support/select-field";
 import { slowDownNavigations } from "./support/slow-navigation";
 
 // LBC-27 QA round 2: numbered pages under URL tampering, page and size combinations, every role's
@@ -47,7 +48,7 @@ const LAST_ROW_ONLY = shownEntries(
 
 async function expectFirstPageOfTen(page: Page): Promise<void> {
   await expect(resultsStatus(page)).toHaveText(FIRST_PAGE);
-  await expect(pageSizeSelect(page)).toHaveValue(String(PAGE_SIZE));
+  await expect(pageSizeSelect(page)).toHaveText(String(PAGE_SIZE));
   await expect(memberPages(page).getByRole("link", { name: "Page 1" })).toHaveAttribute(
     "aria-current",
     "page",
@@ -119,7 +120,7 @@ test.describe("member list QA pages as secretary", () => {
     ];
     for (const [rawSize, shownSize] of expectedSizes) {
       await openMembers(page, `${MEMBERS_PATH}?size=${rawSize}`);
-      await expect(pageSizeSelect(page)).toHaveValue(String(shownSize));
+      await expect(pageSizeSelect(page)).toHaveText(String(shownSize));
       await expect(resultsStatus(page)).toHaveText(
         shownEntries(1, shownSize, SECRETARY_MEMBER_COUNT),
       );
@@ -156,7 +157,7 @@ test.describe("member list QA pages as secretary", () => {
     await expect(page).toHaveURL(
       `${MEMBERS_PATH}?page=${String(SECRETARY_LAST_PAGE_AT_TWENTY)}&size=${String(MIDDLE_PAGE_SIZE)}`,
     );
-    await page.getByRole("combobox", { name: "Status" }).selectOption({ label: "Active" });
+    await chooseOption(page.getByRole("combobox", { name: "Status" }), "Active");
 
     await expect(page).toHaveURL(`${MEMBERS_PATH}?status=active&size=${String(MIDDLE_PAGE_SIZE)}`);
     await expect(memberPages(page).getByRole("link", { name: "Page 1" })).toHaveAttribute(
@@ -193,7 +194,10 @@ test.describe("member list QA pages as secretary", () => {
     await openMembers(page, `${MEMBERS_PATH}?page=2`);
     await tabUntilFocused(page, pageSizeSelect(page));
     expect(await readFocusRing(pageSizeSelect(page))).not.toBe("none");
+    // The dropdown opens on Enter with the current size highlighted; ArrowDown moves to the next.
+    await page.keyboard.press("Enter");
     await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
 
     await expect(page).toHaveURL(`${MEMBERS_PATH}?size=${String(MIDDLE_PAGE_SIZE)}`);
     await expect(resultsStatus(page)).toHaveText(
