@@ -47,6 +47,7 @@ export {
 } from "#components/pagination/pagination";
 export {
   SelectField,
+  type SelectFieldChangeEvent,
   type SelectFieldProps,
   type SelectOption,
 } from "#components/select-field/select-field";

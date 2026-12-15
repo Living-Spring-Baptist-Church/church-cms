@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import { Alert, Button, SelectField } from "@lbc/ui";
+import { Alert, Button } from "@lbc/ui";
 
 import { DEPARTMENT_SCOPED_ROLE, type StaffRoleName } from "@core/auth/roles";
 import { STAFF_COPY } from "@core/copy/staff.copy";
@@ -16,6 +16,7 @@ import {
 } from "@core/schemas/staff.schema";
 import type { DepartmentOption, StaffRoleActions } from "@core/types/staff.types";
 import { DepartmentSelect } from "@features/settings/components/department-select/department-select";
+import { FormSelectField } from "@features/settings/components/form-select-field/form-select-field";
 
 type AddRoleFormProps = {
   staffId: string;
@@ -30,13 +31,11 @@ type FormOutcome = { readonly isSuccess: boolean; readonly message: string };
 export function AddRoleForm({ staffId, availableRoles, departments, grantRole }: AddRoleFormProps) {
   const [outcome, setOutcome] = useState<FormOutcome | null>(null);
   const [isPending, startTransition] = useTransition();
-  const {
-    register,
-    handleSubmit,
-    control,
-    reset,
-    formState: { errors },
-  } = useForm<StaffRoleChangeInput, unknown, StaffRoleChangeValues>({
+  const { handleSubmit, control, reset } = useForm<
+    StaffRoleChangeInput,
+    unknown,
+    StaffRoleChangeValues
+  >({
     resolver: zodResolver(staffRoleChangeSchema),
     defaultValues: { staffId, departmentId: "" },
   });
@@ -65,19 +64,15 @@ export function AddRoleForm({ staffId, availableRoles, departments, grantRole }:
       noValidate
       className="flex flex-col gap-3"
     >
-      <SelectField
+      <FormSelectField
+        control={control}
+        name="role"
         label={STAFF_COPY.addRole.roleLabel}
         placeholder={STAFF_COPY.addRole.rolePlaceholder}
         options={toRoleOptions(availableRoles)}
-        error={errors.role?.message}
-        {...register("role")}
       />
       {isDepartmentRole ? (
-        <DepartmentSelect
-          departments={departments}
-          error={errors.departmentId?.message}
-          {...register("departmentId")}
-        />
+        <DepartmentSelect departments={departments} control={control} name="departmentId" />
       ) : null}
       <div aria-live="polite">
         {outcome ? (

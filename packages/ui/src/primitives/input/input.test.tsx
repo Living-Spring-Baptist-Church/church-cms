@@ -28,7 +28,7 @@ describe("Input", () => {
 
     const emailInput = screen.getByPlaceholderText("name@example.org");
     expect(emailInput).toHaveAttribute("type", "email");
-    expect(emailInput).toHaveClass("max-w-sm", "border-input");
+    expect(emailInput).toHaveClass("max-w-sm", "border-input-border");
   });
 
   it("should call onChange and show each typed character", async () => {

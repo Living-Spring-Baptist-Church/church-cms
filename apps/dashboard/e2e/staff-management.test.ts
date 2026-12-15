@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { expectNoAxeViolations, hasHorizontalOverflow } from "./support/overview-page";
 import { FAKE_NEW_PASSWORD } from "./support/seed-staff";
+import { chooseOption } from "./support/select-field";
 import {
   countAuditRows,
   fetchInviteEmail,
@@ -135,10 +136,10 @@ test.describe("staff management by the super admin", () => {
 
     await test.step("adds department head only with a department", async () => {
       const card = staffCard(page, inviteeName);
-      await card.getByLabel("Add a role").selectOption({ label: "Department head" });
+      await chooseOption(card.getByLabel("Add a role"), "Department head");
       await card.getByRole("button", { name: "Add role" }).click();
       await expect(card.getByText("Choose the department they lead.")).toBeVisible();
-      await card.getByLabel("Department").selectOption({ label: "Youth" });
+      await chooseOption(card.getByLabel("Department"), "Youth");
       await card.getByRole("button", { name: "Add role" }).click();
       await expect(card.getByText("Department head, Youth")).toBeVisible({ timeout: 30_000 });
       expect(

@@ -32,6 +32,7 @@ import {
   readRoleModules,
 } from "./support/overview-page";
 import { authStatePath } from "./support/seed-staff";
+import { chooseOption } from "./support/select-field";
 
 // LBC-27 (MEM-04, MEM-06): the member list, per role, at 375px and desktop (the two projects).
 
@@ -100,7 +101,7 @@ test.describe("member list as secretary", () => {
     page,
   }, testInfo) => {
     await openMembers(page, `${MEMBERS_PATH}?page=2`);
-    await pageSizeSelect(page).selectOption(String(LARGEST_PAGE_SIZE));
+    await chooseOption(pageSizeSelect(page), String(LARGEST_PAGE_SIZE));
 
     await expect(page).toHaveURL(`${MEMBERS_PATH}?size=${String(LARGEST_PAGE_SIZE)}`);
     await expect(resultsStatus(page)).toHaveText(
@@ -108,17 +109,17 @@ test.describe("member list as secretary", () => {
     );
     expect(await readMemberNames(page, testInfo)).toHaveLength(LARGEST_PAGE_SIZE);
     await page.reload();
-    await expect(pageSizeSelect(page)).toHaveValue(String(LARGEST_PAGE_SIZE));
+    await expect(pageSizeSelect(page)).toHaveText(String(LARGEST_PAGE_SIZE));
 
-    await page.getByRole("combobox", { name: "Status" }).selectOption({ label: "Visitor" });
+    await chooseOption(page.getByRole("combobox", { name: "Status" }), "Visitor");
     await expect(page).toHaveURL(
       `${MEMBERS_PATH}?status=visitor&size=${String(LARGEST_PAGE_SIZE)}`,
     );
 
     await openMembers(page, `${MEMBERS_PATH}?size=500`);
-    await expect(pageSizeSelect(page)).toHaveValue(String(LARGEST_PAGE_SIZE));
+    await expect(pageSizeSelect(page)).toHaveText(String(LARGEST_PAGE_SIZE));
     await openMembers(page, `${MEMBERS_PATH}?size=7`);
-    await expect(pageSizeSelect(page)).toHaveValue(String(PAGE_SIZE));
+    await expect(pageSizeSelect(page)).toHaveText(String(PAGE_SIZE));
     await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE);
   });
 
@@ -173,9 +174,9 @@ test.describe("member list as secretary", () => {
     page,
   }, testInfo) => {
     await openMembers(page);
-    await page.getByRole("combobox", { name: "Status" }).selectOption({ label: "Visitor" });
+    await chooseOption(page.getByRole("combobox", { name: "Status" }), "Visitor");
     await expect(page).toHaveURL(/status=visitor/);
-    await page.getByRole("combobox", { name: "Area" }).selectOption({ label: NORTH_AREA_NAME });
+    await chooseOption(page.getByRole("combobox", { name: "Area" }), NORTH_AREA_NAME);
     await expect(page).toHaveURL(/status=visitor&area=/);
     await expect(resultsStatus(page)).toHaveText(allEntries(NORTH_VISITOR_COUNT));
     const filteredEntries = await memberEntries(page, testInfo).allInnerTexts();
@@ -186,14 +187,14 @@ test.describe("member list as secretary", () => {
     });
 
     await page.reload();
-    await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue("visitor");
+    await expect(page.getByRole("combobox", { name: "Status" })).toHaveText("Visitor");
     await page.goBack();
     await expect(page).toHaveURL(/status=visitor$/);
-    await expect(page.getByRole("combobox", { name: "Area" })).toHaveValue("");
+    await expect(page.getByRole("combobox", { name: "Area" })).toHaveText("All areas");
 
     await page.getByRole("link", { name: "Clear search and filters" }).click();
     await expect(page).toHaveURL(MEMBERS_PATH);
-    await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue("");
+    await expect(page.getByRole("combobox", { name: "Status" })).toHaveText("All statuses");
     await expect(resultsStatus(page)).toHaveText(FIRST_PAGE_OF_EVERYONE);
   });
 
