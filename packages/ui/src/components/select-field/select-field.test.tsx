@@ -139,6 +139,15 @@ describe("SelectField open list", () => {
     expect(await screen.findByRole("listbox", { name: "Role" })).toBeInTheDocument();
   });
 
+  it("should let a long label wrap anywhere on its row, since Radix drops styles on the label text", async () => {
+    const user = userEvent.setup();
+    render(<SelectField label="Role" options={OPTIONS} />);
+
+    await user.click(screen.getByRole("combobox", { name: "Role" }));
+
+    expect(await screen.findByRole("option", { name: "Pastor" })).toHaveClass("wrap-anywhere");
+  });
+
   it("should close the list when the browser goes back or forward", async () => {
     const user = userEvent.setup();
     render(<SelectField label="Role" options={OPTIONS} />);
