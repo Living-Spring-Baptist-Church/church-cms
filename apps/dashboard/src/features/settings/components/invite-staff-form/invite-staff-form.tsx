@@ -93,11 +93,7 @@ export function InviteStaffForm({ departments, inviteStaff }: InviteStaffFormPro
         {...register("roles")}
       />
       {isDepartmentRoleChosen ? (
-        <DepartmentSelect
-          departments={departments}
-          error={errors.departmentId?.message}
-          {...register("departmentId")}
-        />
+        <DepartmentSelect departments={departments} control={control} name="departmentId" />
       ) : null}
       <div aria-live="polite">
         {outcome ? (

@@ -1,3 +1,4 @@
+import { chooseSelectOption } from "@lbc/ui/testing/select-field";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -50,7 +51,7 @@ describe("InviteStaffForm", () => {
     expect(await screen.findByText("Choose the department they lead.")).toBeInTheDocument();
     expect(inviteStaff).not.toHaveBeenCalled();
 
-    await userEvent.selectOptions(screen.getByLabelText("Department"), DEPARTMENT_ID);
+    await chooseSelectOption(userEvent.setup(), screen.getByLabelText("Department"), "Choir");
     await userEvent.click(screen.getByRole("button", { name: "Send invite" }));
 
     expect(inviteStaff).toHaveBeenCalledWith(

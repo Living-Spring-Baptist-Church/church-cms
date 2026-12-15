@@ -256,7 +256,10 @@ test.describe("member list QA break-it as secretary", () => {
     const statusSelect = page.getByRole("combobox", { name: "Status" });
     await tabUntilFocused(page, statusSelect);
     expect(await readFocusRing(statusSelect)).not.toBe("none");
-    await statusSelect.selectOption("active");
+    // Open, type ahead to the choice and take it, all from the keyboard.
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Active");
+    await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/status=active/);
 
     const clearLink = page.getByRole("link", { name: "Clear search and filters" });

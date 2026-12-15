@@ -6,4 +6,11 @@
   html {
     scroll-padding-top: var(--spacing-header);
   }
+
+  /* Below md the phone tab bar is fixed to the bottom: open dropdowns stay above it (or flip up). */
+  :root {
+    @variant max-md {
+      --select-bottom-clearance: calc(var(--spacing-tab-bar) + env(safe-area-inset-bottom, 0px));
+    }
+  }
 }

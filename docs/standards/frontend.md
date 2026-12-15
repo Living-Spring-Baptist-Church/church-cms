@@ -325,6 +325,7 @@ pnpm verify          everything CI runs (see CLAUDE.md §6)
 Record real deviations here as they are discovered, with the majority pattern to follow. Never use a minority pattern as a precedent for new code.
 
 - `Sheet` (`packages/ui/src/primitives/sheet`) is built on the native modal `<dialog>` rather than shadcn's Radix Dialog: the browser gives focus containment, Escape and an inert page with no new dependency, and its enter and exit run as CSS transitions. If the shadcn `dialog` primitive is added later, decide in review whether `Sheet` moves onto it.
+- The Radix Select parts in `packages/ui/src/primitives/select/` (trigger, content, item) are internal: they are not exported from `@lbc/ui`, and apps use them only through `SelectField`. Export them if a second kind of dropdown is ever needed.
 - Node command line scripts under `scripts/` report through `console` (the root ESLint config turns `no-console` off for them), so they are exempt from the logger rule in CLAUDE.md. App and package code still uses the logger.
 
 ---
