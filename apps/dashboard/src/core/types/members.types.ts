@@ -116,6 +116,8 @@ export type MemberProfile = {
   readonly area: AreaOption | null;
   readonly departments: readonly DepartmentOption[];
   readonly recentAttendance: readonly MemberAttendanceEntry[];
+  /** True when one of their departments is a children's ministry (its head may read medical notes). */
+  readonly isInChildrensMinistry: boolean;
 };
 
 /** A record that may be the same person as the one being saved. */

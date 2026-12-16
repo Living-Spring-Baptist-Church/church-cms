@@ -90,3 +90,32 @@ query MemberActivity($memberId: UUID!, $first: Int!, $after: Cursor) {
     }
   }
 }
+
+# The staff account linked to a member (staff.member_id), for the Account tab. Email and last sign in are
+# visible to a super admin only, like the staff directory.
+query MemberStaffAccount($memberId: UUID!) {
+  staffCollection(filter: { memberId: { eq: $memberId } }, first: 1) {
+    edges {
+      node {
+        id
+        fullName
+        isActive
+        email
+        lastSignInAt
+        staffRolesCollection {
+          edges {
+            node {
+              id
+              role
+              departmentId
+              department {
+                id
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,13 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createSessionEdgeFunctionClient, createSessionGraphqlClient } from "./session-client";
+import {
+  createSessionEdgeFunctionClient,
+  createSessionGraphqlClient,
+  createSessionStorageClient,
+} from "./session-client";
 
 const mocks = vi.hoisted(() => ({
   createGraphqlClient: vi.fn(),
   createEdgeFunctionClient: vi.fn(),
+  createStorageClient: vi.fn(),
 }));
 
 vi.mock("@config/graphql-client", () => ({ createGraphqlClient: mocks.createGraphqlClient }));
+vi.mock("@config/storage-client", () => ({ createStorageClient: mocks.createStorageClient }));
 vi.mock("@config/edge-function-client", () => ({
   createEdgeFunctionClient: mocks.createEdgeFunctionClient,
 }));
@@ -48,6 +54,18 @@ describe("createSessionEdgeFunctionClient", () => {
     createSessionEdgeFunctionClient("user-token");
 
     expect(mocks.createEdgeFunctionClient).toHaveBeenCalledWith({
+      supabaseUrl: "http://127.0.0.1:54321",
+      anonKey: "anon-key",
+      accessToken: "user-token",
+    });
+  });
+});
+
+describe("createSessionStorageClient", () => {
+  it("should build a storage client that acts as the signed-in user", () => {
+    createSessionStorageClient("user-token");
+
+    expect(mocks.createStorageClient).toHaveBeenCalledWith({
       supabaseUrl: "http://127.0.0.1:54321",
       anonKey: "anon-key",
       accessToken: "user-token",

@@ -29,6 +29,9 @@ export const ROUTES = {
 /** The last segment of a member's edit page, /members/[id]/edit. */
 export const MEMBER_EDIT_SEGMENT = "edit";
 
+/** The last segment of the page that edits a member's extra profile details, /members/[id]/edit/details. */
+export const MEMBER_DETAILS_SEGMENT = "details";
+
 /** Reachable without a signed-in session. The login page decides what to show itself. */
 export const PUBLIC_ROUTES: readonly string[] = [
   ROUTES.login,

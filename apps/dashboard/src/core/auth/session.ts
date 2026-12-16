@@ -6,8 +6,10 @@ import { createRequestAuth } from "@core/auth/request-context";
 import {
   createSessionEdgeFunctionClient,
   createSessionGraphqlClient,
+  createSessionStorageClient,
 } from "@core/auth/session-client";
 import type { EdgeFunctionClient } from "@config/edge-function-client";
+import type { StorageClient } from "@config/storage-client";
 import { hasAnyRole, hasRole, type StaffRoleName } from "@core/auth/roles";
 import { determineLoginStep } from "@core/auth/login-step";
 import { ROUTES } from "@core/data/routes.data";
@@ -23,6 +25,8 @@ export type StaffSession = {
   readonly client: Client;
   /** Calls edge functions as the signed-in user. Server side only. */
   readonly edgeFunctions: EdgeFunctionClient;
+  /** Reads and writes Storage as the signed-in user. Server side only. */
+  readonly storage: StorageClient;
 };
 
 /**
@@ -59,6 +63,7 @@ export const requireStaff = cache(async (): Promise<StaffSession> => {
     hasVerifiedFactor: state.verifiedFactorId !== null,
     client,
     edgeFunctions: createSessionEdgeFunctionClient(state.accessToken),
+    storage: createSessionStorageClient(state.accessToken),
   };
 });
 

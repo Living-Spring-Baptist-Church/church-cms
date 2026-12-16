@@ -29,6 +29,7 @@ vi.mock("@core/auth/request-context", () => ({
 vi.mock("@core/auth/session-client", () => ({
   createSessionGraphqlClient: () => ({}),
   createSessionEdgeFunctionClient: () => ({}),
+  createSessionStorageClient: () => ({}),
 }));
 vi.mock("@core/services/staff/staff.service", () => ({
   fetchStaffProfile: mocks.fetchStaffProfile,
@@ -151,6 +152,7 @@ describe("requireRole", () => {
 
     expect(session.client).toBeDefined();
     expect(session.edgeFunctions).toBeDefined();
+    expect(session.storage).toBeDefined();
   });
 
   it("should show the not-found page to a role outside the allowed list", async () => {

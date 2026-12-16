@@ -76,4 +76,5 @@ export const STAFF_COPY = {
     roleRequired: "Choose a role.",
     departmentRequired: "Choose the department they lead.",
   },
+  manageInSettings: "Manage in staff settings",
 } as const;
