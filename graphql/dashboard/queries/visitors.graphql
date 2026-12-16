@@ -40,3 +40,28 @@ query VisitorFollowups($first: Int!, $after: Cursor, $filter: VisitorFollowupsFi
 query OverdueVisitorFollowupCount {
   getOverdueVisitorFollowupCount
 }
+
+# MEM-02 (LBC-29): active staff for the follow-up assignee choice; the app keeps those holding a visitor care role.
+# RLS lets a super admin read every staff row and everyone else only their own.
+query VisitorCareStaff($first: Int!) {
+  staffCollection(
+    first: $first
+    filter: { isActive: { eq: true } }
+    orderBy: [{ fullName: AscNullsLast }]
+  ) {
+    edges {
+      node {
+        id
+        fullName
+        staffRolesCollection {
+          edges {
+            node {
+              id
+              role
+            }
+          }
+        }
+      }
+    }
+  }
+}

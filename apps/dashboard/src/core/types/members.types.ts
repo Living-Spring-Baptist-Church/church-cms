@@ -104,6 +104,8 @@ export type MemberProfile = {
   readonly maritalStatus: string | null;
   readonly status: MemberStatus;
   readonly firstVisitOn: string | null;
+  /** How a visitor heard about the church (MEM-02), or null. */
+  readonly howHeard: string | null;
   readonly joinedOn: string | null;
   readonly smsOptOut: boolean;
   readonly consentRecordedAt: string | null;

@@ -49,6 +49,7 @@ export function toMemberProfile(node: MemberProfileNode): MemberProfile {
     maritalStatus: node.maritalStatus,
     status: node.status,
     firstVisitOn: node.firstVisitOn,
+    howHeard: node.howHeard,
     joinedOn: node.joinedOn,
     smsOptOut: node.smsOptOut,
     consentRecordedAt: node.consentRecordedAt,
