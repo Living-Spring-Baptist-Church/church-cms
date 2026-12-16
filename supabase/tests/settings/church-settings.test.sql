@@ -105,9 +105,9 @@ select results_eq(
   $$select label, pg_temp.as_actor(label, 'select count(*) from public.settings where currency is not null')
     from actors where label in ('super_admin', 'pastor', 'treasurer', 'secretary', 'usher', 'department_head', 'content_editor', 'area_leader', 'no_role')
     order by label$$,
-  $$values ('area_leader', '1'), ('content_editor', '1'), ('department_head', '1'), ('no_role', '1'), ('pastor', '1'),
+  $$values ('area_leader', '1'), ('content_editor', '1'), ('department_head', '1'), ('no_role', '0'), ('pastor', '1'),
       ('secretary', '1'), ('super_admin', '1'), ('treasurer', '1'), ('usher', '1')$$,
-  'should let every active staff member with a dashboard session read the settings');
+  'should let every staff role read the settings, and hide them from staff with no role');
 
 select is(pg_temp.as_actor('super_admin', 'select count(*) from public.settings', 'aal1'), '0',
   'should hide the settings from a super admin at aal1');
