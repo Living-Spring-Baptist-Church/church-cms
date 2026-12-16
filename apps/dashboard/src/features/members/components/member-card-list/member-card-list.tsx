@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@lbc/ui";
 
 import { MEMBERS_COPY } from "@core/copy/members.copy";
 import type { MemberListRow } from "@core/types/members.types";
+import { MemberProfileLink } from "@features/members/components/member-profile-link/member-profile-link";
 import { MemberFieldValue } from "@features/members/components/member-field-value/member-field-value";
 import { MemberStatusLabel } from "@features/members/components/member-status-label/member-status-label";
 import { formatAuxiliaries } from "@helpers/members.utils";
@@ -58,7 +59,7 @@ export function MemberCardList({ rows }: MemberCardListProps) {
               <article aria-labelledby={nameId}>
                 <CardHeader className="border-b border-border bg-secondary px-4 py-3">
                   <CardTitle id={nameId} className="text-base break-words">
-                    {row.fullName}
+                    <MemberProfileLink memberId={row.id} fullName={row.fullName} />
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="px-4">

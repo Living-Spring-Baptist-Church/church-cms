@@ -19,6 +19,7 @@ describe("Alert", () => {
     ["destructive", "text-destructive-text"],
     ["info", "bg-info-surface"],
     ["success", "bg-success-surface"],
+    ["warning", "bg-warning-surface"],
   ] as const)("should style the %s variant", (variant, expectedClass) => {
     render(
       <Alert variant={variant} role="status">

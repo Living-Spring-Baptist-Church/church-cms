@@ -51,3 +51,99 @@ query ListMembers(
     }
   }
 }
+
+# MEM-01 (LBC-28): one member for the profile and the edit form. Empty when the caller may not read the member.
+# Recent attendance is the latest per-person check-ins; the household, departments and check-ins follow their own RLS.
+query MemberProfile($id: UUID!, $attendanceFirst: Int!) {
+  membersCollection(filter: { id: { eq: $id } }) {
+    edges {
+      node {
+        id
+        firstName
+        lastName
+        phone
+        email
+        dateOfBirth
+        adultConfirmed
+        gender
+        maritalStatus
+        status
+        firstVisitOn
+        joinedOn
+        smsOptOut
+        consentRecordedAt
+        membershipNumber
+        archivedAt
+        archiveReason
+        household {
+          id
+          name
+          address
+        }
+        area {
+          id
+          name
+        }
+        memberDepartmentsCollection {
+          edges {
+            node {
+              id
+              department {
+                id
+                name
+              }
+            }
+          }
+        }
+        attendanceCheckinsCollection(
+          first: $attendanceFirst
+          orderBy: [{ checkedInAt: DescNullsLast }]
+        ) {
+          edges {
+            node {
+              id
+              checkedInAt
+              service {
+                id
+                name
+                startsAt
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+# MEM-01 (LBC-28): likely duplicates to warn about before saving (same phone, or same full name and date of birth).
+# Only records the caller may read; pass excludeMemberId when editing.
+query MemberDuplicates(
+  $firstName: String
+  $lastName: String
+  $dateOfBirth: Date
+  $phone: String
+  $excludeMemberId: UUID
+  $first: Int!
+) {
+  listMemberDuplicates(
+    pFirstName: $firstName
+    pLastName: $lastName
+    pDateOfBirth: $dateOfBirth
+    pPhone: $phone
+    pExcludeMemberId: $excludeMemberId
+    first: $first
+  ) {
+    edges {
+      node {
+        id
+        firstName
+        lastName
+        phone
+        dateOfBirth
+        status
+        archivedAt
+      }
+    }
+  }
+}

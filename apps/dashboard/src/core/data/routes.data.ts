@@ -25,6 +25,9 @@ export const ROUTES = {
   settingsStaff: "/settings/staff",
 } as const;
 
+/** The last segment of a member's edit page, /members/[id]/edit. */
+export const MEMBER_EDIT_SEGMENT = "edit";
+
 /** Reachable without a signed-in session. The login page decides what to show itself. */
 export const PUBLIC_ROUTES: readonly string[] = [
   ROUTES.login,

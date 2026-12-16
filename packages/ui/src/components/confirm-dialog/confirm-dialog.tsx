@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type SyntheticEvent } from "react";
+import { useEffect, useId, useRef, type ReactNode, type SyntheticEvent } from "react";
 
 import { Alert } from "#primitives/alert/alert";
 import { Button } from "#primitives/button/button";
@@ -18,6 +18,8 @@ export type ConfirmDialogProps = {
   error?: string | null;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Extra content under the description, such as a field the action needs (a reason). */
+  children?: ReactNode;
 };
 
 /**
@@ -35,6 +37,7 @@ export function ConfirmDialog({
   error = null,
   onConfirm,
   onCancel,
+  children,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -76,6 +79,7 @@ export function ConfirmDialog({
         <p id={descriptionId} className="text-sm text-muted-foreground">
           {description}
         </p>
+        {children}
         {error ? (
           <Alert variant="destructive" role="alert">
             {error}

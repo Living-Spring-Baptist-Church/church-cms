@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { formatLongDate, formatMonthYear, formatServiceDateTime, partOfDayAt } from "./date.utils";
+import {
+  formatCalendarDate,
+  formatLongDate,
+  formatMonthYear,
+  formatServiceDateTime,
+  partOfDayAt,
+  toChurchIsoDate,
+} from "./date.utils";
 
 describe("formatServiceDateTime", () => {
   it("should show the weekday, date and time of a Sunday service in church time", () => {
@@ -22,6 +29,20 @@ describe("formatLongDate", () => {
 
     expect(formatted).toContain("Tuesday");
     expect(formatted).toContain("1 December 2026");
+  });
+});
+
+describe("formatCalendarDate", () => {
+  it("should show a birthday as day, month and year without shifting the day", () => {
+    expect(formatCalendarDate("1980-04-12")).toBe("12 April 1980");
+    expect(formatCalendarDate("2026-01-01")).toBe("1 January 2026");
+  });
+});
+
+describe("toChurchIsoDate", () => {
+  it("should give the calendar date in church time as YYYY-MM-DD", () => {
+    expect(toChurchIsoDate(new Date("2026-12-15T23:59:00Z"))).toBe("2026-12-15");
+    expect(toChurchIsoDate(new Date("2027-01-01T00:00:00Z"))).toBe("2027-01-01");
   });
 });
 

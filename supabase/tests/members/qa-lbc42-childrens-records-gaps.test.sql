@@ -268,8 +268,9 @@ select is(
 );
 
 -- Archive and restore of an adult by the secretary
-select is(pg_temp.try_as('secretary', $$update public.members set archived_at = now() where first_name = 'AdultA'$$), 'ok:1', 'should let the secretary archive an adult');
-select is(pg_temp.try_as('secretary', $$update public.members set archived_at = null where first_name = 'AdultA'$$), 'ok:1', 'should let the secretary restore an adult');
+select is(pg_temp.try_as('secretary', $$update public.members set archived_at = now(), archive_reason = 'Moved away' where first_name = 'AdultA'$$), 'ok:1', 'should let the secretary archive an adult');
+select is(pg_temp.try_as('secretary', $$update public.members set archived_at = null where first_name = 'AdultA'$$), 'AUTH_FORBIDDEN', 'should refuse the secretary restoring an adult (LBC-28: super admin only)');
+select is(pg_temp.try_as('super_admin', $$update public.members set archived_at = null where first_name = 'AdultA'$$), 'ok:1', 'should let the super admin restore an adult');
 
 select * from finish();
 

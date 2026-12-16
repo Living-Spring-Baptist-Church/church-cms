@@ -30,6 +30,7 @@ export { TableHead, type TableHeadProps } from "#primitives/table/table-head";
 export { TableHeader, type TableHeaderProps } from "#primitives/table/table-header";
 export { TableRow, type TableRowProps } from "#primitives/table/table-row";
 
+export { CheckboxField, type CheckboxFieldProps } from "#components/checkbox-field/checkbox-field";
 export {
   CheckboxGroupField,
   type CheckboxGroupFieldProps,

@@ -257,8 +257,8 @@ select is(pg_temp.entry_field('61000000-0000-4000-8000-000000000002', 'UPDATE', 
 select is((select old_data ->> 'phone' from audit.log where record_id = '61000000-0000-4000-8000-000000000002' and action = 'UPDATE'), null, 'should keep the old phone in old_data');
 select is((select new_data ->> 'phone' from audit.log where record_id = '61000000-0000-4000-8000-000000000002' and action = 'UPDATE'), '+233200000301', 'should keep the new phone in new_data');
 
-select is(pg_temp.run_as('secretary', $$update public.members set archived_at = now() where first_name = 'AuditArchive'$$), 1::bigint, 'should let the secretary archive a member');
-select is(pg_temp.entry_field('61000000-0000-4000-8000-000000000003', 'UPDATE', 'changed_fields'), '["archived_at", "updated_at"]', 'should record archiving as an UPDATE of archived_at');
+select is(pg_temp.run_as('secretary', $$update public.members set archived_at = now(), archive_reason = 'Moved away' where first_name = 'AuditArchive'$$), 1::bigint, 'should let the secretary archive a member');
+select is(pg_temp.entry_field('61000000-0000-4000-8000-000000000003', 'UPDATE', 'changed_fields'), '["archive_reason", "archived_at", "updated_at"]', 'should record archiving as an UPDATE of archived_at with the reason');
 select is(pg_temp.entries_for('61000000-0000-4000-8000-000000000003', 'DELETE'), 0::bigint, 'should record no DELETE when a member is archived');
 
 select is(pg_temp.run_as('super_admin', $$update public.members set status = 'active' where first_name = 'AuditStatus'$$), 1::bigint, 'should let the super admin change a visitor to a member');

@@ -1,0 +1,107 @@
+# MEM-01 and MEM-05 (LBC-28). Super admin or secretary; RLS and the minors rules run as the caller. Every save needs
+# consentGiven: true. The phone is stored as +233 and 9 digits. updateMember replaces every field: send them all.
+# Departments are saved by setMemberDepartments after createMember or updateMember; refetch the profile afterwards,
+# because a mutation response shows the departments as they were before the call.
+mutation CreateMember(
+  $firstName: String!
+  $lastName: String!
+  $status: String!
+  $consentGiven: Boolean!
+  $phone: String
+  $email: String
+  $dateOfBirth: Date
+  $adultConfirmed: Boolean
+  $gender: String
+  $maritalStatus: String
+  $firstVisitOn: Date
+  $joinedOn: Date
+  $smsOptOut: Boolean
+  $householdId: UUID
+  $areaId: UUID
+  $membershipNumber: String
+) {
+  createMember(
+    pFirstName: $firstName
+    pLastName: $lastName
+    pStatus: $status
+    pConsentGiven: $consentGiven
+    pPhone: $phone
+    pEmail: $email
+    pDateOfBirth: $dateOfBirth
+    pAdultConfirmed: $adultConfirmed
+    pGender: $gender
+    pMaritalStatus: $maritalStatus
+    pFirstVisitOn: $firstVisitOn
+    pJoinedOn: $joinedOn
+    pSmsOptOut: $smsOptOut
+    pHouseholdId: $householdId
+    pAreaId: $areaId
+    pMembershipNumber: $membershipNumber
+  ) {
+    id
+  }
+}
+
+mutation UpdateMember(
+  $memberId: UUID!
+  $firstName: String!
+  $lastName: String!
+  $status: String!
+  $consentGiven: Boolean!
+  $phone: String
+  $email: String
+  $dateOfBirth: Date
+  $adultConfirmed: Boolean
+  $gender: String
+  $maritalStatus: String
+  $firstVisitOn: Date
+  $joinedOn: Date
+  $smsOptOut: Boolean
+  $householdId: UUID
+  $areaId: UUID
+  $membershipNumber: String
+) {
+  updateMember(
+    pMemberId: $memberId
+    pFirstName: $firstName
+    pLastName: $lastName
+    pStatus: $status
+    pConsentGiven: $consentGiven
+    pPhone: $phone
+    pEmail: $email
+    pDateOfBirth: $dateOfBirth
+    pAdultConfirmed: $adultConfirmed
+    pGender: $gender
+    pMaritalStatus: $maritalStatus
+    pFirstVisitOn: $firstVisitOn
+    pJoinedOn: $joinedOn
+    pSmsOptOut: $smsOptOut
+    pHouseholdId: $householdId
+    pAreaId: $areaId
+    pMembershipNumber: $membershipNumber
+  ) {
+    id
+  }
+}
+
+mutation SetMemberDepartments($memberId: UUID!, $departmentIds: [UUID!]!) {
+  setMemberDepartments(pMemberId: $memberId, pDepartmentIds: $departmentIds) {
+    id
+  }
+}
+
+mutation ArchiveMember($memberId: UUID!, $reason: String!) {
+  archiveMember(pMemberId: $memberId, pReason: $reason) {
+    id
+    archivedAt
+    archiveReason
+  }
+}
+
+# Super admin only.
+mutation RestoreMember($memberId: UUID!) {
+  restoreMember(pMemberId: $memberId) {
+    id
+    archivedAt
+  }
+}
