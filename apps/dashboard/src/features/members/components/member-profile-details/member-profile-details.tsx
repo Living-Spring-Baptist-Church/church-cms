@@ -15,6 +15,8 @@ import { formatAuxiliaries } from "@helpers/members.utils";
 
 type MemberProfileDetailsProps = {
   profile: MemberProfile;
+  /** The church time zone for the consent date. */
+  timeZone: string;
 };
 
 function calendarDateOrNull(isoDate: string | null): string | null {
@@ -28,10 +30,12 @@ function describeDateOfBirth(profile: MemberProfile): string | null {
   return calendarDateOrNull(profile.dateOfBirth);
 }
 
-function describePerson(profile: MemberProfile): readonly MemberDetail[] {
+function describePerson(profile: MemberProfile, timeZone: string): readonly MemberDetail[] {
   const { fields, profile: copy } = MEMBERS_COPY;
   const consentRecordedOn =
-    profile.consentRecordedAt === null ? null : formatLongDate(new Date(profile.consentRecordedAt));
+    profile.consentRecordedAt === null
+      ? null
+      : formatLongDate(new Date(profile.consentRecordedAt), timeZone);
   const textDetails: readonly (readonly [string, string, string | null])[] = [
     ["phone", fields.phone, profile.phone],
     ["email", fields.email, profile.email],
@@ -97,9 +101,13 @@ function describeBelonging(profile: MemberProfile): readonly MemberDetail[] {
 }
 
 /** MEM-01 profile: the person's details, then their household (with the address), area and departments. */
-export function MemberProfileDetails({ profile }: MemberProfileDetailsProps) {
+export function MemberProfileDetails({ profile, timeZone }: MemberProfileDetailsProps) {
   const sections = [
-    { id: "details", title: MEMBERS_COPY.profile.details, details: describePerson(profile) },
+    {
+      id: "details",
+      title: MEMBERS_COPY.profile.details,
+      details: describePerson(profile, timeZone),
+    },
     { id: "household", title: MEMBERS_COPY.profile.household, details: describeBelonging(profile) },
   ];
   return (

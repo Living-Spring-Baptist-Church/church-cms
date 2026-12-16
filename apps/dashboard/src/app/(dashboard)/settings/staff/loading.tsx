@@ -8,6 +8,7 @@ const SKELETON_ROW_KEYS = ["first", "second", "third", "fourth"] as const;
 export default function StaffSettingsLoading() {
   return (
     <main id="main-content" className={PAGE_MAIN_CLASS_NAME}>
+      <Skeleton className="h-11 w-64" />
       <div className="flex flex-col gap-4 sm:flex-row sm:justify-between">
         <div className="flex flex-1 flex-col gap-2">
           <Skeleton className="h-8 w-1/3" />

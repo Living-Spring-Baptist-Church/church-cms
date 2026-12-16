@@ -7,7 +7,7 @@ import { MemberProfileDetails } from "./member-profile-details";
 
 describe("MemberProfileDetails", () => {
   it("should show the details and the household with its address, area and departments", () => {
-    render(<MemberProfileDetails profile={buildMemberProfile()} />);
+    render(<MemberProfileDetails timeZone="Africa/Accra" profile={buildMemberProfile()} />);
 
     const details = screen.getByRole("region", { name: "Details" });
     expect(within(details).getByText("+233240000901")).toBeInTheDocument();
@@ -25,6 +25,7 @@ describe("MemberProfileDetails", () => {
   it("should say what is missing in plain words", () => {
     render(
       <MemberProfileDetails
+        timeZone="Africa/Accra"
         profile={buildMemberProfile({
           dateOfBirth: null,
           adultConfirmed: true,

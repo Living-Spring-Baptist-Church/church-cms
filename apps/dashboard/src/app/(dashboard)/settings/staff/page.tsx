@@ -14,7 +14,7 @@ import {
   inviteStaffAction,
   revokeRoleAction,
 } from "@core/services/staff/staff.actions";
-import { InviteStaffDialog, StaffDirectory } from "@features/settings/components";
+import { InviteStaffDialog, SettingsNav, StaffDirectory } from "@features/settings/components";
 
 export const metadata: Metadata = { title: STAFF_COPY.pageTitle };
 
@@ -30,6 +30,7 @@ export default async function StaffSettingsPage() {
   const result = await loadStaffManagement(client);
   return (
     <main id="main-content" className={PAGE_MAIN_CLASS_NAME}>
+      <SettingsNav currentSectionId="staff" />
       <section aria-labelledby="staff-heading" className="flex flex-col gap-6">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-2">

@@ -11,6 +11,7 @@ import { requireRole } from "@core/auth/session";
 import { MEMBERS_COPY } from "@core/copy/members.copy";
 import { PAGE_MAIN_CLASS_NAME } from "@core/data/shell.data";
 import { fetchMemberProfile } from "@core/services/members/member-profile.service";
+import { loadChurchTimeZone } from "@core/services/settings/settings.service";
 import { archiveMemberAction, restoreMemberAction } from "@core/services/members/members.actions";
 import {
   MemberAttendanceList,
@@ -32,7 +33,10 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
   if (!isUuid(id)) {
     notFound();
   }
-  const result = await fetchMemberProfile(client, id);
+  const [result, timeZone] = await Promise.all([
+    fetchMemberProfile(client, id),
+    loadChurchTimeZone(client),
+  ]);
   if (!result.ok) {
     throw new Error(result.error.message);
   }
@@ -50,8 +54,8 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
           archiveMember={archiveMemberAction}
           restoreMember={restoreMemberAction}
         />
-        <MemberProfileDetails profile={member} />
-        <MemberAttendanceList attendance={member.recentAttendance} />
+        <MemberProfileDetails profile={member} timeZone={timeZone} />
+        <MemberAttendanceList attendance={member.recentAttendance} timeZone={timeZone} />
       </section>
     </main>
   );

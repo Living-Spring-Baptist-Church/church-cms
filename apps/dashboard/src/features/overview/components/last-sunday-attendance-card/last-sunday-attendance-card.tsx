@@ -21,18 +21,26 @@ const HEADCOUNT_FIELDS: readonly HeadcountField[] = [
 
 type LastSundayAttendanceCardProps = {
   result: Result<LastSundayAttendance | null>;
+  /** The church time zone the service time is shown in. */
+  timeZone: string;
 };
 
-function ServiceLine({ service }: { readonly service: LastSundayAttendance }) {
+function ServiceLine({
+  service,
+  timeZone,
+}: {
+  readonly service: LastSundayAttendance;
+  readonly timeZone: string;
+}) {
   return (
     <div className="flex flex-col gap-1 text-sm">
       <p className="font-medium text-foreground">{service.serviceName}</p>
-      <p className="text-muted-foreground">{formatServiceDateTime(service.startsAt)}</p>
+      <p className="text-muted-foreground">{formatServiceDateTime(service.startsAt, timeZone)}</p>
     </div>
   );
 }
 
-function AttendanceBody({ result }: LastSundayAttendanceCardProps) {
+function AttendanceBody({ result, timeZone }: LastSundayAttendanceCardProps) {
   if (!result.ok) {
     return <OverviewCardError message={result.error.message} />;
   }
@@ -43,7 +51,7 @@ function AttendanceBody({ result }: LastSundayAttendanceCardProps) {
   if (service.headcount === null) {
     return (
       <div className="flex flex-col gap-3">
-        <ServiceLine service={service} />
+        <ServiceLine service={service} timeZone={timeZone} />
         <EmptyState variant="compact" message={OVERVIEW_COPY.lastSundayAttendance.noCounts} />
       </div>
     );
@@ -51,7 +59,7 @@ function AttendanceBody({ result }: LastSundayAttendanceCardProps) {
   const { headcount } = service;
   return (
     <div className="flex flex-col gap-4">
-      <ServiceLine service={service} />
+      <ServiceLine service={service} timeZone={timeZone} />
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {HEADCOUNT_FIELDS.map((field) => (
           <div key={field.key} className="flex flex-col gap-1">
@@ -65,10 +73,10 @@ function AttendanceBody({ result }: LastSundayAttendanceCardProps) {
 }
 
 /** The headcount of the latest Sunday service (OVR-01). Each state has its own plain message. */
-export function LastSundayAttendanceCard({ result }: LastSundayAttendanceCardProps) {
+export function LastSundayAttendanceCard({ result, timeZone }: LastSundayAttendanceCardProps) {
   return (
     <OverviewCard title={OVERVIEW_COPY.lastSundayAttendance.title}>
-      <AttendanceBody result={result} />
+      <AttendanceBody result={result} timeZone={timeZone} />
     </OverviewCard>
   );
 }
