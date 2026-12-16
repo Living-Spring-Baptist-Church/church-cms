@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatLongDate, formatServiceDateTime, partOfDayAt } from "./date.utils";
+import { formatLongDate, formatMonthYear, formatServiceDateTime, partOfDayAt } from "./date.utils";
 
 describe("formatServiceDateTime", () => {
   it("should show the weekday, date and time of a Sunday service in church time", () => {
@@ -39,5 +39,19 @@ describe("partOfDayAt", () => {
   it("should greet with evening from five until midnight", () => {
     expect(partOfDayAt(new Date("2026-12-01T17:00:00Z"))).toBe("evening");
     expect(partOfDayAt(new Date("2026-12-01T23:59:00Z"))).toBe("evening");
+  });
+});
+
+describe("formatMonthYear", () => {
+  it("should name the month and year of the first day of a month", () => {
+    expect(formatMonthYear("2026-12-01")).toBe("December 2026");
+  });
+
+  it("should keep the calendar month of a date at the turn of the year", () => {
+    expect(formatMonthYear("2027-01-01")).toBe("January 2027");
+  });
+
+  it("should return null for a date that cannot be read", () => {
+    expect(formatMonthYear("not-a-date")).toBeNull();
   });
 });

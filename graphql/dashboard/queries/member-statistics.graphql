@@ -1,0 +1,49 @@
+# OVR-01 (LBC-61): the dashboard number cards and charts for the signed-in user. Every number counts only the
+# non-archived people that user may read (RLS), so it differs by role; a role that reads no members gets zeros and
+# empty charts. A chart group appears only when it holds at least one readable person; isUnassigned marks the
+# people with no area, no readable department or no gender. One page per chart holds up to 100 groups.
+query MemberStatistics($first: Int!) {
+  getMemberStatistics {
+    monthStartsOn
+    totalCount
+    activeCount
+    visitorCount
+    newMemberCount
+    newVisitorCount
+  }
+  areaCounts: listMemberGroupCounts(
+    filter: { breakdown: { eq: area } }
+    first: $first
+    orderBy: [{ memberCount: DescNullsLast }, { groupName: AscNullsLast }]
+  ) {
+    ...MemberGroupCountList
+  }
+  departmentCounts: listMemberGroupCounts(
+    filter: { breakdown: { eq: department } }
+    first: $first
+    orderBy: [{ memberCount: DescNullsLast }, { groupName: AscNullsLast }]
+  ) {
+    ...MemberGroupCountList
+  }
+  genderCounts: listMemberGroupCounts(
+    filter: { breakdown: { eq: gender } }
+    first: $first
+    orderBy: [{ memberCount: DescNullsLast }, { groupName: AscNullsLast }]
+  ) {
+    ...MemberGroupCountList
+  }
+}
+
+fragment MemberGroupCountList on MemberGroupCountsConnection {
+  pageInfo {
+    hasNextPage
+  }
+  edges {
+    node {
+      groupKey
+      groupName
+      isUnassigned
+      memberCount
+    }
+  }
+}
