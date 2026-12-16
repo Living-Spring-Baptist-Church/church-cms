@@ -137,6 +137,7 @@ create table members (
   gender text, marital_status text,
   status member_status not null default 'visitor',
   first_visit_on date, joined_on date,
+  how_heard text,                   -- how a visitor heard about the church, at most 200 characters (MEM-02, LBC-29)
   sms_opt_out boolean not null default false,   -- MSG-04
   consent_recorded_at timestamptz,              -- data protection
   created_at timestamptz not null default now(),
@@ -159,7 +160,7 @@ create table visitor_followups (
   assigned_to uuid references staff(id),
   status text not null default 'pending',  -- pending, contacted, done
   notes text, due_on date
-);
+);  -- assigned_to: active super admin, pastor or secretary only (LBC-29)
 
 create type service_type as enum ('sunday', 'midweek', 'special', 'program');
 
@@ -523,6 +524,14 @@ using (status = 'published' and publish_at <= now()
 - `listMemberDuplicates` warns before saving: same phone in any Ghana form, or same full name (case and spaces ignored) and date of birth. It runs as the caller, so it returns only records the caller may read and never reveals a hidden minor.
 - The address lives on the household: the form picks or creates a household (`householdsCollection`, `insertIntoHouseholdsCollection`) and passes `pHouseholdId`.
 
+**Visitors and follow-ups (MEM-02, LBC-29).** A visitor is a `members` row with status `visitor`, so converting keeps the same record and its history (first visit, follow-ups, attendance).
+
+- `createVisitor` is the quick form: name, phone, first visit day (default today in the church time zone, never in the future) and `how_heard`, with consent. Super admin or secretary, through the same `private.check_member_details` as `createMember`. It registers an adult (`adult_confirmed` true); children are registered with `registerChild`.
+- Follow-ups (owner rule, LBC-29): super admin, pastor and secretary (`private.visitor_care_roles()`, through `private.can_care_for_visitors()`) read, create and update every follow-up of a member they may see (policies `visitor_followups_*_leadership`), so the secretary never touches a minor's outside the children's ministry. A follow-up is assigned only to active staff holding one of those roles (trigger `visitor_followups_guard`, VALIDATION_FAILED), because nobody else may read the visitor's record; therefore there is no separate assignee policy. Every other role and `anon` get nothing; super admin and pastor need aal2. No deletes. `createVisitorFollowup` adds a follow-up for a non-archived visitor only; `updateVisitorFollowup` replaces every field.
+- `convertVisitorToMember` sets status `active` and `joined_on` (default today in the church time zone; not in the future, not before the first visit). Super admin, pastor or secretary, on a non-archived visitor they may see (NOT_FOUND for a hidden or missing record, VALIDATION_FAILED otherwise). The members write policies stay super admin and secretary, so the pastor converts only through this function (`private.convert_visitor`, `security definer`, called after the visibility check as the caller).
+- `getOverdueVisitorFollowupCount` counts follow-ups not done, due before today in the church time zone, for non-archived members, as the caller sees them (zero for other roles). New visitors this month are `newVisitorCount` in `getMemberStatistics`.
+- SQL-standard functions that return a table row return the whole row (`returning members`), never `*`: a begin atomic body expands `*` when created, so adding a column would break it (42P13).
+
 **Dashboard statistics (OVR-01, LBC-61).** The number cards and charts never decide visibility themselves: `member_statistics` and `member_group_counts` are `security_invoker` views and `getMemberStatistics` and `listMemberGroupCounts` are `security invoker` functions, so the members, member departments, areas and departments policies run as the caller and every number equals what that caller could count row by row (a pgTAP oracle proves it per role). Which people count is the owner's decision of 15 Dec 2026: members are active or inactive (`private.counted_member_statuses()`), visitors are counted on their own, and deceased, transferred and archived people are never counted. Super admin and pastor count everyone, the secretary adults and the children of a children's ministry, a department head their own department (and only that department in the department chart), an area leader the adults of their own areas; ushers, the treasurer, the content editor and two-factor roles at aal1 get zeros. pg_graphql exposes a function only when it returns the row type of a table or view it may select, so the views are granted to `authenticated` and also appear as read-only collections; `anon` has no grant on either view, either function or the `member_breakdown` type.
 
 Every policy gets a pgTAP test per role: "an usher cannot read `ledger_entries`", "a department head sees only their department".
@@ -599,6 +608,10 @@ comment on schema public is e'@graphql({"inflect_names": true})';
 | `listMemberDuplicates(pFirstName, pLastName, pDateOfBirth, pPhone, pExcludeMemberId)` | Query | stable `security invoker` function: likely duplicates the caller may read (LBC-28) | MEM-01 |
 | `getMemberStatistics` | Query | stable `security invoker` function over the `security_invoker` view `member_statistics`: one row, counting only non-archived people the caller reads. Members are the people with a status in `private.counted_member_statuses()` (active or inactive; owner, 15 Dec 2026). `totalCount` counts members only, never visitors, deceased or transferred people; `activeCount` the members with status active; `visitorCount` the visitors; `newMemberCount` the members whose `joined_on` is this month; `newVisitorCount` the visitors whose `first_visit_on` is this month; `monthStartsOn` the first day of that month in the church time zone. Zeros for a role that reads no members (LBC-61) | OVR-01 |
 | `listMemberGroupCounts` | Query | stable `security invoker` function over the `security_invoker` view `member_group_counts`: one row per `breakdown` (`area`, `department`, `gender`) and group with `groupKey`, `groupName`, `isUnassigned` and `memberCount`, over the same population as `totalCount` (non-archived active or inactive members), so the area and gender charts add up to it. Filter on `breakdown` for one chart; up to 100 rows per page. A group appears only when it holds at least one readable member; members with no area, no readable department link or no gender form the unassigned group (`groupKey` `unassigned`, `groupName` null). A member in two departments counts in both. Gender is free text, grouped trimmed and in lower case (LBC-61) | OVR-01 |
+| `createVisitor(pFirstName, pLastName, pConsentGiven, pPhone, pFirstVisitOn, pHowHeard)` | Mutation | `security invoker` function: adult visitor from the quick form, consent required; super admin or secretary (LBC-29) | MEM-02 |
+| `convertVisitorToMember(pMemberId, pJoinedOn)` | Mutation | function: visitor to active with a join date, same record; super admin, pastor or secretary (LBC-29) | MEM-02 |
+| `visitorFollowupsCollection`, `createVisitorFollowup(pMemberId, pAssignedTo, pDueOn, pNotes)`, `updateVisitorFollowup(pFollowupId, pStatus, pAssignedTo, pDueOn, pNotes)` | Query, Mutation | `visitor_followups` + RLS and functions; super admin, pastor and secretary only (LBC-29) | MEM-02 |
+| `getOverdueVisitorFollowupCount` | Query | stable `security invoker` function: open follow-ups due before today that the caller sees (LBC-29) | MEM-02, OVR-01 |
 | `registerChild(firstName, lastName, departmentId, ...)` | Mutation | function: creates a child and links the children's ministry department in one step (LBC-42) | MEM-01 |
 | `convertVisitorToMember(memberId)` | Mutation | function | MEM-02 |
 | `recordAttendanceCounts(serviceId, ...)` | Mutation | function (upsert, one per service). An usher may record or change a count only until the end of the seventh day after the service day in the church time zone, first counts included; after that only the secretary or super admin (AUTH_FORBIDDEN, LBC-43) | ATT-02 |

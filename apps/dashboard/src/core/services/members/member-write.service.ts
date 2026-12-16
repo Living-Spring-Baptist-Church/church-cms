@@ -15,7 +15,7 @@ import { toMemberWriteVariables } from "@helpers/member-form.utils";
 type SavedRecord = { readonly id: string } | null;
 
 // Each function returns the row it saved; null would break the API contract.
-function toSavedId(operation: string, record: SavedRecord): Result<string> {
+export function toSavedId(operation: string, record: SavedRecord): Result<string> {
   if (record === null) {
     return { ok: false, error: createAppError("server", `${operation} returned null`) };
   }

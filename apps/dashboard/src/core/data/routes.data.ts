@@ -14,6 +14,7 @@ export const ROUTES = {
   events: "/events",
   programs: "/programs",
   volunteers: "/volunteers",
+  /** Visitor follow-ups (LBC-29). */
   followUps: "/follow-ups",
   finance: "/finance",
   messaging: "/messaging",

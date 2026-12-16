@@ -59,6 +59,12 @@ export const ARCHIVED_MEMBER_ROLES: readonly StaffRoleName[] = [
  */
 export const MEMBER_WRITE_ROLES: readonly StaffRoleName[] = ["super_admin", "secretary"];
 
+/**
+ * MEM-02 (LBC-29): who reads and manages visitor follow-ups and converts a visitor. Matches
+ * private.visitor_care_roles(). Registering a visitor is MEMBER_WRITE_ROLES, like adding a member.
+ */
+export const VISITOR_CARE_ROLES: readonly StaffRoleName[] = ["super_admin", "pastor", "secretary"];
+
 /** The one role that is held for a department, so granting it needs a department. */
 export const DEPARTMENT_SCOPED_ROLE: StaffRoleName = "department_head";
 
