@@ -31,6 +31,8 @@ export { TableCell, type TableCellProps } from "#primitives/table/table-cell";
 export { TableHead, type TableHeadProps } from "#primitives/table/table-head";
 export { TableHeader, type TableHeaderProps } from "#primitives/table/table-header";
 export { TableRow, type TableRowProps } from "#primitives/table/table-row";
+export { Tabs, type TabItem, type TabsProps } from "#primitives/tabs/tabs";
+export { Textarea, type TextareaProps } from "#primitives/textarea/textarea";
 export { Toaster, type ToasterProps } from "#primitives/toast/toaster";
 
 export { CheckboxField, type CheckboxFieldProps } from "#components/checkbox-field/checkbox-field";
@@ -55,3 +57,4 @@ export {
   type SelectFieldProps,
   type SelectOption,
 } from "#components/select-field/select-field";
+export { TextareaField, type TextareaFieldProps } from "#components/textarea-field/textarea-field";
