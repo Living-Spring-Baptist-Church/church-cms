@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import {
+  hasRole,
+  MEMBER_LIST_ROLES,
+  MEMBER_WRITE_ROLES,
+  SUPER_ADMIN_ROLES,
+} from "@core/auth/roles";
+import { requireRole } from "@core/auth/session";
+import { MEMBERS_COPY } from "@core/copy/members.copy";
+import { PAGE_MAIN_CLASS_NAME } from "@core/data/shell.data";
+import { fetchMemberProfile } from "@core/services/members/member-profile.service";
+import { archiveMemberAction, restoreMemberAction } from "@core/services/members/members.actions";
+import {
+  MemberAttendanceList,
+  MemberProfileDetails,
+  MemberProfileHeader,
+} from "@features/members/components";
+import { isUuid } from "@helpers/members.utils";
+
+export const metadata: Metadata = { title: MEMBERS_COPY.profile.pageTitle };
+
+type MemberProfilePageProps = {
+  params: Promise<{ id: string }>;
+};
+
+/** MEM-01: one member's details, household, area, departments and recent attendance. RLS decides who sees whom. */
+export default async function MemberProfilePage({ params }: MemberProfilePageProps) {
+  const { profile: staff, client } = await requireRole(MEMBER_LIST_ROLES);
+  const { id } = await params;
+  if (!isUuid(id)) {
+    notFound();
+  }
+  const result = await fetchMemberProfile(client, id);
+  if (!result.ok) {
+    throw new Error(result.error.message);
+  }
+  const member = result.data;
+  if (member === null) {
+    notFound();
+  }
+  return (
+    <main id="main-content" className={PAGE_MAIN_CLASS_NAME}>
+      <section aria-labelledby="member-heading" className="flex flex-col gap-6">
+        <MemberProfileHeader
+          profile={member}
+          canWrite={hasRole(staff.roles, MEMBER_WRITE_ROLES)}
+          canRestore={hasRole(staff.roles, SUPER_ADMIN_ROLES)}
+          archiveMember={archiveMemberAction}
+          restoreMember={restoreMemberAction}
+        />
+        <MemberProfileDetails profile={member} />
+        <MemberAttendanceList attendance={member.recentAttendance} />
+      </section>
+    </main>
+  );
+}

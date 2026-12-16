@@ -7,6 +7,7 @@ import {
   MEMBER_LIST_PARAMS,
   MEMBER_STATUS_OPTIONS,
   MEMBER_STATUSES,
+  toAreaOptions,
 } from "@core/data/members.data";
 import { toDepartmentOptions } from "@core/data/staff.data";
 import type { MemberFilterOptions, MemberListFilters } from "@core/types/members.types";
@@ -86,11 +87,7 @@ function buildSelectFilters(
       placeholder: copy.allAreas,
       options: isUnavailable
         ? []
-        : withUnlistedChoice(
-            options.areas.map((area) => ({ value: area.id, label: area.name })),
-            filters.areaId,
-            copy.unlistedArea,
-          ),
+        : withUnlistedChoice(toAreaOptions(options.areas), filters.areaId, copy.unlistedArea),
       selected: filters.areaId,
       isDisabled: isUnavailable,
       hint: describeAreaHint(options),

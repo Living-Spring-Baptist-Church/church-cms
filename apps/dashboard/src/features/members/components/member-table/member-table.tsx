@@ -11,6 +11,7 @@ import {
 import { MEMBERS_COPY } from "@core/copy/members.copy";
 import { MEMBER_TABLE_COLUMNS } from "@core/data/members.data";
 import type { MemberListRow } from "@core/types/members.types";
+import { MemberProfileLink } from "@features/members/components/member-profile-link/member-profile-link";
 import { MemberFieldValue } from "@features/members/components/member-field-value/member-field-value";
 import { MemberStatusLabel } from "@features/members/components/member-status-label/member-status-label";
 import { formatAuxiliaries } from "@helpers/members.utils";
@@ -40,7 +41,7 @@ export function MemberTable({ rows }: MemberTableProps) {
         {rows.map((row) => (
           <TableRow key={row.id}>
             <TableHead scope="row" className="h-auto py-3">
-              {row.fullName}
+              <MemberProfileLink memberId={row.id} fullName={row.fullName} />
             </TableHead>
             <TableCell>
               <MemberFieldValue value={row.gender} className="capitalize" />
