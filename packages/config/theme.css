@@ -171,6 +171,9 @@
   }
 }
 
+/* While a modal dialog is open; the page behind it is inert, so its toasts show inside the dialog. */
+@custom-variant modal-open (html:has(dialog:modal) &);
+
 :root {
   --background: #f7f7f7;
   --foreground: var(--color-navy-950);
