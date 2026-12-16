@@ -3047,6 +3047,32 @@ type Query {
     orderBy: [StaffRolesOrderBy!]
   ): StaffRolesConnection!
 
+  """A pagable collection of type `VisitorCareStaff`"""
+  visitorCareStaffCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: VisitorCareStaffFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [VisitorCareStaffOrderBy!]
+  ): VisitorCareStaffConnection!
+
   """Retrieve a record of type `VisitorFollowups` by its primary key"""
   visitorFollowupsByPk(
     """The record's `id` value"""
@@ -3861,9 +3887,54 @@ input UUIDListFilter {
   overlaps: [UUID!]
 }
 
+"""
+Active staff who may be assigned a visitor follow-up (super admin, pastor or secretary), id and name only (MEM-02). Returns nothing to any other role.
+"""
+type VisitorCareStaff implements Node {
+  fullName: String
+  id: UUID
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+}
+
+type VisitorCareStaffConnection {
+  edges: [VisitorCareStaffEdge!]!
+  pageInfo: PageInfo!
+}
+
+type VisitorCareStaffEdge {
+  cursor: String!
+  node: VisitorCareStaff!
+}
+
+input VisitorCareStaffFilter {
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [VisitorCareStaffFilter!]
+  fullName: StringFilter
+  id: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: VisitorCareStaffFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [VisitorCareStaffFilter!]
+}
+
+input VisitorCareStaffOrderBy {
+  fullName: OrderByDirection
+  id: OrderByDirection
+}
+
 type VisitorFollowups implements Node {
   assignedStaff: Staff
   assignedTo: UUID
+  assigneeName: String
   createdAt: Datetime!
   dueOn: Date
   id: UUID!

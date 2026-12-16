@@ -211,12 +211,12 @@ begin atomic
   select private.check_member_details(p_first_name, p_last_name, p_status, p_consent_given, p_phone, p_email, p_date_of_birth);
   select private.check_new_member_age(p_date_of_birth, p_adult_confirmed);
   insert into public.members (
-    first_name, last_name, status, consent_recorded_at, phone, email, date_of_birth, adult_confirmed, gender,
+    first_name, last_name, status, consent_recorded_at, phone, email, date_of_birth, adult_confirmed, "gender",
     marital_status, first_visit_on, joined_on, sms_opt_out, household_id, area_id, membership_number
   )
   values (
     btrim(p_first_name), btrim(p_last_name), p_status::public.member_status, now(), private.normalise_phone(p_phone),
-    nullif(btrim(p_email), ''), p_date_of_birth, coalesce(p_adult_confirmed, false), nullif(btrim(p_gender), ''),
+    nullif(btrim(p_email), ''), p_date_of_birth, coalesce(p_adult_confirmed, false), nullif(btrim("p_gender"), ''),
     nullif(btrim(p_marital_status), ''), p_first_visit_on, p_joined_on, coalesce(p_sms_opt_out, false),
     p_household_id, p_area_id, p_membership_number
   )
@@ -260,7 +260,7 @@ begin atomic
     email = nullif(btrim(p_email), ''),
     date_of_birth = p_date_of_birth,
     adult_confirmed = coalesce(p_adult_confirmed, false),
-    gender = nullif(btrim(p_gender), ''),
+    "gender" = nullif(btrim("p_gender"), ''),
     marital_status = nullif(btrim(p_marital_status), ''),
     first_visit_on = p_first_visit_on,
     joined_on = p_joined_on,

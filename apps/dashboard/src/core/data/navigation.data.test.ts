@@ -4,7 +4,7 @@ import { filterByRoles, type StaffRoleName } from "@core/auth/roles";
 
 import { NAVIGATION_MODULES } from "./navigation.data";
 
-const LBC_53_MODULE_IDS = ["groups", "check-in", "events", "volunteers", "follow-ups", "forms"];
+const LBC_53_MODULE_IDS = ["groups", "check-in", "events", "volunteers", "forms"];
 
 function moduleIdsFor(roles: readonly StaffRoleName[]): readonly string[] {
   return filterByRoles(NAVIGATION_MODULES, roles).map((module) => module.id);
@@ -40,11 +40,19 @@ describe("NAVIGATION_MODULES", () => {
     expect(new Set(icons).size).toBe(icons.length);
   });
 
-  it("should keep the six new LBC-53 modules unavailable, so none of them is a link yet", () => {
+  it("should keep the five unbuilt LBC-53 modules unavailable, so none of them is a link yet", () => {
     const newModules = NAVIGATION_MODULES.filter((module) => LBC_53_MODULE_IDS.includes(module.id));
 
     expect(newModules).toHaveLength(LBC_53_MODULE_IDS.length);
     expect(newModules.every((module) => !module.isAvailable)).toBe(true);
+  });
+
+  it("should make follow-ups a link for visitor care roles only (LBC-29)", () => {
+    const followUps = NAVIGATION_MODULES.find((module) => module.id === "follow-ups");
+
+    expect(followUps?.isAvailable).toBe(true);
+    expect(moduleIdsFor(["department_head"])).not.toContain("follow-ups");
+    expect(moduleIdsFor(["pastor"])).toContain("follow-ups");
   });
 
   it("should make the members module a link now that the member list is built", () => {

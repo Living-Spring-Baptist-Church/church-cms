@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Alert, Button, Icon } from "@lbc/ui";
 
@@ -21,6 +22,8 @@ type MemberProfileHeaderProps = {
   canRestore: boolean;
   archiveMember: ArchiveMemberAction;
   restoreMember: RestoreMemberAction;
+  /** Actions from other features that the caller has already checked by role, such as Convert to member. */
+  extraActions?: ReactNode;
 };
 
 /** The member's name with the write actions their role allows, and a notice when the record is archived. */
@@ -30,9 +33,11 @@ export function MemberProfileHeader({
   canRestore,
   archiveMember,
   restoreMember,
+  extraActions,
 }: MemberProfileHeaderProps) {
   const copy = MEMBERS_COPY.profile;
   const showsWriteActions = canWrite && !profile.isArchived;
+  const hasExtraActions = extraActions !== undefined && extraActions !== null;
   return (
     <header className="flex flex-col gap-4">
       <Link
@@ -46,16 +51,21 @@ export function MemberProfileHeader({
         <h1 id="member-heading" className="text-2xl font-semibold break-words text-primary">
           {profile.fullName}
         </h1>
-        {showsWriteActions ? (
+        {showsWriteActions || hasExtraActions ? (
           <div className="flex flex-wrap gap-3">
-            <Button asChild>
-              <Link href={buildMemberEditHref(profile.id)}>{copy.edit}</Link>
-            </Button>
-            <ArchiveMemberButton
-              memberId={profile.id}
-              fullName={profile.fullName}
-              archiveMember={archiveMember}
-            />
+            {showsWriteActions ? (
+              <>
+                <Button asChild>
+                  <Link href={buildMemberEditHref(profile.id)}>{copy.edit}</Link>
+                </Button>
+                <ArchiveMemberButton
+                  memberId={profile.id}
+                  fullName={profile.fullName}
+                  archiveMember={archiveMember}
+                />
+              </>
+            ) : null}
+            {extraActions}
           </div>
         ) : null}
       </div>
@@ -68,7 +78,11 @@ export function MemberProfileHeader({
         </Alert>
       ) : null}
       {profile.isArchived && canRestore ? (
-        <RestoreMemberButton memberId={profile.id} restoreMember={restoreMember} />
+        <RestoreMemberButton
+          memberId={profile.id}
+          fullName={profile.fullName}
+          restoreMember={restoreMember}
+        />
       ) : null}
     </header>
   );

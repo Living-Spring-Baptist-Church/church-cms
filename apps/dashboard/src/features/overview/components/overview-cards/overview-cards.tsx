@@ -4,6 +4,7 @@ import { OVERVIEW_COPY } from "@core/copy/overview.copy";
 import type { OverviewData } from "@core/types/overview.types";
 import { LastSundayAttendanceCard } from "@features/overview/components/last-sunday-attendance-card/last-sunday-attendance-card";
 import { MemberStatistics } from "@features/overview/components/member-statistics/member-statistics";
+import { OverdueFollowUpsCard } from "@features/overview/components/overdue-follow-ups-card/overdue-follow-ups-card";
 
 type OverviewCardsProps = {
   overview: OverviewData;
@@ -14,20 +15,28 @@ type OverviewCardsProps = {
  * attendance. A null part was never read, so it is not rendered.
  */
 export function OverviewCards({ overview }: OverviewCardsProps) {
-  const { memberStatistics, lastSundayAttendance } = overview;
-  if (memberStatistics === null && lastSundayAttendance === null) {
+  const { memberStatistics, lastSundayAttendance, overdueFollowUps } = overview;
+  if (memberStatistics === null && lastSundayAttendance === null && overdueFollowUps === null) {
     return <EmptyState message={OVERVIEW_COPY.noCards} />;
   }
+  const hasSideCards = lastSundayAttendance !== null || overdueFollowUps !== null;
   return (
     <>
       {memberStatistics === null ? null : <MemberStatistics result={memberStatistics} />}
-      {lastSundayAttendance === null ? null : (
+      {hasSideCards ? (
         <ul className="grid gap-6 lg:grid-cols-2">
-          <li>
-            <LastSundayAttendanceCard result={lastSundayAttendance} />
-          </li>
+          {lastSundayAttendance === null ? null : (
+            <li>
+              <LastSundayAttendanceCard result={lastSundayAttendance} />
+            </li>
+          )}
+          {overdueFollowUps === null ? null : (
+            <li>
+              <OverdueFollowUpsCard result={overdueFollowUps} />
+            </li>
+          )}
         </ul>
-      )}
+      ) : null}
     </>
   );
 }

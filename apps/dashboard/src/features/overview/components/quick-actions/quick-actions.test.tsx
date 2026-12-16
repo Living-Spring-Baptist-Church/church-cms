@@ -44,4 +44,11 @@ describe("QuickActions", () => {
 
     expect(screen.queryByRole("heading", { name: "Quick actions" })).not.toBeInTheDocument();
   });
+
+  it("should show a dialog action after the links, even when the role has no link action", () => {
+    render(<QuickActions actions={[]} dialogAction={<button type="button">New visitor</button>} />);
+
+    expect(screen.getByRole("heading", { name: "Quick actions" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "New visitor" })).toBeInTheDocument();
+  });
 });

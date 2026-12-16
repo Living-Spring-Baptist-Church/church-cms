@@ -26,6 +26,18 @@ export function formatLongDate(moment: Date): string {
   }).format(moment);
 }
 
+/** Formats an ISO timestamp as, for example, "1 Dec 2026, 09:00" in church time. */
+export function formatShortDateTime(isoTimestamp: string): string {
+  return new Intl.DateTimeFormat(CHURCH_LOCALE, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: CHURCH_TIME_ZONE,
+  }).format(new Date(isoTimestamp));
+}
+
 // A calendar date (a birthday, a join date) has no time of day, so it is read and shown in UTC and never shifts.
 const CALENDAR_DATE_TIME_ZONE = "UTC";
 // en-CA formats a date as YYYY-MM-DD, the form a date input and the API use.

@@ -9,7 +9,8 @@
     "./assets/brand/*": "./assets/brand/*",
     "./testing/dialog-polyfill": "./src/test/dialog-polyfill.ts",
     "./testing/radix-polyfill": "./src/test/radix-polyfill.ts",
-    "./testing/select-field": "./src/test/select-field-helpers.ts"
+    "./testing/select-field": "./src/test/select-field-helpers.ts",
+    "./testing/toasts": "./src/test/toasts.ts"
   },
   "imports": {
     "#helpers/*": "./src/helpers/*.ts",

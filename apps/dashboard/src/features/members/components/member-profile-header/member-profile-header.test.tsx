@@ -1,9 +1,10 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ArchiveMemberAction, RestoreMemberAction } from "@core/types/members.types";
 import { buildMemberProfile, FAKE_MEMBER_ID } from "@test/member-profile-fakes";
+import { renderWithToaster } from "@test/render-with-toaster";
 
 import { MemberProfileHeader } from "./member-profile-header";
 
@@ -20,7 +21,7 @@ function renderHeader({
   canRestore = false,
   restoreMember = vi.fn<RestoreMemberAction>(),
 }: HeaderOptions = {}) {
-  render(
+  renderWithToaster(
     <MemberProfileHeader
       profile={buildMemberProfile({ isArchived, archiveReason: isArchived ? "Moved away" : null })}
       canWrite={canWrite}
@@ -54,6 +55,22 @@ describe("MemberProfileHeader", () => {
     expect(screen.queryByRole("button", { name: "Archive" })).not.toBeInTheDocument();
   });
 
+  it("should show actions from other features to a read-only role, such as Convert for a pastor", () => {
+    renderWithToaster(
+      <MemberProfileHeader
+        profile={buildMemberProfile({ status: "visitor" })}
+        canWrite={false}
+        canRestore={false}
+        archiveMember={vi.fn<ArchiveMemberAction>()}
+        restoreMember={vi.fn<RestoreMemberAction>()}
+        extraActions={<button type="button">Convert to member</button>}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Convert to member" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+  });
+
   it("should show the archive reason and no Restore for a secretary", () => {
     renderHeader({ isArchived: true });
 
@@ -61,6 +78,20 @@ describe("MemberProfileHeader", () => {
     expect(screen.getByText("Reason: Moved away")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Restore" })).not.toBeInTheDocument();
+  });
+
+  it("should restore for a super admin and confirm it in a toast", async () => {
+    const restoreMember = vi.fn<RestoreMemberAction>().mockResolvedValue({
+      ok: true,
+      data: undefined,
+    });
+    renderHeader({ isArchived: true, canRestore: true, restoreMember });
+
+    await userEvent.click(screen.getByRole("button", { name: "Restore" }));
+
+    expect(
+      await screen.findByText(`${buildMemberProfile().fullName} restored`),
+    ).toBeInTheDocument();
   });
 
   it("should let a super admin restore, and show a refusal plainly", async () => {

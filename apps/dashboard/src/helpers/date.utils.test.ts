@@ -5,6 +5,7 @@ import {
   formatLongDate,
   formatMonthYear,
   formatServiceDateTime,
+  formatShortDateTime,
   partOfDayAt,
   toChurchIsoDate,
 } from "./date.utils";
@@ -74,5 +75,14 @@ describe("formatMonthYear", () => {
 
   it("should return null for a date that cannot be read", () => {
     expect(formatMonthYear("not-a-date")).toBeNull();
+  });
+});
+
+describe("formatShortDateTime", () => {
+  it("should show a short date and the time in church time", () => {
+    const formatted = formatShortDateTime("2026-12-01T09:30:00Z");
+
+    expect(formatted).toContain("1 Dec 2026");
+    expect(formatted).toContain("09:30");
   });
 });

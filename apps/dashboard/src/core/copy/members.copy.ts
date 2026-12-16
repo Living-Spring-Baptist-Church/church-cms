@@ -35,6 +35,7 @@ const MEMBER_FIELD_LABELS = {
   membershipNumber: "Membership no.",
   departments: "Departments",
   firstVisitOn: "First visit",
+  howHeard: "How they heard about us",
   joinedOn: "Join date",
   status: "Status",
   sms: "SMS messages",
@@ -134,6 +135,7 @@ export const MEMBERS_COPY = {
     submitting: "Saving",
     saveAnyway: "Save anyway",
     cancel: "Cancel",
+    saved: (fullName: string) => `${fullName} saved`,
     departmentsNotSaved: (reason: string) =>
       `The details were saved, but the departments were not. ${reason}`,
   },
@@ -174,10 +176,12 @@ export const MEMBERS_COPY = {
     confirm: "Archive",
     confirming: "Archiving",
     cancel: "Cancel",
+    archived: (fullName: string) => `${fullName} archived`,
   },
   restore: {
     open: "Restore",
     restoring: "Restoring",
+    restored: (fullName: string) => `${fullName} restored`,
   },
   validation: {
     firstNameRequired: "Enter their first name.",

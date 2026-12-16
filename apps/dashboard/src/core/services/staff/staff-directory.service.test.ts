@@ -52,6 +52,7 @@ const EXPECTED_MEMBER = {
   fullName: "Demo Admin",
   email: "admin@demo.church",
   status: "active",
+  lastSignInAt: "2026-11-01T08:00:00Z",
   roles: [{ id: "r1", role: "super_admin", departmentId: null, departmentName: null }],
 };
 

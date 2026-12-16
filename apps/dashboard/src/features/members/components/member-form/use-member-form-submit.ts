@@ -3,10 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { showToast } from "@lbc/ui";
+
 import { MEMBERS_COPY } from "@core/copy/members.copy";
 import type { MemberFormValues } from "@core/schemas/members.schema";
 import type { MemberDuplicate, MemberFormActions } from "@core/types/members.types";
 import { toDuplicateCheck, toDuplicateCheckKey } from "@helpers/member-form.utils";
+import { fullNameOf } from "@helpers/member-profile.utils";
 import { buildMemberProfileHref } from "@helpers/members.utils";
 
 type DuplicateWarning = {
@@ -51,6 +54,7 @@ export function useMemberFormSubmit({ initialMemberId, actions }: MemberFormSubm
       }
       const { memberId: savedMemberId, departmentsError } = result.data;
       if (departmentsError === null) {
+        showToast(MEMBERS_COPY.form.saved(fullNameOf(values)));
         router.push(buildMemberProfileHref(savedMemberId));
         return;
       }

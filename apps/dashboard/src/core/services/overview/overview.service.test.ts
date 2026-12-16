@@ -1,4 +1,8 @@
-import { LastSundayAttendanceDocument, MemberStatisticsDocument } from "@lbc/db/dashboard";
+import {
+  LastSundayAttendanceDocument,
+  MemberStatisticsDocument,
+  OverdueVisitorFollowupCountDocument,
+} from "@lbc/db/dashboard";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { StaffRoleName } from "@core/auth/roles";
@@ -210,6 +214,9 @@ function answerEachDocument(): void {
     if (document === MemberStatisticsDocument) {
       return Promise.resolve({ ok: true, data: STATISTICS_DATA });
     }
+    if (document === OverdueVisitorFollowupCountDocument) {
+      return Promise.resolve({ ok: true, data: { getOverdueVisitorFollowupCount: 4 } });
+    }
     return Promise.resolve({ ok: true, data: serviceEdges(RECORDED_COUNTS) });
   });
 }
@@ -230,16 +237,17 @@ describe("loadOverview", () => {
   });
 
   it.each<StaffRoleName>(["super_admin", "pastor", "secretary"])(
-    "should read the member statistics and attendance for %s",
+    "should read the member statistics, attendance and overdue follow-ups for %s",
     async (role) => {
       answerEachDocument();
 
       const overview = await loadOverview({ client: CLIENT, roles: [role], asOf: AS_OF });
 
-      expect(queriedDocuments()).toHaveLength(2);
+      expect(queriedDocuments()).toHaveLength(3);
       expect(queriedDocuments()).toContain(MemberStatisticsDocument);
       expect(overview.memberStatistics).toMatchObject({ ok: true });
       expect(overview.lastSundayAttendance).toMatchObject({ ok: true });
+      expect(overview.overdueFollowUps).toEqual({ ok: true, data: 4 });
     },
   );
 
@@ -261,17 +269,21 @@ describe("loadOverview", () => {
       const overview = await loadOverview({ client: CLIENT, roles: [role], asOf: AS_OF });
 
       expect(mocks.runQuery).not.toHaveBeenCalled();
-      expect(overview).toEqual({ memberStatistics: null, lastSundayAttendance: null });
+      expect(overview).toEqual({
+        memberStatistics: null,
+        lastSundayAttendance: null,
+        overdueFollowUps: null,
+      });
     },
   );
 
-  it("should start both reads before either finishes", async () => {
+  it("should start every read before any finishes", async () => {
     mocks.runQuery.mockReturnValue(new Promise(() => undefined));
 
     void loadOverview({ client: CLIENT, roles: ["pastor"], asOf: AS_OF });
     await Promise.resolve();
 
-    expect(mocks.runQuery).toHaveBeenCalledTimes(2);
+    expect(mocks.runQuery).toHaveBeenCalledTimes(3);
   });
 
   it("should still return attendance when the member statistics read fails", async () => {

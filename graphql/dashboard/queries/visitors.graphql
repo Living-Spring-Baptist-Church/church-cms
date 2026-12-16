@@ -19,10 +19,7 @@ query VisitorFollowups($first: Int!, $after: Cursor, $filter: VisitorFollowupsFi
         dueOn
         notes
         assignedTo
-        assignedStaff {
-          id
-          fullName
-        }
+        assigneeName
         member {
           id
           firstName
@@ -39,4 +36,16 @@ query VisitorFollowups($first: Int!, $after: Cursor, $filter: VisitorFollowupsFi
 
 query OverdueVisitorFollowupCount {
   getOverdueVisitorFollowupCount
+}
+
+# MEM-02 (LBC-29): active staff who may be assigned a follow-up, id and name only. Empty for other roles.
+query VisitorCareStaff($first: Int!) {
+  visitorCareStaffCollection(first: $first, orderBy: [{ fullName: AscNullsLast }]) {
+    edges {
+      node {
+        id
+        fullName
+      }
+    }
+  }
 }
