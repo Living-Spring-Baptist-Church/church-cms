@@ -2571,6 +2571,12 @@ type Query {
     orderBy: [StaffRolesOrderBy!]
   ): StaffRolesConnection!
 
+  """Retrieve a record of type `VisitorCareStaff` by its primary key"""
+  visitorCareStaffByPk(
+    """The record's `id` value"""
+    id: UUID!
+  ): VisitorCareStaff
+
   """A pagable collection of type `VisitorCareStaff`"""
   visitorCareStaffCollection(
     """Query values in the collection after the provided cursor"""
