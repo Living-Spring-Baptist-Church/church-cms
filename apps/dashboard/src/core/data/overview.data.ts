@@ -67,7 +67,7 @@ export const QUICK_ACTIONS: readonly RoleGatedLink[] = [
     id: "addMember",
     label: OVERVIEW_COPY.quickActions.addMember,
     href: ROUTES.membersNew,
-    isAvailable: false,
+    isAvailable: true,
     allowedRoles: ["super_admin", "secretary"],
   },
 ];

@@ -2,7 +2,12 @@ import type { BadgeVariant, SelectOption } from "@lbc/ui";
 import type { MemberStatus } from "@lbc/db/dashboard";
 
 import { MEMBERS_COPY } from "@core/copy/members.copy";
-import type { MemberListFilters, MemberPageSize } from "@core/types/members.types";
+import type {
+  AreaOption,
+  HouseholdOption,
+  MemberListFilters,
+  MemberPageSize,
+} from "@core/types/members.types";
 
 const SMALL_MEMBER_PAGE_SIZE = 10;
 const MEDIUM_MEMBER_PAGE_SIZE = 20;
@@ -59,13 +64,13 @@ export const EMPTY_MEMBER_LIST_FILTERS: MemberListFilters = {
 };
 
 /** Every member status, in the order the status filter offers them. */
-export const MEMBER_STATUSES: readonly MemberStatus[] = [
+export const MEMBER_STATUSES = [
   "active",
   "visitor",
   "inactive",
   "transferred",
   "deceased",
-];
+] as const satisfies readonly MemberStatus[];
 
 export const MEMBER_STATUS_OPTIONS: readonly SelectOption[] = MEMBER_STATUSES.map((status) => ({
   value: status,
@@ -98,3 +103,45 @@ export const MEMBER_TABLE_COLUMNS: readonly MemberTableColumn[] = [
   { id: "area", label: MEMBERS_COPY.columns.area },
   { id: "status", label: MEMBERS_COPY.columns.status },
 ];
+
+/** The status a new record starts with on the form. */
+export const DEFAULT_NEW_MEMBER_STATUS: MemberStatus = "active";
+
+/** Gender and marital status are free text in the database; the form offers the usual answers. */
+export const MEMBER_GENDER_OPTIONS: readonly SelectOption[] = Object.entries(
+  MEMBERS_COPY.genderLabels,
+).map(([gender, label]) => ({ value: gender, label }));
+
+export const MEMBER_MARITAL_STATUS_OPTIONS: readonly SelectOption[] = Object.entries(
+  MEMBERS_COPY.maritalStatusLabels,
+).map(([maritalStatus, label]) => ({ value: maritalStatus, label }));
+
+/** Matches private.max_name_length() in the database. */
+export const MEMBER_NAME_MAX_LENGTH = 200;
+export const MEMBER_EMAIL_MAX_LENGTH = 254;
+/** Matches private.membership_number_max_length() and private.is_valid_membership_number(). */
+export const MEMBERSHIP_NUMBER_MAX_LENGTH = 20;
+export const MEMBERSHIP_NUMBER_PATTERN = /^[A-Za-z0-9/-]+$/;
+/** Matches private.member_archive_reason_max_length(). */
+export const MEMBER_ARCHIVE_REASON_MAX_LENGTH = 500;
+
+/** Check-ins shown on the profile, newest first. */
+export const MEMBER_PROFILE_ATTENDANCE_COUNT = 10;
+/** pg_graphql's maximum rows a page; the household picker reads one page. */
+export const HOUSEHOLD_OPTIONS_PAGE_SIZE = 30;
+/** Likely duplicates listed before saving: a handful is enough to recognise the person. */
+export const MEMBER_DUPLICATES_LIMIT = 5;
+
+export function toAreaOptions(areas: readonly AreaOption[]): readonly SelectOption[] {
+  return areas.map((area) => ({ value: area.id, label: area.name }));
+}
+
+/** The household's name with its address, so two households of the same name can be told apart. */
+export function toHouseholdOptions(
+  households: readonly HouseholdOption[],
+): readonly SelectOption[] {
+  return households.map((household) => ({
+    value: household.id,
+    label: household.address === null ? household.name : `${household.name}, ${household.address}`,
+  }));
+}

@@ -26,6 +26,31 @@ export function formatLongDate(moment: Date): string {
   }).format(moment);
 }
 
+// A calendar date (a birthday, a join date) has no time of day, so it is read and shown in UTC and never shifts.
+const CALENDAR_DATE_TIME_ZONE = "UTC";
+// en-CA formats a date as YYYY-MM-DD, the form a date input and the API use.
+const ISO_DATE_LOCALE = "en-CA";
+
+/** Formats a calendar date such as "1980-04-12" as "12 April 1980". */
+export function formatCalendarDate(isoDate: string): string {
+  return new Intl.DateTimeFormat(CHURCH_LOCALE, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: CALENDAR_DATE_TIME_ZONE,
+  }).format(new Date(isoDate));
+}
+
+/** The calendar date of a moment in church time, as YYYY-MM-DD. */
+export function toChurchIsoDate(moment: Date): string {
+  return new Intl.DateTimeFormat(ISO_DATE_LOCALE, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: CHURCH_TIME_ZONE,
+  }).format(moment);
+}
+
 function churchHourOf(moment: Date): number {
   const hour = new Intl.DateTimeFormat(CHURCH_LOCALE, {
     hour: "numeric",
