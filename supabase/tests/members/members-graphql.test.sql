@@ -237,7 +237,7 @@ $$;
 -- name would make one relationship silently resolve to the wrong table)
 
 select is(pg_temp.type_fields('Members'),
-  '["adultConfirmed", "archivedAt", "archiveReason", "area", "areaId", "attendanceCheckinsCollection", "consentRecordedAt", "createdAt", "dateOfBirth", "email", "firstName", "firstVisitOn", "gender", "household", "householdId", "id", "joinedOn", "lastName", "maritalStatus", "memberDepartmentsCollection", "membershipNumber", "nodeId", "phone", "programParticipantsCollection", "smsOptOut", "staffCollection", "status", "updatedAt", "visitorFollowupsCollection"]'::jsonb,
+  '["adultConfirmed", "archivedAt", "archiveReason", "area", "areaId", "attendanceCheckinsCollection", "consentRecordedAt", "createdAt", "dateOfBirth", "email", "firstName", "firstVisitOn", "gender", "household", "householdId", "howHeard", "id", "joinedOn", "lastName", "maritalStatus", "memberDepartmentsCollection", "membershipNumber", "nodeId", "phone", "programParticipantsCollection", "smsOptOut", "staffCollection", "status", "updatedAt", "visitorFollowupsCollection"]'::jsonb,
   'should list exactly these fields on Members');
 select is(pg_temp.type_fields('Households'),
   '["address", "archivedAt", "createdAt", "id", "membersCollection", "name", "nodeId", "updatedAt"]'::jsonb,
@@ -246,7 +246,7 @@ select is(pg_temp.type_fields('MemberDepartments'),
   '["department", "departmentId", "id", "member", "memberId", "nodeId"]'::jsonb,
   'should list exactly these fields on MemberDepartments');
 select is(pg_temp.type_fields('VisitorFollowups'),
-  '["assignedStaff", "assignedTo", "createdAt", "dueOn", "id", "member", "memberId", "nodeId", "notes", "status", "updatedAt"]'::jsonb,
+  '["assignedStaff", "assignedTo", "assigneeName", "createdAt", "dueOn", "id", "member", "memberId", "nodeId", "notes", "status", "updatedAt"]'::jsonb,
   'should list exactly these fields on VisitorFollowups, with the assigned staff member apart from the assignedTo id');
 select is(pg_temp.type_fields('MemberNames'),
   '["firstName", "id", "lastName", "nodeId", "status"]'::jsonb,

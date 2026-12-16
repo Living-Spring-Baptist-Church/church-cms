@@ -12,6 +12,7 @@ import type {
   MemberStatistics,
   OverviewData,
 } from "@core/types/overview.types";
+import { fetchOverdueFollowUpCount } from "@core/services/visitors/visitors.service";
 import { isOverviewCardVisible, toMemberStatistics } from "@helpers/overview.utils";
 
 type AttendanceCountRow = {
@@ -101,9 +102,11 @@ export async function loadOverview(options: LoadOverviewOptions): Promise<Overvi
   const { client, roles, asOf } = options;
   const canSeeMembers = isOverviewCardVisible(roles, OVERVIEW_CARD_IDS.memberStatistics);
   const canSeeAttendance = isOverviewCardVisible(roles, OVERVIEW_CARD_IDS.lastSundayAttendance);
-  const [memberStatistics, lastSundayAttendance] = await Promise.all([
+  const canSeeFollowUps = isOverviewCardVisible(roles, OVERVIEW_CARD_IDS.overdueFollowUps);
+  const [memberStatistics, lastSundayAttendance, overdueFollowUps] = await Promise.all([
     canSeeMembers ? fetchMemberStatistics(client) : null,
     canSeeAttendance ? fetchLastSundayAttendance(client, asOf) : null,
+    canSeeFollowUps ? fetchOverdueFollowUpCount(client) : null,
   ]);
-  return { memberStatistics, lastSundayAttendance };
+  return { memberStatistics, lastSundayAttendance, overdueFollowUps };
 }

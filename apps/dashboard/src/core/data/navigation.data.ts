@@ -3,6 +3,7 @@ import {
   MEMBER_LIST_ROLES,
   STAFF_ROLES,
   SUPER_ADMIN_ROLES,
+  VISITOR_CARE_ROLES,
   type StaffRoleName,
 } from "@core/auth/roles";
 import { SHELL_COPY } from "@core/copy/shell.copy";
@@ -11,7 +12,7 @@ import type { NavigationModule } from "@core/types/navigation.types";
 
 // Module access follows the PRD permission matrix (view or edit at least once per module). Members lists the
 // roles that open the member list (MEMBER_LIST_ROLES); usher and treasurer see names only, on other screens.
-// Groups, Check-in, Events, Volunteers, Follow-ups and Forms (epic LBC-53) borrow the roles of the
+// Follow-ups are visitor care (LBC-29). Groups, Check-in, Events, Volunteers and Forms (epic LBC-53) borrow the roles of the
 // closest existing module until the PRD lists them.
 const ATTENDANCE_ROLES: readonly StaffRoleName[] = [
   "super_admin",
@@ -113,8 +114,8 @@ export const NAVIGATION_MODULES: readonly NavigationModule[] = [
     label: SHELL_COPY.modules.followUps,
     href: ROUTES.followUps,
     icon: "phone-call",
-    isAvailable: false,
-    allowedRoles: DEPARTMENT_LEADER_ROLES,
+    isAvailable: true,
+    allowedRoles: VISITOR_CARE_ROLES,
   },
   {
     id: "finance",

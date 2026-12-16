@@ -1185,6 +1185,7 @@ type Members implements Node {
   gender: String
   household: Households
   householdId: UUID
+  howHeard: String
   id: UUID!
   joinedOn: Date
   lastName: String!
@@ -1326,6 +1327,7 @@ input MembersFilter {
   firstVisitOn: DateFilter
   gender: StringFilter
   householdId: UUIDFilter
+  howHeard: StringFilter
   id: UUIDFilter
   joinedOn: DateFilter
   lastName: StringFilter
@@ -1356,6 +1358,7 @@ input MembersInsertInput {
   firstVisitOn: Date
   gender: String
   householdId: UUID
+  howHeard: String
   joinedOn: Date
   lastName: String
   maritalStatus: String
@@ -1386,6 +1389,7 @@ input MembersOrderBy {
   firstVisitOn: OrderByDirection
   gender: OrderByDirection
   householdId: OrderByDirection
+  howHeard: OrderByDirection
   id: OrderByDirection
   joinedOn: OrderByDirection
   lastName: OrderByDirection
@@ -1409,6 +1413,7 @@ input MembersUpdateInput {
   firstVisitOn: Date
   gender: String
   householdId: UUID
+  howHeard: String
   joinedOn: Date
   lastName: String
   maritalStatus: String
@@ -1434,7 +1439,10 @@ type Mutation {
   archiveContent(pId: UUID!): ContentItems
   archiveMember(pMemberId: UUID!, pReason: String!): Members
   archiveSermon(pId: UUID!): Sermons
+  convertVisitorToMember(pJoinedOn: Date, pMemberId: UUID!): Members
   createMember(pAdultConfirmed: Boolean = false, pAreaId: UUID, pConsentGiven: Boolean!, pDateOfBirth: Date, pEmail: String, pFirstName: String!, pFirstVisitOn: Date, pGender: String, pHouseholdId: UUID, pJoinedOn: Date, pLastName: String!, pMaritalStatus: String, pMembershipNumber: String, pPhone: String, pSmsOptOut: Boolean = false, pStatus: String!): Members
+  createVisitor(pConsentGiven: Boolean!, pFirstName: String!, pFirstVisitOn: Date, pHowHeard: String, pLastName: String!, pPhone: String): Members
+  createVisitorFollowup(pAssignedTo: UUID, pDueOn: Date, pMemberId: UUID!, pNotes: String): VisitorFollowups
   deactivateStaff(pStaffId: UUID!): Staff
 
   """Deletes zero or more records from the `AttendanceCheckins` collection"""
@@ -1679,6 +1687,7 @@ type Mutation {
     """
     set: StaffUpdateInput!
   ): StaffUpdateResponse!
+  updateVisitorFollowup(pAssignedTo: UUID, pDueOn: Date, pFollowupId: UUID!, pNotes: String, pStatus: String!): VisitorFollowups
 
   """Updates zero or more records in the `VisitorFollowups` collection"""
   updateVisitorFollowupsCollection(
@@ -2116,6 +2125,7 @@ type Query {
   ): DepartmentsConnection!
   getMemberStatistics: MemberStatistics
   getNewVisitorsThisMonth: Int
+  getOverdueVisitorFollowupCount: Int
 
   """Retrieve a record of type `Households` by its primary key"""
   householdsByPk(
@@ -2608,6 +2618,38 @@ type Query {
     """Sort order to apply to the collection"""
     orderBy: [StaffRolesOrderBy!]
   ): StaffRolesConnection!
+
+  """Retrieve a record of type `VisitorCareStaff` by its primary key"""
+  visitorCareStaffByPk(
+    """The record's `id` value"""
+    id: UUID!
+  ): VisitorCareStaff
+
+  """A pagable collection of type `VisitorCareStaff`"""
+  visitorCareStaffCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: VisitorCareStaffFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [VisitorCareStaffOrderBy!]
+  ): VisitorCareStaffConnection!
 
   """Retrieve a record of type `VisitorFollowups` by its primary key"""
   visitorFollowupsByPk(
@@ -3458,9 +3500,54 @@ input UUIDListFilter {
   overlaps: [UUID!]
 }
 
+"""
+Active staff who may be assigned a visitor follow-up (super admin, pastor or secretary), id and name only (MEM-02). Returns nothing to any other role.
+"""
+type VisitorCareStaff implements Node {
+  fullName: String
+  id: UUID
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+}
+
+type VisitorCareStaffConnection {
+  edges: [VisitorCareStaffEdge!]!
+  pageInfo: PageInfo!
+}
+
+type VisitorCareStaffEdge {
+  cursor: String!
+  node: VisitorCareStaff!
+}
+
+input VisitorCareStaffFilter {
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [VisitorCareStaffFilter!]
+  fullName: StringFilter
+  id: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: VisitorCareStaffFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [VisitorCareStaffFilter!]
+}
+
+input VisitorCareStaffOrderBy {
+  fullName: OrderByDirection
+  id: OrderByDirection
+}
+
 type VisitorFollowups implements Node {
   assignedStaff: Staff
   assignedTo: UUID
+  assigneeName: String
   createdAt: Datetime!
   dueOn: Date
   id: UUID!

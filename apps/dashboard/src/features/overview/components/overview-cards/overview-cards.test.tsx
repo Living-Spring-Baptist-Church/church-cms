@@ -18,6 +18,7 @@ describe("OverviewCards", () => {
         overview={{
           memberStatistics: MEMBER_STATISTICS,
           lastSundayAttendance: { ok: true, data: null },
+          overdueFollowUps: null,
         }}
       />,
     );
@@ -33,7 +34,11 @@ describe("OverviewCards", () => {
     render(
       <OverviewCards
         timeZone="Africa/Accra"
-        overview={{ memberStatistics: null, lastSundayAttendance: { ok: true, data: null } }}
+        overview={{
+          memberStatistics: null,
+          lastSundayAttendance: { ok: true, data: null },
+          overdueFollowUps: null,
+        }}
       />,
     );
 
@@ -46,7 +51,11 @@ describe("OverviewCards", () => {
     render(
       <OverviewCards
         timeZone="Africa/Accra"
-        overview={{ memberStatistics: MEMBER_STATISTICS, lastSundayAttendance: null }}
+        overview={{
+          memberStatistics: MEMBER_STATISTICS,
+          lastSundayAttendance: null,
+          overdueFollowUps: null,
+        }}
       />,
     );
 
@@ -62,6 +71,7 @@ describe("OverviewCards", () => {
         overview={{
           memberStatistics: MEMBER_STATISTICS,
           lastSundayAttendance: { ok: true, data: null },
+          overdueFollowUps: null,
         }}
       />,
     );
@@ -74,11 +84,53 @@ describe("OverviewCards", () => {
     render(
       <OverviewCards
         timeZone="Africa/Accra"
-        overview={{ memberStatistics: null, lastSundayAttendance: null }}
+        overview={{ memberStatistics: null, lastSundayAttendance: null, overdueFollowUps: null }}
       />,
     );
 
     expect(screen.getByText(NO_CARDS_NOTE)).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
+  });
+
+  it("should show the overdue follow-ups count after attendance, linking to the overdue list", () => {
+    render(
+      <OverviewCards
+        timeZone="Africa/Accra"
+        overview={{
+          memberStatistics: null,
+          lastSundayAttendance: { ok: true, data: null },
+          overdueFollowUps: { ok: true, data: 3 },
+        }}
+      />,
+    );
+
+    const headings = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(headings).toEqual(["Last Sunday's attendance", "Overdue follow-ups"]);
+    expect(screen.getByText("3")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See overdue follow-ups" })).toHaveAttribute(
+      "href",
+      "/follow-ups?status=overdue",
+    );
+  });
+
+  it("should show a plain error with a retry when the overdue count fails", () => {
+    render(
+      <OverviewCards
+        timeZone="Africa/Accra"
+        overview={{
+          memberStatistics: null,
+          lastSundayAttendance: null,
+          overdueFollowUps: {
+            ok: false,
+            error: { code: "network", message: "Check your connection.", technicalDetail: "x" },
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Check your connection.");
+    expect(screen.getByRole("link", { name: "Try again" })).toBeInTheDocument();
   });
 });

@@ -1,0 +1,61 @@
+# MEM-02 (LBC-29). createVisitor: super admin or secretary, consentGiven must be true, registers an adult visitor
+# (children go through registerChild); firstVisitOn defaults to today in the church time zone. The follow-up and
+# convert mutations: super admin, pastor or secretary, on visitors they may see. A follow-up is assigned only to
+# active staff who is a super admin, pastor or secretary. updateVisitorFollowup replaces every field: send them all.
+mutation CreateVisitor(
+  $firstName: String!
+  $lastName: String!
+  $consentGiven: Boolean!
+  $phone: String
+  $firstVisitOn: Date
+  $howHeard: String
+) {
+  createVisitor(
+    pFirstName: $firstName
+    pLastName: $lastName
+    pConsentGiven: $consentGiven
+    pPhone: $phone
+    pFirstVisitOn: $firstVisitOn
+    pHowHeard: $howHeard
+  ) {
+    id
+  }
+}
+
+mutation ConvertVisitorToMember($memberId: UUID!, $joinedOn: Date) {
+  convertVisitorToMember(pMemberId: $memberId, pJoinedOn: $joinedOn) {
+    id
+    status
+    joinedOn
+  }
+}
+
+mutation CreateVisitorFollowup($memberId: UUID!, $assignedTo: UUID, $dueOn: Date, $notes: String) {
+  createVisitorFollowup(
+    pMemberId: $memberId
+    pAssignedTo: $assignedTo
+    pDueOn: $dueOn
+    pNotes: $notes
+  ) {
+    id
+  }
+}
+
+mutation UpdateVisitorFollowup(
+  $followupId: UUID!
+  $status: String!
+  $assignedTo: UUID
+  $dueOn: Date
+  $notes: String
+) {
+  updateVisitorFollowup(
+    pFollowupId: $followupId
+    pStatus: $status
+    pAssignedTo: $assignedTo
+    pDueOn: $dueOn
+    pNotes: $notes
+  ) {
+    id
+    status
+  }
+}

@@ -35,6 +35,7 @@ const MEMBER_FIELD_LABELS = {
   membershipNumber: "Membership no.",
   departments: "Departments",
   firstVisitOn: "First visit",
+  howHeard: "How they heard about us",
   joinedOn: "Join date",
   status: "Status",
   sms: "SMS messages",

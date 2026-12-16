@@ -61,4 +61,6 @@ export type MemberStatistics = {
 export type OverviewData = {
   readonly memberStatistics: Result<MemberStatistics> | null;
   readonly lastSundayAttendance: Result<LastSundayAttendance | null> | null;
+  /** MEM-02: follow-ups not done and due before today. */
+  readonly overdueFollowUps: Result<number> | null;
 };

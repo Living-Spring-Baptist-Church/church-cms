@@ -55,6 +55,22 @@ describe("MemberProfileHeader", () => {
     expect(screen.queryByRole("button", { name: "Archive" })).not.toBeInTheDocument();
   });
 
+  it("should show actions from other features to a read-only role, such as Convert for a pastor", () => {
+    renderWithToaster(
+      <MemberProfileHeader
+        profile={buildMemberProfile({ status: "visitor" })}
+        canWrite={false}
+        canRestore={false}
+        archiveMember={vi.fn<ArchiveMemberAction>()}
+        restoreMember={vi.fn<RestoreMemberAction>()}
+        extraActions={<button type="button">Convert to member</button>}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Convert to member" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+  });
+
   it("should show the archive reason and no Restore for a secretary", () => {
     renderHeader({ isArchived: true });
 

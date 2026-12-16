@@ -19,15 +19,15 @@ function blankToNull(typed: string | null): string | null {
 }
 
 /** An empty input or select becomes null. Null is accepted so parsed values parse again in the action. */
-const optionalTextSchema = z.string().trim().nullable().transform(blankToNull);
+export const optionalTextSchema = z.string().trim().nullable().transform(blankToNull);
 
-const optionalIdSchema = optionalTextSchema.pipe(z.guid().nullable());
+export const optionalIdSchema = optionalTextSchema.pipe(z.guid().nullable());
 
-const optionalDateSchema = optionalTextSchema.pipe(
+export const optionalDateSchema = optionalTextSchema.pipe(
   z.iso.date({ error: copy.dateInvalid }).nullable(),
 );
 
-function requiredNameSchema(requiredMessage: string) {
+export function requiredNameSchema(requiredMessage: string) {
   return z
     .string()
     .trim()
@@ -36,7 +36,7 @@ function requiredNameSchema(requiredMessage: string) {
 }
 
 /** The server rule (private.normalise_phone), mirrored for early feedback: stored as +233 and 9 digits. */
-const phoneSchema = optionalTextSchema.transform((typedPhone, context) => {
+export const phoneSchema = optionalTextSchema.transform((typedPhone, context) => {
   if (typedPhone === null) {
     return null;
   }
@@ -84,7 +84,7 @@ const departmentIdsSchema = z
   })
   .pipe(z.array(z.guid()));
 
-const memberIdSchema = z.guid();
+export const memberIdSchema = z.guid();
 
 /** MEM-01: every field of the member form. The same schema validates in the browser and the server action. */
 export const memberFormSchema = z.object({

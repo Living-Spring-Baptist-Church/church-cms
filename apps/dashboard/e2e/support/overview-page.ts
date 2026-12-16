@@ -83,8 +83,12 @@ export async function readVisibleCardTitles(page: Page): Promise<string[]> {
   return headings.filter((heading) => (ALL_CARDS as readonly string[]).includes(heading));
 }
 
+/** The quick actions in menu order: built ones are links or dialog buttons, unbuilt ones disabled buttons. */
 export async function readVisibleQuickActions(page: Page): Promise<string[]> {
-  const labels = await page.getByRole("button").allInnerTexts();
+  const labels = await page
+    .getByRole("region", { name: "Quick actions" })
+    .locator(":is(a, button)")
+    .allInnerTexts();
   return labels
     .map((label) => label.trim())
     .filter((label) => (ALL_QUICK_ACTIONS as readonly string[]).includes(label));

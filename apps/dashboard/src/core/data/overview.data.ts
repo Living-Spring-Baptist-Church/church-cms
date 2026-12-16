@@ -1,4 +1,9 @@
-import { FINANCE_ROLES, MEMBER_LIST_ROLES, type StaffRoleName } from "@core/auth/roles";
+import {
+  FINANCE_ROLES,
+  MEMBER_LIST_ROLES,
+  VISITOR_CARE_ROLES,
+  type StaffRoleName,
+} from "@core/auth/roles";
 import { OVERVIEW_COPY } from "@core/copy/overview.copy";
 import { ROUTES } from "@core/data/routes.data";
 import type { RoleGatedLink } from "@core/types/navigation.types";
@@ -8,6 +13,7 @@ export const OVERVIEW_CARD_IDS = {
   memberStatistics: "memberStatistics",
   lastSundayAttendance: "lastSundayAttendance",
   monthToDateGiving: "monthToDateGiving",
+  overdueFollowUps: "overdueFollowUps",
 } as const;
 
 export type OverviewCardId = (typeof OVERVIEW_CARD_IDS)[keyof typeof OVERVIEW_CARD_IDS];
@@ -38,6 +44,11 @@ export const OVERVIEW_CARDS: readonly OverviewCardConfig[] = [
   {
     id: OVERVIEW_CARD_IDS.lastSundayAttendance,
     allowedRoles: ATTENDANCE_CARD_ROLES,
+    isAvailable: true,
+  },
+  {
+    id: OVERVIEW_CARD_IDS.overdueFollowUps,
+    allowedRoles: VISITOR_CARE_ROLES,
     isAvailable: true,
   },
   {

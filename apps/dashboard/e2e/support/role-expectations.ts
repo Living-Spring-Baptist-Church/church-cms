@@ -28,6 +28,7 @@ export const ALL_MODULES = [
 // shows a second visitor number beside "First-time visitors this month" (LBC-61).
 export const ALL_CARDS = [
   "Last Sunday's attendance",
+  "Overdue follow-ups",
   "New visitors this month",
   "Month-to-date giving",
 ] as const;
@@ -45,7 +46,18 @@ const UNSCOPED_MEMBER_STATISTICS: MemberStatisticsExpectation = {
   onlyAuxiliaries: null,
 };
 
-export const ALL_QUICK_ACTIONS = ["Record attendance", "Record offering", "Add member"] as const;
+export const ALL_QUICK_ACTIONS = [
+  "Record attendance",
+  "Record offering",
+  "Add member",
+  "New visitor",
+] as const;
+
+/** Quick actions whose screen is not built yet: shown as disabled buttons with a note. */
+export const UNBUILT_QUICK_ACTIONS: readonly (typeof ALL_QUICK_ACTIONS)[number][] = [
+  "Record attendance",
+  "Record offering",
+];
 
 export type RoleExpectation = {
   readonly modules: readonly (typeof ALL_MODULES)[number][];
@@ -80,8 +92,8 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
       "Content",
       "Reports",
     ],
-    cards: ["Last Sunday's attendance"],
-    quickActions: ["Record attendance", "Add member"],
+    cards: ["Last Sunday's attendance", "Overdue follow-ups"],
+    quickActions: ["Record attendance", "Add member", "New visitor"],
     memberStatistics: UNSCOPED_MEMBER_STATISTICS,
   },
   pastor: {
@@ -103,7 +115,7 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
       "Reports",
       "Audit trail",
     ],
-    cards: ["Last Sunday's attendance"],
+    cards: ["Last Sunday's attendance", "Overdue follow-ups"],
     quickActions: [],
     memberStatistics: UNSCOPED_MEMBER_STATISTICS,
   },
@@ -125,7 +137,6 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
       "Events",
       "Programs",
       "Volunteers",
-      "Follow-ups",
       "Messaging",
       "Forms",
       "Content",

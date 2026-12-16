@@ -69,6 +69,7 @@ query MemberProfile($id: UUID!, $attendanceFirst: Int!) {
         maritalStatus
         status
         firstVisitOn
+        howHeard
         joinedOn
         smsOptOut
         consentRecordedAt
