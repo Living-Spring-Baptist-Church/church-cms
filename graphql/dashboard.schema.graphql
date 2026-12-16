@@ -867,6 +867,22 @@ input IntListFilter {
 """A Javascript Object Notation value serialized as a string"""
 scalar JSON
 
+enum MemberBreakdown {
+  area
+  department
+  gender
+}
+
+"""
+Boolean expression comparing fields on type "MemberBreakdown"
+"""
+input MemberBreakdownFilter {
+  eq: MemberBreakdown
+  in: [MemberBreakdown!]
+  is: FilterIs
+  neq: MemberBreakdown
+}
+
 type MemberDepartments implements Node {
   department: Departments
   departmentId: UUID!
@@ -935,6 +951,59 @@ input MemberDepartmentsOrderBy {
 }
 
 """
+Dashboard charts (OVR-01): how many non-archived members (active or inactive, the population of totalCount in getMemberStatistics) the signed-in user may read per area, per department (auxiliary) and per gender. A group appears only when it holds at least one readable member; members with no area, no readable department or no gender form the unassigned group of each breakdown. A person in two departments counts in both. Read it through listMemberGroupCounts.
+"""
+type MemberGroupCounts implements Node {
+  breakdown: MemberBreakdown
+  groupKey: String
+  groupName: String
+  isUnassigned: Boolean
+  memberCount: Int
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+}
+
+type MemberGroupCountsConnection {
+  edges: [MemberGroupCountsEdge!]!
+  pageInfo: PageInfo!
+}
+
+type MemberGroupCountsEdge {
+  cursor: String!
+  node: MemberGroupCounts!
+}
+
+input MemberGroupCountsFilter {
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [MemberGroupCountsFilter!]
+  breakdown: MemberBreakdownFilter
+  groupKey: StringFilter
+  groupName: StringFilter
+  isUnassigned: BooleanFilter
+  memberCount: IntFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: MemberGroupCountsFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [MemberGroupCountsFilter!]
+}
+
+input MemberGroupCountsOrderBy {
+  breakdown: OrderByDirection
+  groupKey: OrderByDirection
+  groupName: OrderByDirection
+  isUnassigned: OrderByDirection
+  memberCount: OrderByDirection
+}
+
+"""
 Names and status of active members for ushers and the treasurer. Returns nothing to any other role. Minors are listed only to roles that may see every minor, and people with no date of birth are treated as minors unless an office user confirmed they are adults.
 """
 type MemberNames implements Node {
@@ -982,6 +1051,63 @@ input MemberNamesOrderBy {
   id: OrderByDirection
   lastName: OrderByDirection
   status: OrderByDirection
+}
+
+"""
+Dashboard number cards (OVR-01): counts of the non-archived members and visitors the signed-in user may read. One row; zeros when the user reads nobody. Read it through getMemberStatistics.
+"""
+type MemberStatistics implements Node {
+  activeCount: Int
+  monthStartsOn: Date
+  newMemberCount: Int
+  newVisitorCount: Int
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  totalCount: Int
+  visitorCount: Int
+}
+
+type MemberStatisticsConnection {
+  edges: [MemberStatisticsEdge!]!
+  pageInfo: PageInfo!
+}
+
+type MemberStatisticsEdge {
+  cursor: String!
+  node: MemberStatistics!
+}
+
+input MemberStatisticsFilter {
+  activeCount: IntFilter
+
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [MemberStatisticsFilter!]
+  monthStartsOn: DateFilter
+  newMemberCount: IntFilter
+  newVisitorCount: IntFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: MemberStatisticsFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [MemberStatisticsFilter!]
+  totalCount: IntFilter
+  visitorCount: IntFilter
+}
+
+input MemberStatisticsOrderBy {
+  activeCount: OrderByDirection
+  monthStartsOn: OrderByDirection
+  newMemberCount: OrderByDirection
+  newVisitorCount: OrderByDirection
+  totalCount: OrderByDirection
+  visitorCount: OrderByDirection
 }
 
 enum MemberStatus {
@@ -1972,6 +2098,7 @@ type Query {
     """Sort order to apply to the collection"""
     orderBy: [DepartmentsOrderBy!]
   ): DepartmentsConnection!
+  getMemberStatistics: MemberStatistics
   getNewVisitorsThisMonth: Int
 
   """Retrieve a record of type `Households` by its primary key"""
@@ -2034,6 +2161,30 @@ type Query {
     pLastName: String
     pPhone: String
   ): MembersConnection
+  listMemberGroupCounts(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberGroupCountsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MemberGroupCountsOrderBy!]
+  ): MemberGroupCountsConnection
   listMembers(
     """Query values in the collection after the provided cursor"""
     after: Cursor
@@ -2096,6 +2247,32 @@ type Query {
     orderBy: [MemberDepartmentsOrderBy!]
   ): MemberDepartmentsConnection!
 
+  """A pagable collection of type `MemberGroupCounts`"""
+  memberGroupCountsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberGroupCountsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MemberGroupCountsOrderBy!]
+  ): MemberGroupCountsConnection!
+
   """Retrieve a record of type `MemberNames` by its primary key"""
   memberNamesByPk(
     """The record's `id` value"""
@@ -2127,6 +2304,32 @@ type Query {
     """Sort order to apply to the collection"""
     orderBy: [MemberNamesOrderBy!]
   ): MemberNamesConnection!
+
+  """A pagable collection of type `MemberStatistics`"""
+  memberStatisticsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberStatisticsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MemberStatisticsOrderBy!]
+  ): MemberStatisticsConnection!
 
   """Retrieve a record of type `Members` by its primary key"""
   membersByPk(

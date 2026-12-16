@@ -113,6 +113,7 @@ Each requirement has an ID (e.g. MEM-01) so designs, tickets and tests can point
 ### Overview (dashboard home)
 
 - OVR-01: Show key numbers for the signed-in role only: last Sunday's attendance, new visitors this month, month-to-date giving (finance roles only).
+  - Member numbers and charts (owner decision, 15 Dec 2026, LBC-61): cards for total members, active members, visitors, new members this month and new visitors this month, and charts of members per area, per auxiliary (department) and by gender. Members are people with status active or inactive; visitors are counted apart; deceased, transferred and archived people are never counted. New members are members whose join date is this month, new visitors are visitors whose first visit is this month. Every number covers only the people the signed-in role may read: an Area Leader sees the numbers of the adults of their own area, a Department Head those of their own department. These dashboard numbers are part of the overview, not of the "Reports & analytics" module in the permission matrix, so roles with "-" there still see them for the people they may read.
 - OVR-02: Quick actions per role (e.g. "Record attendance" for ushers, "Record offering" for treasurer).
 
 ### Congregation

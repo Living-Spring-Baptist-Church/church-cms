@@ -179,15 +179,16 @@ values
   ('bb100000-0000-4000-8000-000000000004', 'NoDeptProgram', null);
 
 -- Services, keyed by name (bb2...01 to 06): two Sundays, a cancelled (archived) special service, and one event
--- for each of the choir, children's and youth programs.
+-- for each of the choir, children's and youth programs. Dates are in 2099 so the usher edit window (LBC-43) never
+-- closes on them; the window itself is tested in usher-edit-window.test.sql.
 insert into public.services (id, name, type, starts_at, program_id, archived_at)
 values
-  ('bb200000-0000-4000-8000-000000000001', 'SundayPast', 'sunday', '2026-09-27 08:00:00+00', null, null),
-  ('bb200000-0000-4000-8000-000000000002', 'SundayNext', 'sunday', '2026-10-11 08:00:00+00', null, null),
-  ('bb200000-0000-4000-8000-000000000003', 'ArchivedSpecial', 'special', '2026-10-18 08:00:00+00', null, '2026-10-01 00:00:00+00'),
-  ('bb200000-0000-4000-8000-000000000004', 'ChoirEvent', 'program', '2026-11-14 17:00:00+00', 'bb100000-0000-4000-8000-000000000001', null),
-  ('bb200000-0000-4000-8000-000000000005', 'ChildrenEvent', 'program', '2026-12-19 09:00:00+00', 'bb100000-0000-4000-8000-000000000003', null),
-  ('bb200000-0000-4000-8000-000000000006', 'YouthEvent', 'program', '2026-12-20 09:00:00+00', 'bb100000-0000-4000-8000-000000000002', null);
+  ('bb200000-0000-4000-8000-000000000001', 'SundayPast', 'sunday', '2099-09-27 08:00:00+00', null, null),
+  ('bb200000-0000-4000-8000-000000000002', 'SundayNext', 'sunday', '2099-10-11 08:00:00+00', null, null),
+  ('bb200000-0000-4000-8000-000000000003', 'ArchivedSpecial', 'special', '2099-10-18 08:00:00+00', null, '2026-10-01 00:00:00+00'),
+  ('bb200000-0000-4000-8000-000000000004', 'ChoirEvent', 'program', '2099-11-14 17:00:00+00', 'bb100000-0000-4000-8000-000000000001', null),
+  ('bb200000-0000-4000-8000-000000000005', 'ChildrenEvent', 'program', '2099-12-19 09:00:00+00', 'bb100000-0000-4000-8000-000000000003', null),
+  ('bb200000-0000-4000-8000-000000000006', 'YouthEvent', 'program', '2099-12-20 09:00:00+00', 'bb100000-0000-4000-8000-000000000002', null);
 
 -- Headcounts: SundayPast, ChoirEvent and ChildrenEvent, all recorded by the usher.
 insert into public.attendance_counts (id, service_id, men, women, children, visitors, recorded_by)

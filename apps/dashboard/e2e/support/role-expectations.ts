@@ -24,11 +24,26 @@ export const ALL_MODULES = [
   "Settings",
 ] as const;
 
+// "New visitors this month" stays here, though no role expects it, so the tests fail if the old card ever
+// shows a second visitor number beside "First-time visitors this month" (LBC-61).
 export const ALL_CARDS = [
   "Last Sunday's attendance",
   "New visitors this month",
   "Month-to-date giving",
 ] as const;
+
+/** OVR-01 member numbers and charts (LBC-61): shown to the roles that read members, null for the rest. */
+export type MemberStatisticsExpectation = {
+  /** The exact groups of the area chart for a role scoped to its own area, or null when not scoped. */
+  readonly onlyAreas: readonly string[] | null;
+  /** The exact groups of the auxiliary chart for a role scoped to its own department, or null. */
+  readonly onlyAuxiliaries: readonly string[] | null;
+};
+
+const UNSCOPED_MEMBER_STATISTICS: MemberStatisticsExpectation = {
+  onlyAreas: null,
+  onlyAuxiliaries: null,
+};
 
 export const ALL_QUICK_ACTIONS = ["Record attendance", "Record offering", "Add member"] as const;
 
@@ -36,6 +51,7 @@ export type RoleExpectation = {
   readonly modules: readonly (typeof ALL_MODULES)[number][];
   readonly cards: readonly (typeof ALL_CARDS)[number][];
   readonly quickActions: readonly (typeof ALL_QUICK_ACTIONS)[number][];
+  readonly memberStatistics: MemberStatisticsExpectation | null;
   readonly roleLabel: string;
 };
 
@@ -45,6 +61,7 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
     modules: [DASHBOARD_NAME, "Attendance", "Check-in"],
     cards: ["Last Sunday's attendance"],
     quickActions: ["Record attendance"],
+    memberStatistics: null,
   },
   secretary: {
     roleLabel: "Secretary",
@@ -63,8 +80,9 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
       "Content",
       "Reports",
     ],
-    cards: ["Last Sunday's attendance", "New visitors this month"],
+    cards: ["Last Sunday's attendance"],
     quickActions: ["Record attendance", "Add member"],
+    memberStatistics: UNSCOPED_MEMBER_STATISTICS,
   },
   pastor: {
     roleLabel: "Pastor",
@@ -85,14 +103,16 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
       "Reports",
       "Audit trail",
     ],
-    cards: ["Last Sunday's attendance", "New visitors this month"],
+    cards: ["Last Sunday's attendance"],
     quickActions: [],
+    memberStatistics: UNSCOPED_MEMBER_STATISTICS,
   },
   treasurer: {
     roleLabel: "Treasurer",
     modules: [DASHBOARD_NAME, "Finance", "Reports"],
     cards: [],
     quickActions: ["Record offering"],
+    memberStatistics: null,
   },
   departmentHead: {
     roleLabel: "Department head",
@@ -113,17 +133,22 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
     ],
     cards: [],
     quickActions: [],
+    // The seed department head leads the Choir, so the auxiliary chart shows the Choir alone.
+    memberStatistics: { onlyAreas: null, onlyAuxiliaries: ["Choir"] },
   },
   contentEditor: {
     roleLabel: "Content editor",
     modules: [DASHBOARD_NAME, "Events", "Content"],
     cards: [],
     quickActions: [],
+    memberStatistics: null,
   },
   areaLeader: {
     roleLabel: "Area leader",
     modules: [DASHBOARD_NAME, "Members"],
     cards: [],
     quickActions: [],
+    // The seed area leader leads the North Demo Area, so the area chart shows that area alone.
+    memberStatistics: { onlyAreas: ["North Demo Area"], onlyAuxiliaries: null },
   },
 };
