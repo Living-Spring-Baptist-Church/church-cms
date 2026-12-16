@@ -16,7 +16,7 @@ import {
   revealSignOutArea,
   sidebar,
 } from "./support/overview-page";
-import { ROLE_EXPECTATIONS } from "./support/role-expectations";
+import { ROLE_EXPECTATIONS, UNBUILT_QUICK_ACTIONS } from "./support/role-expectations";
 import { authStatePath, SEED_STAFF, SEED_STAFF_KEYS } from "./support/seed-staff";
 
 for (const staffKey of SEED_STAFF_KEYS) {
@@ -101,7 +101,10 @@ for (const staffKey of SEED_STAFF_KEYS) {
         return;
       }
       await expect(quickActionsHeading).toBeVisible();
-      for (const actionLabel of expectation.quickActions) {
+      const unbuiltActions = expectation.quickActions.filter((actionLabel) =>
+        UNBUILT_QUICK_ACTIONS.includes(actionLabel),
+      );
+      for (const actionLabel of unbuiltActions) {
         const action = page.getByRole("button", { name: actionLabel });
         await expect(action).toBeDisabled();
         await expect(action).toHaveAccessibleDescription("Not available yet");

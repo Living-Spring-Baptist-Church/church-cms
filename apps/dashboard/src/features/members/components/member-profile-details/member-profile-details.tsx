@@ -45,6 +45,7 @@ function describePerson(profile: MemberProfile): readonly MemberDetail[] {
     ["membershipNumber", fields.membershipNumber, profile.membershipNumber],
     ["joinedOn", fields.joinedOn, calendarDateOrNull(profile.joinedOn)],
     ["firstVisitOn", fields.firstVisitOn, calendarDateOrNull(profile.firstVisitOn)],
+    ["howHeard", fields.howHeard, profile.howHeard],
     ["sms", fields.sms, profile.smsOptOut ? copy.smsOptedOut : copy.smsAllowed],
     ["consent", fields.consent, consentRecordedOn],
   ];

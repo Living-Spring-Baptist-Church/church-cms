@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Button } from "@lbc/ui";
 
@@ -9,6 +10,8 @@ import type { RoleGatedLink } from "@core/types/navigation.types";
 type QuickActionsProps = {
   /** Already filtered to the actions the signed-in roles may use. */
   actions: readonly RoleGatedLink[];
+  /** An action that opens a dialog instead of a page, such as New visitor, already filtered by role. */
+  dialogAction?: ReactNode;
 };
 
 type QuickActionItemProps = {
@@ -38,8 +41,9 @@ function QuickActionItem({ action }: QuickActionItemProps) {
 }
 
 /** OVR-02: the actions this role does its daily work with. Renders nothing for a role with none. */
-export function QuickActions({ actions }: QuickActionsProps) {
-  if (actions.length === 0) {
+export function QuickActions({ actions, dialogAction }: QuickActionsProps) {
+  const hasDialogAction = dialogAction !== undefined && dialogAction !== null;
+  if (actions.length === 0 && !hasDialogAction) {
     return null;
   }
   return (
@@ -53,6 +57,7 @@ export function QuickActions({ actions }: QuickActionsProps) {
             <QuickActionItem action={action} />
           </li>
         ))}
+        {hasDialogAction ? <li>{dialogAction}</li> : null}
       </ul>
     </section>
   );

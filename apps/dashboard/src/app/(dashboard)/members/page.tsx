@@ -18,7 +18,9 @@ import {
   fetchMemberListPage,
   loadMemberFilterOptions,
 } from "@core/services/members/members.service";
+import { createVisitorAction } from "@core/services/visitors/visitors.actions";
 import { MemberListError, MemberListResults, MemberSearchForm } from "@features/members/components";
+import { NewVisitorDialog } from "@features/visitors/components";
 import {
   buildMemberListHref,
   findPageOutOfRange,
@@ -65,9 +67,12 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
             <p className="text-muted-foreground">{MEMBERS_COPY.description}</p>
           </div>
           {hasRole(profile.roles, MEMBER_WRITE_ROLES) ? (
-            <Button asChild className="self-start">
-              <Link href={ROUTES.membersNew}>{MEMBERS_COPY.newMember}</Link>
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild className="self-start">
+                <Link href={ROUTES.membersNew}>{MEMBERS_COPY.newMember}</Link>
+              </Button>
+              <NewVisitorDialog createVisitor={createVisitorAction} buttonVariant="outline" />
+            </div>
           ) : null}
         </header>
         <MemberSearchForm
