@@ -1,14 +1,15 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ArchiveMemberAction } from "@core/types/members.types";
 import { FAKE_MEMBER_ID } from "@test/member-profile-fakes";
+import { renderWithToaster } from "@test/render-with-toaster";
 
 import { ArchiveMemberButton } from "./archive-member-button";
 
 function renderButton(archiveMember: ArchiveMemberAction) {
-  render(
+  renderWithToaster(
     <ArchiveMemberButton
       memberId={FAKE_MEMBER_ID}
       fullName="Abena Quaye"
@@ -52,6 +53,7 @@ describe("ArchiveMemberButton", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
+    expect(await screen.findByText("Abena Quaye archived")).toBeInTheDocument();
   });
 
   it("should show the plain error and keep the dialog open when archiving fails", async () => {

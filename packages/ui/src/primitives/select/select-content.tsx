@@ -1,9 +1,10 @@
 "use client";
 
 import { Content, Portal, Viewport } from "@radix-ui/react-select";
-import type { ComponentProps } from "react";
+import { use, type ComponentProps } from "react";
 
 import { cn } from "#helpers/cn.utils";
+import { DialogPortalContext } from "#primitives/dialog/dialog-portal-context";
 
 /** Gap between the field and the open list, in pixels (Radix takes a number). */
 const CONTENT_SIDE_OFFSET = 4;
@@ -19,10 +20,14 @@ const CONTENT_CLASS_NAME = cn(
   "starting:opacity-0 starting:motion-safe:scale-95",
 );
 
-/** The open dropdown list, portalled to the page body so no container clips it. */
+/**
+ * The open dropdown list, portalled to the page body so no container clips it, or into the open
+ * Dialog when the field is in one, since the page behind a modal dialog is inert.
+ */
 export function SelectContent({ className, children, ...contentProps }: SelectContentProps) {
+  const dialogElement = use(DialogPortalContext);
   return (
-    <Portal>
+    <Portal container={dialogElement ?? undefined}>
       <Content
         data-slot="select-content"
         position="popper"

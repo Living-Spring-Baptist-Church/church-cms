@@ -1,5 +1,5 @@
 import { chooseSelectOption } from "@lbc/ui/testing/select-field";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -12,6 +12,8 @@ import {
   FAKE_HOUSEHOLD_ID,
   FAKE_MEMBER_ID,
 } from "@test/member-profile-fakes";
+
+import { renderWithToaster } from "@test/render-with-toaster";
 
 import { MemberForm } from "./member-form";
 
@@ -52,7 +54,7 @@ function buildActions(overrides: Partial<MemberFormActions> = {}): MemberFormAct
 function renderForm(actions: MemberFormActions, memberId: string | null = null) {
   const defaultValues =
     memberId === null ? EMPTY_MEMBER_FORM : toMemberFormDefaults(buildMemberProfile());
-  render(
+  renderWithToaster(
     <MemberForm
       memberId={memberId}
       defaultValues={defaultValues}
@@ -118,6 +120,7 @@ describe("MemberForm", () => {
     await waitFor(() => {
       expect(mocks.push).toHaveBeenCalledWith(`/members/${NEW_MEMBER_ID}`);
     });
+    expect(screen.getByRole("region", { name: "Updates" })).toHaveTextContent("Abena Quaye saved");
     expect(actions.findDuplicates).toHaveBeenCalledWith(
       expect.objectContaining({ phone: "+233240000901", excludeMemberId: null }),
     );

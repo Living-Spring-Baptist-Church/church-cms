@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 import { expectNoAxeViolations, hasHorizontalOverflow } from "./support/overview-page";
 import { FAKE_NEW_PASSWORD } from "./support/seed-staff";
@@ -12,17 +12,20 @@ import {
   signInWithPassword,
   SUPER_ADMIN,
 } from "./support/staff-admin";
+import {
+  closeWithEscape,
+  openInviteDialog,
+  openStaffDetails,
+  STAFF_PATH,
+  staffEntry,
+  toastRegion,
+} from "./support/staff-page";
 
 // LBC-19 (SET-02). LOCAL ONLY: needs the invite-staff edge function served
 // (`pnpm --filter @lbc/db supabase functions serve`) and Mailpit from the local stack.
-const STAFF_PATH = "/settings/staff";
 const JOURNEY_TIMEOUT_MILLISECONDS = 300_000;
 const LAST_SUPER_ADMIN_MESSAGE =
   "You cannot remove or deactivate the last super admin. Make someone else a super admin first.";
-
-function staffCard(page: Page, fullName: string) {
-  return page.getByRole("article", { name: fullName });
-}
 
 function selectStaffId(email: string): string {
   return querySql(
@@ -45,32 +48,40 @@ test.describe("staff management by the super admin", () => {
       await signInAsSuperAdmin(page);
       await page.goto(STAFF_PATH);
       await expect(page.getByRole("heading", { level: 1, name: "Staff" })).toBeVisible();
-      const ownCard = staffCard(page, SUPER_ADMIN.fullName);
-      await expect(ownCard.getByText(SUPER_ADMIN.email)).toBeVisible();
-      await expect(ownCard.getByText("Active", { exact: true })).toBeVisible();
-      await expect(ownCard.getByText("Super admin", { exact: true })).toBeVisible();
-      await expect(staffCard(page, "Demo Usher").getByText("Usher", { exact: true })).toBeVisible();
+      const ownEntry = staffEntry(page, SUPER_ADMIN.fullName);
+      await expect(ownEntry.getByText(SUPER_ADMIN.email)).toBeVisible();
+      await expect(ownEntry.getByText("Active", { exact: true })).toBeVisible();
+      await expect(ownEntry.getByText("Super admin", { exact: true })).toBeVisible();
+      await expect(
+        staffEntry(page, "Demo Usher").getByText("Usher", { exact: true }),
+      ).toBeVisible();
       await expectNoAxeViolations(page);
       expect(await hasHorizontalOverflow(page)).toBe(false);
     });
 
+    let inviteDialog: Locator = page.locator("dialog");
+
     await test.step("requires a department when department head is chosen in the invite", async () => {
-      await page.getByLabel("Email").fill(inviteeEmail);
-      await page.getByLabel("Full name").fill(inviteeName);
-      await page.getByRole("checkbox", { name: "Department head" }).check();
-      await page.getByRole("button", { name: "Send invite" }).click();
-      await expect(page.getByText("Choose the department they lead.")).toBeVisible();
-      await page.getByRole("checkbox", { name: "Department head" }).uncheck();
+      inviteDialog = await openInviteDialog(page);
+      await inviteDialog.getByLabel("Email").fill(inviteeEmail);
+      await inviteDialog.getByLabel("Full name").fill(inviteeName);
+      await inviteDialog.getByRole("checkbox", { name: "Department head" }).check();
+      await inviteDialog.getByRole("button", { name: "Send invite" }).click();
+      await expect(inviteDialog.getByText("Choose the department they lead.")).toBeVisible();
+      await inviteDialog.getByRole("checkbox", { name: "Department head" }).uncheck();
     });
 
     await test.step("invites by email with roles, once even on a double click", async () => {
-      await page.getByRole("checkbox", { name: "Usher" }).check();
-      await page.getByRole("button", { name: "Send invite" }).dblclick();
-      await expect(page.getByText(`Invite sent to ${inviteeEmail}.`)).toBeVisible({
+      await inviteDialog.getByRole("checkbox", { name: "Usher" }).check();
+      await inviteDialog.getByRole("button", { name: "Send invite" }).dblclick();
+      await expect(toastRegion(page).getByText(`Invite sent to ${inviteeEmail}`)).toBeVisible({
         timeout: 30_000,
       });
-      await expect(staffCard(page, inviteeName)).toBeVisible();
-      await expect(staffCard(page, inviteeName).getByText("Invite not accepted yet")).toBeVisible();
+      await expect(inviteDialog).toBeHidden();
+      await expect(staffEntry(page, inviteeName)).toBeVisible();
+      await expect(
+        staffEntry(page, inviteeName).getByText("Invite not accepted yet"),
+      ).toBeVisible();
       expect(querySql(`select count(*) from auth.users where email = '${inviteeEmail}';`)).toBe(
         "1",
       );
@@ -110,7 +121,11 @@ test.describe("staff management by the super admin", () => {
       const inviteEmail = await fetchInviteEmail(inviteeEmail);
       expect(inviteEmail.subject).toBe(INVITE_EMAIL_SUBJECT);
       expect(inviteEmail.count).toBe(1);
-      await inviteePage.goto(inviteEmail.link);
+      // The email links to the Supabase site URL; open the same path on the server under test.
+      const inviteLink = new URL(inviteEmail.link);
+      await inviteePage.goto(
+        new URL(`${inviteLink.pathname}${inviteLink.search}`, page.url()).toString(),
+      );
       await expect(
         inviteePage.getByRole("heading", { name: "Choose your password" }),
       ).toBeVisible();
@@ -131,17 +146,20 @@ test.describe("staff management by the super admin", () => {
 
     await test.step("shows the invitee as active after they sign in", async () => {
       await page.reload();
-      await expect(staffCard(page, inviteeName).getByText("Active", { exact: true })).toBeVisible();
+      await expect(
+        staffEntry(page, inviteeName).getByText("Active", { exact: true }),
+      ).toBeVisible();
     });
 
     await test.step("adds department head only with a department", async () => {
-      const card = staffCard(page, inviteeName);
-      await chooseOption(card.getByLabel("Add a role"), "Department head");
-      await card.getByRole("button", { name: "Add role" }).click();
-      await expect(card.getByText("Choose the department they lead.")).toBeVisible();
-      await chooseOption(card.getByLabel("Department"), "Youth");
-      await card.getByRole("button", { name: "Add role" }).click();
-      await expect(card.getByText("Department head, Youth")).toBeVisible({ timeout: 30_000 });
+      const details = await openStaffDetails(page, inviteeName);
+      await chooseOption(details.getByLabel("Add a role"), "Department head");
+      await details.getByRole("button", { name: "Add role" }).click();
+      await expect(details.getByText("Choose the department they lead.")).toBeVisible();
+      await chooseOption(details.getByLabel("Department"), "Youth");
+      await details.getByRole("button", { name: "Add role" }).click();
+      await expect(details.getByText("Department head, Youth")).toBeVisible({ timeout: 30_000 });
+      await expect(toastRegion(page).getByText("Department head role added")).toBeVisible();
       expect(
         countAuditRows({
           tableName: "staff_roles",
@@ -153,13 +171,15 @@ test.describe("staff management by the super admin", () => {
     });
 
     await test.step("removes a role", async () => {
-      const card = staffCard(page, inviteeName);
-      await card.getByRole("button", { name: `Remove Usher from ${inviteeName}` }).click();
+      const details = page.getByRole("dialog", { name: inviteeName, exact: true });
+      await details.getByRole("button", { name: `Remove Usher from ${inviteeName}` }).click();
       await expect(
-        card.getByRole("button", { name: `Remove Usher from ${inviteeName}` }),
+        details.getByRole("button", { name: `Remove Usher from ${inviteeName}` }),
       ).toHaveCount(0, { timeout: 30_000 });
-      await expect(card.getByRole("listitem")).toHaveCount(1);
-      await expect(card.getByRole("listitem")).toContainText("Department head, Youth");
+      await expect(details.getByRole("button", { name: /^Remove / })).toHaveCount(1);
+      await expect(details.getByText("Department head, Youth")).toBeVisible();
+      await expect(toastRegion(page).getByText(`Usher removed from ${inviteeName}`)).toBeVisible();
+      await closeWithEscape(page, details);
       expect(
         countAuditRows({
           tableName: "staff_roles",
@@ -171,12 +191,16 @@ test.describe("staff management by the super admin", () => {
     });
 
     await test.step("refuses to remove the last super admin role with a clear message", async () => {
-      const ownCard = staffCard(page, SUPER_ADMIN.fullName);
-      await ownCard
+      const ownDetails = await openStaffDetails(page, SUPER_ADMIN.fullName);
+      await ownDetails
         .getByRole("button", { name: `Remove Super admin from ${SUPER_ADMIN.fullName}` })
         .click();
-      await expect(ownCard.getByText(LAST_SUPER_ADMIN_MESSAGE)).toBeVisible({ timeout: 30_000 });
-      await expect(ownCard.getByText("Super admin", { exact: true })).toBeVisible();
+      await expect(ownDetails.getByText(LAST_SUPER_ADMIN_MESSAGE)).toBeVisible({
+        timeout: 30_000,
+      });
+      await expect(
+        ownDetails.getByRole("button", { name: `Remove Super admin from ${SUPER_ADMIN.fullName}` }),
+      ).toBeVisible();
     });
 
     await test.step("refuses to deactivate the last super admin, and the dialog returns focus", async () => {
@@ -193,19 +217,23 @@ test.describe("staff management by the super admin", () => {
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
       await expect(openButton).toBeFocused();
+      await closeWithEscape(page, page.getByRole("dialog", { name: SUPER_ADMIN.fullName }));
       expect(querySql(`select is_active from public.staff where id = '${SUPER_ADMIN.id}';`)).toBe(
         "t",
       );
     });
 
     await test.step("deactivates the invitee, keeps the record and ends their session", async () => {
-      const card = staffCard(page, inviteeName);
-      await card.getByRole("button", { name: `Deactivate ${inviteeName}` }).click();
+      const details = await openStaffDetails(page, inviteeName);
+      await details.getByRole("button", { name: `Deactivate ${inviteeName}` }).click();
       const dialog = page.getByRole("dialog", { name: `Deactivate ${inviteeName}?` });
       await dialog.getByRole("button", { name: "Deactivate", exact: true }).click();
       await expect(dialog).toBeHidden({ timeout: 30_000 });
-      await expect(card.getByText("Deactivated", { exact: true })).toBeVisible();
-      await expect(card.getByText("Department head, Youth")).toBeVisible();
+      await expect(toastRegion(page).getByText(`${inviteeName} deactivated`)).toBeVisible();
+      await expect(details.getByText("Deactivated", { exact: true })).toBeVisible();
+      await expect(details.getByText("Department head, Youth")).toBeVisible();
+      await closeWithEscape(page, details);
+      await expect(staffEntry(page, inviteeName).getByText("Deactivated")).toBeVisible();
       expect(querySql(`select is_active from public.staff where id = '${inviteeId}';`)).toBe("f");
       expect(querySql(`select count(*) from auth.sessions where user_id = '${inviteeId}';`)).toBe(
         "0",
@@ -243,22 +271,23 @@ test.describe("staff management by the super admin", () => {
     test.setTimeout(JOURNEY_TIMEOUT_MILLISECONDS);
     await signInAsSuperAdmin(page);
     await page.goto(STAFF_PATH);
-    const sendInvite = page.getByRole("button", { name: "Send invite" });
+    const invite = await openInviteDialog(page);
+    const sendInvite = invite.getByRole("button", { name: "Send invite" });
     await sendInvite.click();
-    await expect(page.getByText("Enter a valid email address.")).toBeVisible();
-    await expect(page.getByText("Enter their full name.")).toBeVisible();
-    await expect(page.getByText("Choose at least one role.")).toBeVisible();
+    await expect(invite.getByText("Enter a valid email address.")).toBeVisible();
+    await expect(invite.getByText("Enter their full name.")).toBeVisible();
+    await expect(invite.getByText("Choose at least one role.")).toBeVisible();
 
-    await page.getByLabel("Full name").fill("A".repeat(201));
+    await invite.getByLabel("Full name").fill("A".repeat(201));
     await sendInvite.click();
-    await expect(page.getByText("The name is too long.")).toBeVisible();
+    await expect(invite.getByText("The name is too long.")).toBeVisible();
 
     const staffCountBefore = querySql("select count(*) from public.staff;");
-    await page.getByLabel("Email").fill("  USHER@Demo.Church ");
-    await page.getByLabel("Full name").fill("Kofi Duplicate");
-    await page.getByRole("checkbox", { name: "Secretary" }).check();
+    await invite.getByLabel("Email").fill("  USHER@Demo.Church ");
+    await invite.getByLabel("Full name").fill("Kofi Duplicate");
+    await invite.getByRole("checkbox", { name: "Secretary" }).check();
     await sendInvite.click();
-    await expect(page.getByText("Someone with this email already has an account.")).toBeVisible({
+    await expect(invite.getByText("Someone with this email already has an account.")).toBeVisible({
       timeout: 30_000,
     });
     expect(querySql("select count(*) from public.staff;")).toBe(staffCountBefore);

@@ -7,7 +7,9 @@ import {
   type StaffRoleName,
 } from "@core/auth/roles";
 import { AUTH_COPY } from "@core/copy/auth.copy";
+import { STAFF_COPY } from "@core/copy/staff.copy";
 import type { StaffMember, StaffRoleAssignment, StaffStatus } from "@core/types/staff.types";
+import { formatShortDateTime } from "@helpers/date.utils";
 
 type StaffDirectoryNode = StaffDirectoryQuery["staffCollection"]["edges"][number]["node"];
 
@@ -44,6 +46,7 @@ export function toStaffMember(node: StaffDirectoryNode): StaffMember {
     fullName: node.fullName,
     email: node.email,
     status: determineStaffStatus(node),
+    lastSignInAt: node.lastSignInAt,
     roles,
   };
 }
@@ -54,6 +57,23 @@ export function rolesAvailableToAdd(
 ): readonly StaffRoleName[] {
   const heldRoles = new Set(assignments.map((assignment) => assignment.role));
   return STAFF_ROLES.filter((role) => role === DEPARTMENT_SCOPED_ROLE || !heldRoles.has(role));
+}
+
+/** The departments someone leads, once each and in order: "Choir, Ushering", or "None". */
+export function formatDepartmentNames(roles: readonly StaffRoleAssignment[]): string {
+  const names = new Set(roles.flatMap(({ departmentName }) => departmentName ?? []));
+  return names.size === 0 ? STAFF_COPY.noDepartment : [...names].join(AUTH_COPY.roleLabelSeparator);
+}
+
+/** When they last signed in, or "Never" before the invite is accepted. */
+export function formatLastSignIn(lastSignInAt: string | null): string {
+  return lastSignInAt === null ? STAFF_COPY.neverSignedIn : formatShortDateTime(lastSignInAt);
+}
+
+/** One role as read on screen: "Department head, Choir" for a department role. */
+export function describeRoleAssignment({ role, departmentName }: StaffRoleAssignment): string {
+  const roleLabel = AUTH_COPY.roleLabels[role];
+  return departmentName === null ? roleLabel : `${roleLabel}, ${departmentName}`;
 }
 
 /** The roles someone holds as one readable line, in the order given: "Secretary, Usher". */

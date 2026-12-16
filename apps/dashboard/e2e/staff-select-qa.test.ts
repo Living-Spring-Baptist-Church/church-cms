@@ -3,11 +3,11 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectNoAxeViolations, hasHorizontalOverflow } from "./support/overview-page";
 import { submittedSelectValue } from "./support/select-field";
 import { signInAsSuperAdmin } from "./support/staff-admin";
+import { openInviteDialog, openStaffDetails, STAFF_PATH } from "./support/staff-page";
 
 // LBC-61 input polish QA: the staff Add role and Department dropdowns as the super admin, at 375px and
 // desktop. Validation and keyboard only: nothing here is submitted successfully, so no data changes.
 
-const STAFF_PATH = "/settings/staff";
 const USHER_CARD_NAME = "Demo Usher";
 
 async function openStaff(page: Page): Promise<void> {
@@ -21,7 +21,7 @@ test.describe("staff dropdowns as the super admin", () => {
     page,
   }) => {
     await openStaff(page);
-    const card = page.getByRole("article", { name: USHER_CARD_NAME });
+    const card = await openStaffDetails(page, USHER_CARD_NAME);
     const roleField = card.getByRole("combobox", { name: "Add a role" });
     await expect(roleField).toHaveText("Choose a role");
 
@@ -36,7 +36,7 @@ test.describe("staff dropdowns as the super admin", () => {
     page,
   }) => {
     await openStaff(page);
-    const card = page.getByRole("article", { name: USHER_CARD_NAME });
+    const card = await openStaffDetails(page, USHER_CARD_NAME);
     const roleField = card.getByRole("combobox", { name: "Add a role" });
     await roleField.focus();
     await page.keyboard.press("Enter");
@@ -63,10 +63,8 @@ test.describe("staff dropdowns as the super admin", () => {
     page,
   }) => {
     await openStaff(page);
-    await page.getByRole("checkbox", { name: "Department head" }).first().check();
-    const inviteForm = page.locator("form", {
-      has: page.getByRole("button", { name: "Send invite" }),
-    });
+    const inviteForm = await openInviteDialog(page);
+    await inviteForm.getByRole("checkbox", { name: "Department head" }).check();
     const departmentField = inviteForm.getByRole("combobox", { name: "Department" });
     await departmentField.click();
     const firstDepartment = page.getByRole("option").nth(1);
