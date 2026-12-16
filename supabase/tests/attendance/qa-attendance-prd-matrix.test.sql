@@ -25,6 +25,9 @@ insert into public.staff_roles (staff_id, role, department_id, granted_by) value
 insert into public.services (id,name,type,starts_at,program_id,archived_at) values
  ('b1000000-0000-4000-8000-000000000006','Choir Concert','program','2026-11-14 18:00+00','b2000000-0000-4000-8000-000000000002',null),
  ('b1000000-0000-4000-8000-000000000007','Cancelled Svc','special','2026-11-15 18:00+00',null,now());
+-- Seeded services the matrix records counts for are moved far into the future, so the usher edit window (LBC-43,
+-- tested in usher-edit-window.test.sql) stays open and each cell checks the role alone.
+update public.services set starts_at = starts_at + interval '73 years' where id in ('b1000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000003');
 insert into public.program_participants (program_id, member_id) values ('b2000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-000000000004');
 insert into public.attendance_counts (service_id,men,women,children,visitors,recorded_by) values ('b1000000-0000-4000-8000-000000000006',1,1,1,1,'10000000-0000-4000-8000-000000000001');
 insert into public.attendance_checkins (service_id,member_id,checked_in_by) values

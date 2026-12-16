@@ -586,7 +586,7 @@ comment on schema public is e'@graphql({"inflect_names": true})';
 | `listMemberGroupCounts` | Query | stable `security invoker` function over the `security_invoker` view `member_group_counts`: one row per `breakdown` (`area`, `department`, `gender`) and group with `groupKey`, `groupName`, `isUnassigned` and `memberCount`, over the same population as `totalCount` (non-archived active or inactive members), so the area and gender charts add up to it. Filter on `breakdown` for one chart; up to 100 rows per page. A group appears only when it holds at least one readable member; members with no area, no readable department link or no gender form the unassigned group (`groupKey` `unassigned`, `groupName` null). A member in two departments counts in both. Gender is free text, grouped trimmed and in lower case (LBC-61) | OVR-01 |
 | `registerChild(firstName, lastName, departmentId, ...)` | Mutation | function: creates a child and links the children's ministry department in one step (LBC-42) | MEM-01 |
 | `convertVisitorToMember(memberId)` | Mutation | function | MEM-02 |
-| `recordAttendanceCounts(serviceId, ...)` | Mutation | function (upsert, one per service) | ATT-02 |
+| `recordAttendanceCounts(serviceId, ...)` | Mutation | function (upsert, one per service). An usher may record or change a count only until the end of the seventh day after the service day in the church time zone, first counts included; after that only the secretary or super admin (AUTH_FORBIDDEN, LBC-43) | ATT-02 |
 | `startCashCount` / `confirmCashCount(id)` | Mutation | functions; confirm creates ledger entry | FIN-01 |
 | `recordLedgerEntry(input)` | Mutation | function: checks period open, role, mode | FIN-01–05 |
 | `reverseLedgerEntry(id, reason)` | Mutation | function | FIN-06 |

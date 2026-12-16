@@ -207,6 +207,9 @@ select is((select count(*) from regexp_matches(pg_temp.generated_instants('Etc/G
 
 -- upsert and audit: one row, INSERT then UPDATE, and the second writer becomes recorded_by
 
+-- The seeded Harvest service is moved far into the future so the usher edit window (LBC-43) stays open for it.
+update public.services set starts_at = '2099-10-25 09:00:00+00' where id = 'b1000000-0000-4000-8000-000000000004';
+
 create temp table audit_mark (id bigint);
 insert into audit_mark select coalesce(max(id), 0) from audit.log;
 
