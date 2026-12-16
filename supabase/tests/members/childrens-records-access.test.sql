@@ -7,7 +7,7 @@
 
 begin;
 
-select plan(271);
+select plan(272);
 
 set local session_replication_role = replica;
 delete from public.visitor_followups;
@@ -351,7 +351,7 @@ select is(
 select is(pg_temp.try_as('head_children', $$update public.members set phone = '+233200000558' where first_name = 'AdultA'$$), 'ok:0', 'should keep the ministry head from editing an adult');
 select is(pg_temp.try_as('secretary', $$update public.members set phone = '+233200000559' where first_name = 'AdultA'$$), 'ok:1', 'should still let the secretary edit an adult');
 select is(pg_temp.try_as('head_children', format($$update public.members set date_of_birth = %L where first_name = 'ChildKids'$$, current_date - interval '30 years')), 'AUTH_FORBIDDEN', 'should refuse a ministry head turning a child into an adult');
-select is(pg_temp.try_as('head_children', $$update public.members set archived_at = now() where first_name = 'ChildKids'$$), '42501', 'should refuse a ministry head archiving a child, who would then vanish from their view');
+select is(pg_temp.try_as('head_children', $$update public.members set archived_at = now(), archive_reason = 'Moved away' where first_name = 'ChildKids'$$), '42501', 'should refuse a ministry head archiving a child, who would then vanish from their view');
 select is(pg_temp.try_as('head_children', $$update public.members set id = gen_random_uuid() where first_name = 'ChildKids'$$), '42501', 'should not let a head change a member id');
 select is(pg_temp.try_as('head_children', $$delete from public.members where first_name = 'ChildKids'$$), '42501', 'should not let a head delete a child');
 select is(pg_temp.try_as('secretary', $$delete from public.members where first_name = 'ChildKids'$$), '42501', 'should not let the secretary delete a child');
@@ -361,10 +361,11 @@ select is(
   '42501',
   'should stop the secretary turning an adult into a minor outside the ministry'
 );
-select is(pg_temp.try_as('secretary', $$update public.members set archived_at = now() where first_name = 'ChildKids'$$), 'ok:1', 'should let the secretary archive a child of the ministry');
+select is(pg_temp.try_as('secretary', $$update public.members set archived_at = now(), archive_reason = 'Moved away' where first_name = 'ChildKids'$$), 'ok:1', 'should let the secretary archive a child of the ministry');
 select is(pg_temp.seen_as('head_children', 'public.members', 'first_name') like '%ChildKids%', false, 'should hide the archived child from the ministry head');
 select is(pg_temp.seen_as('secretary', 'public.members', 'first_name') like '%ChildKids%', true, 'should keep the archived child visible to the secretary');
-select is(pg_temp.try_as('secretary', $$update public.members set archived_at = null where first_name = 'ChildKids'$$), 'ok:1', 'should let the secretary restore the child');
+select is(pg_temp.try_as('secretary', $$update public.members set archived_at = null where first_name = 'ChildKids'$$), 'AUTH_FORBIDDEN', 'should refuse the secretary restoring the child (LBC-28: super admin only)');
+select is(pg_temp.try_as('super_admin', $$update public.members set archived_at = null where first_name = 'ChildKids'$$), 'ok:1', 'should let the super admin restore the child');
 select is(pg_temp.seen_as('head_children', 'public.members', 'first_name') like '%ChildKids%', true, 'should show the restored child to the ministry head again');
 select is(pg_temp.try_as('secretary', $$update public.members set status = 'inactive' where first_name = 'ChildArchived'$$), 'ok:1', 'should let the secretary edit an archived child of the ministry');
 
@@ -498,8 +499,8 @@ select is(
   (select array_agg(changed_fields::text order by id) from audit.log
    where table_name = 'members' and action = 'UPDATE' and record_id = 'd3000000-0000-4000-8000-000000000002'
      and actor_id = (select staff_id from actors where label = 'secretary') and changed_fields <> array['phone']),
-  array['{archived_at}', '{archived_at}'],
-  'should audit the secretary archiving and restoring a child'
+  array['{archive_reason,archived_at}'],
+  'should audit the secretary archiving a child with the reason (only a super admin restores, LBC-28)'
 );
 select is(
   (select count(*) from audit.log

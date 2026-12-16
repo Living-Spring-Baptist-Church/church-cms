@@ -8,6 +8,39 @@ const MEMBER_STATUS_LABELS: Readonly<Record<MemberStatus, string>> = {
   deceased: "Deceased",
 };
 
+const MEMBER_GENDER_LABELS = {
+  male: "Male",
+  female: "Female",
+} as const;
+
+const MEMBER_MARITAL_STATUS_LABELS = {
+  single: "Single",
+  married: "Married",
+  widowed: "Widowed",
+  divorced: "Divorced",
+  separated: "Separated",
+} as const;
+
+const MEMBER_FIELD_LABELS = {
+  firstName: "First name",
+  lastName: "Last name",
+  phone: "Phone",
+  email: "Email",
+  dateOfBirth: "Date of birth",
+  gender: "Gender",
+  maritalStatus: "Marital status",
+  household: "Household",
+  address: "Address",
+  area: "Area",
+  membershipNumber: "Membership no.",
+  departments: "Departments",
+  firstVisitOn: "First visit",
+  joinedOn: "Join date",
+  status: "Status",
+  sms: "SMS messages",
+  consent: "Consent recorded",
+} as const;
+
 export const MEMBERS_COPY = {
   pageTitle: "Members",
   heading: "Members",
@@ -63,6 +96,107 @@ export const MEMBERS_COPY = {
     page: (page: number) => `Page ${String(page)}`,
     morePages: "More pages",
     pageSize: "Per page",
+  },
+  newMember: "New member",
+  genderLabels: MEMBER_GENDER_LABELS,
+  maritalStatusLabels: MEMBER_MARITAL_STATUS_LABELS,
+  fields: MEMBER_FIELD_LABELS,
+  form: {
+    newPageTitle: "New member",
+    newHeading: "New member",
+    newDescription:
+      "Add a member or visitor. Ask for their consent before you record their details.",
+    editPageTitle: "Edit member",
+    editHeading: (fullName: string) => `Edit ${fullName}`,
+    editDescription:
+      "Every field is saved as you see it here. Ask for consent again before saving.",
+    sections: {
+      person: "Personal details",
+      contact: "Contact and household",
+      church: "Church life",
+      consent: "Consent",
+    },
+    phoneHint: "A Ghana number, for example 024 123 4567 or +233 24 123 4567.",
+    adultConfirmed: "Confirmed adult (18 or older)",
+    adultConfirmedHint:
+      "Tick this when there is no date of birth but you know they are an adult. Without either, the record counts as a child's.",
+    notRecordedChoice: "Not recorded",
+    householdPlaceholder: "No household",
+    householdHint: "The address is kept on the household.",
+    unlistedHousehold: "Household no longer listed",
+    areaPlaceholder: "No area",
+    membershipNumberHint: "Letters, digits, / or -.",
+    noDepartments: "No departments yet.",
+    smsOptOut: "Does not want SMS messages",
+    consent: "They agreed to the church keeping these details",
+    consentHint: "Ask them each time you save.",
+    submit: "Save member",
+    submitting: "Saving",
+    saveAnyway: "Save anyway",
+    cancel: "Cancel",
+    saved: (fullName: string) => `${fullName} saved`,
+    departmentsNotSaved: (reason: string) =>
+      `The details were saved, but the departments were not. ${reason}`,
+  },
+  duplicates: {
+    title: "This person may already be recorded",
+    description:
+      "These records have the same phone number, or the same name and date of birth. If this is someone else, save anyway.",
+    born: (date: string) => `born ${date}`,
+    opensInNewTab: "(opens in a new tab)",
+  },
+  profile: {
+    pageTitle: "Member",
+    details: "Details",
+    household: "Household and groups",
+    noHousehold: "Not in a household",
+    noDepartments: "No departments",
+    smsAllowed: "Allowed",
+    smsOptedOut: "Does not want SMS",
+    adultConfirmed: "Confirmed adult, no date of birth",
+    attendance: "Recent attendance",
+    attendanceCaption: "Recent services this person checked in to, newest first",
+    attendanceService: "Service",
+    attendanceCheckedIn: "Checked in",
+    noAttendance: "No attendance recorded yet.",
+    unknownService: "Service not available",
+    edit: "Edit",
+    archivedTitle: "This record is archived",
+    archivedReason: (reason: string) => `Reason: ${reason}`,
+    backToList: "Back to members",
+  },
+  archive: {
+    open: "Archive",
+    title: (fullName: string) => `Archive ${fullName}?`,
+    description:
+      "The record leaves the member list and keeps its history. Only a super admin can restore it.",
+    reasonLabel: "Reason",
+    reasonHint: "For example: moved away, or recorded twice.",
+    confirm: "Archive",
+    confirming: "Archiving",
+    cancel: "Cancel",
+    archived: (fullName: string) => `${fullName} archived`,
+  },
+  restore: {
+    open: "Restore",
+    restoring: "Restoring",
+    restored: (fullName: string) => `${fullName} restored`,
+  },
+  validation: {
+    firstNameRequired: "Enter their first name.",
+    lastNameRequired: "Enter their last name.",
+    nameTooLong: "The name is too long.",
+    phoneInvalid: "Enter a Ghana number, for example 024 123 4567.",
+    emailInvalid: "Enter a valid email address.",
+    dateInvalid: "Enter a valid date.",
+    dateOfBirthInFuture: "The date of birth cannot be in the future.",
+    membershipNumberInvalid: (maxLength: number) =>
+      `Use up to ${String(maxLength)} letters, digits, / or -.`,
+    statusRequired: "Choose a status.",
+    consentRequired: "Record their consent before saving.",
+    reasonRequired: "Enter a reason.",
+    reasonTooLong: (maxLength: number) =>
+      `Keep the reason to ${String(maxLength)} characters or fewer.`,
   },
   error: {
     title: "The member list could not load",

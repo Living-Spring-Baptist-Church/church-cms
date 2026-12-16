@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { cn } from "#helpers/cn.utils";
+import { useNativeDialog } from "#helpers/use-native-dialog";
 import { Icon } from "#icons/icon";
 import { Button } from "#primitives/button/button";
 
@@ -28,43 +29,16 @@ const SHEET_CLASS_NAME = cn(
   "not-open:backdrop:opacity-0 starting:open:backdrop:opacity-0",
 );
 
-function readFocusedElement(): HTMLElement | null {
-  return document.activeElement instanceof HTMLElement ? document.activeElement : null;
-}
-
 /**
  * A bottom sheet on the native modal dialog: the browser makes the page behind it inert, keeps
  * focus inside, and closes it on Escape. Focus goes back to whatever opened it.
  */
 export function Sheet({ isOpen, onClose, title, closeLabel, children, className }: SheetProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
+  const { dialogRef, handleClose, closeDialog, closeOnBackdropClick } = useNativeDialog(
+    isOpen,
+    onClose,
+  );
   const titleId = useId();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog === null || dialog.open === isOpen) {
-      return;
-    }
-    if (isOpen) {
-      openerRef.current = readFocusedElement();
-      dialog.showModal();
-    } else {
-      dialog.close();
-    }
-  }, [isOpen]);
-
-  function handleClose() {
-    onClose();
-    openerRef.current?.focus();
-  }
-
-  function closeOnBackdropClick(event: MouseEvent<HTMLDialogElement>) {
-    // The content fills the dialog, so a click that lands on the dialog itself is on the backdrop.
-    if (event.target === event.currentTarget) {
-      event.currentTarget.close();
-    }
-  }
 
   return (
     // Escape already closes the dialog natively; the click handler only adds tap-outside for pointers.
@@ -81,12 +55,7 @@ export function Sheet({ isOpen, onClose, title, closeLabel, children, className 
           <h2 id={titleId} className="text-lg font-semibold">
             {title}
           </h2>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={closeLabel}
-            onClick={() => dialogRef.current?.close()}
-          >
+          <Button variant="ghost" size="icon" aria-label={closeLabel} onClick={closeDialog}>
             <Icon name="x" className="size-5" />
           </Button>
         </header>

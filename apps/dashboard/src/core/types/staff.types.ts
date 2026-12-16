@@ -28,6 +28,8 @@ export type StaffMember = {
   readonly fullName: string;
   readonly email: string | null;
   readonly status: StaffStatus;
+  /** ISO timestamp of the last sign-in, null before the invite is accepted. */
+  readonly lastSignInAt: string | null;
   readonly roles: readonly StaffRoleAssignment[];
 };
 

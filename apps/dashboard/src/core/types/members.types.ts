@@ -1,5 +1,15 @@
 import type { MemberStatus } from "@lbc/db/dashboard";
+import type { UseFormReturn } from "react-hook-form";
 
+import type { ActionResult } from "@core/errors/app-error";
+import type {
+  ArchiveMemberInput,
+  MemberDuplicateCheckInput,
+  MemberFormInput,
+  MemberFormValues,
+  RestoreMemberInput,
+  SaveMemberInput,
+} from "@core/schemas/members.schema";
 import type { DepartmentOption } from "@core/types/staff.types";
 
 /** The rows per page the member list offers (MEMBER_PAGE_SIZES in core/data lists them in order). */
@@ -58,3 +68,80 @@ export type AreaOptions = {
 export type MemberFilterOptions = AreaOptions & {
   readonly departments: readonly DepartmentOption[];
 };
+
+/** A household a member can belong to. The address lives on the household (MEM-03). */
+export type HouseholdOption = {
+  readonly id: string;
+  readonly name: string;
+  readonly address: string | null;
+};
+
+/** The choices of the member form, read from the API. */
+export type MemberFormOptions = {
+  readonly departments: readonly DepartmentOption[];
+  readonly areas: readonly AreaOption[];
+  readonly households: readonly HouseholdOption[];
+};
+
+/** One check-in on the profile: the service and when the person checked in. */
+export type MemberAttendanceEntry = {
+  readonly id: string;
+  readonly checkedInAt: string;
+  readonly serviceName: string | null;
+};
+
+/** One member as the profile and the edit form show them (MEM-01). Dates are YYYY-MM-DD. */
+export type MemberProfile = {
+  readonly id: string;
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly fullName: string;
+  readonly phone: string | null;
+  readonly email: string | null;
+  readonly dateOfBirth: string | null;
+  readonly adultConfirmed: boolean;
+  readonly gender: string | null;
+  readonly maritalStatus: string | null;
+  readonly status: MemberStatus;
+  readonly firstVisitOn: string | null;
+  readonly joinedOn: string | null;
+  readonly smsOptOut: boolean;
+  readonly consentRecordedAt: string | null;
+  readonly membershipNumber: string | null;
+  readonly isArchived: boolean;
+  readonly archiveReason: string | null;
+  readonly household: HouseholdOption | null;
+  readonly area: AreaOption | null;
+  readonly departments: readonly DepartmentOption[];
+  readonly recentAttendance: readonly MemberAttendanceEntry[];
+};
+
+/** A record that may be the same person as the one being saved. */
+export type MemberDuplicate = {
+  readonly id: string;
+  readonly fullName: string;
+  readonly phone: string | null;
+  readonly dateOfBirth: string | null;
+  readonly isArchived: boolean;
+};
+
+/** A saved member. The departments are saved second, so they can fail on their own. */
+export type MemberSaveOutcome = {
+  readonly memberId: string;
+  /** A plain message when the details saved but the departments did not, otherwise null. */
+  readonly departmentsError: string | null;
+};
+
+/** The server actions the member form calls, passed in so the form stays testable. */
+export type MemberFormActions = {
+  readonly saveMember: (input: SaveMemberInput) => Promise<ActionResult<MemberSaveOutcome>>;
+  readonly findDuplicates: (
+    input: MemberDuplicateCheckInput,
+  ) => Promise<ActionResult<readonly MemberDuplicate[]>>;
+};
+
+export type ArchiveMemberAction = (input: ArchiveMemberInput) => Promise<ActionResult>;
+export type RestoreMemberAction = (input: RestoreMemberInput) => Promise<ActionResult>;
+
+/** The member form as its field groups receive it. */
+export type MemberFormApi = UseFormReturn<MemberFormInput, unknown, MemberFormValues>;

@@ -4,9 +4,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import { Alert, Button } from "@lbc/ui";
+import { Alert, Button, showToast } from "@lbc/ui";
 
 import { DEPARTMENT_SCOPED_ROLE, type StaffRoleName } from "@core/auth/roles";
+import { AUTH_COPY } from "@core/copy/auth.copy";
 import { STAFF_COPY } from "@core/copy/staff.copy";
 import { toRoleOptions } from "@core/data/staff.data";
 import {
@@ -25,11 +26,9 @@ type AddRoleFormProps = {
   grantRole: StaffRoleActions["grantRole"];
 };
 
-type FormOutcome = { readonly isSuccess: boolean; readonly message: string };
-
 /** Adds one role to a staff member; department head also needs the department they lead. */
 export function AddRoleForm({ staffId, availableRoles, departments, grantRole }: AddRoleFormProps) {
-  const [outcome, setOutcome] = useState<FormOutcome | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const { handleSubmit, control, reset } = useForm<
     StaffRoleChangeInput,
@@ -42,16 +41,16 @@ export function AddRoleForm({ staffId, availableRoles, departments, grantRole }:
   const isDepartmentRole = useWatch({ control, name: "role" }) === DEPARTMENT_SCOPED_ROLE;
 
   const submit = handleSubmit((change) => {
-    setOutcome(null);
+    setErrorMessage(null);
     startTransition(async () => {
       const result = await grantRole(change);
       startTransition(() => {
         if (result.ok) {
           reset();
-          setOutcome({ isSuccess: true, message: STAFF_COPY.addRole.added });
+          showToast(STAFF_COPY.addRole.added(AUTH_COPY.roleLabels[change.role]));
           return;
         }
-        setOutcome({ isSuccess: false, message: result.error.message });
+        setErrorMessage(result.error.message);
       });
     });
   });
@@ -75,9 +74,7 @@ export function AddRoleForm({ staffId, availableRoles, departments, grantRole }:
         <DepartmentSelect departments={departments} control={control} name="departmentId" />
       ) : null}
       <div aria-live="polite">
-        {outcome ? (
-          <Alert variant={outcome.isSuccess ? "success" : "destructive"}>{outcome.message}</Alert>
-        ) : null}
+        {errorMessage === null ? null : <Alert variant="destructive">{errorMessage}</Alert>}
       </div>
       <Button
         type="submit"

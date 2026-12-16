@@ -11,7 +11,7 @@ import {
   MEMBER_SEARCH_MAX_LENGTH,
   MEMBER_STATUSES,
 } from "@core/data/members.data";
-import { ROUTES } from "@core/data/routes.data";
+import { MEMBER_EDIT_SEGMENT, ROUTES } from "@core/data/routes.data";
 import type {
   MemberListFilters,
   MemberListPage,
@@ -40,6 +40,21 @@ type ParseOptions = {
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** True for a well formed UUID, so a malformed id in a URL is never sent to the API. */
+export function isUuid(candidate: string): boolean {
+  return UUID_PATTERN.test(candidate);
+}
+
+/** The profile page of one member, /members/[id]. */
+export function buildMemberProfileHref(memberId: string): string {
+  return `${ROUTES.members}/${memberId}`;
+}
+
+/** The edit page of one member, /members/[id]/edit. */
+export function buildMemberEditHref(memberId: string): string {
+  return `${buildMemberProfileHref(memberId)}/${MEMBER_EDIT_SEGMENT}`;
+}
+
 /** Turns the searchParams object Next passes a page into URLSearchParams, keeping repeated keys. */
 export function toUrlSearchParams(record: NextSearchParams): URLSearchParams {
   const params = new URLSearchParams();
@@ -58,7 +73,7 @@ function isMemberStatus(candidate: string): candidate is MemberStatus {
 
 function readUuid(params: SearchParamsReader, name: string): string | null {
   const candidate = params.get(name)?.trim() ?? "";
-  return UUID_PATTERN.test(candidate) ? candidate : null;
+  return isUuid(candidate) ? candidate : null;
 }
 
 function readStatus(params: SearchParamsReader): MemberStatus | null {
@@ -204,14 +219,15 @@ export function toMemberListRow(node: MemberListNode): MemberListRow {
 
 /**
  * The choices of a filter select, plus the one in the URL when it is not among them (an archived area,
- * an old link), so the select shows what the list is really filtered by instead of "All".
+ * an old link), so the select shows what the list is really filtered by instead of "All". An empty
+ * selection is no choice, as in a form field left blank.
  */
 export function withUnlistedChoice(
   choices: readonly SelectOption[],
   selected: string | null,
   unlistedLabel: string,
 ): readonly SelectOption[] {
-  if (selected === null || choices.some((choice) => choice.value === selected)) {
+  if (selected === null || selected === "" || choices.some((choice) => choice.value === selected)) {
     return choices;
   }
   return [...choices, { value: selected, label: unlistedLabel }];

@@ -53,6 +53,12 @@ export const ARCHIVED_MEMBER_ROLES: readonly StaffRoleName[] = [
   "secretary",
 ];
 
+/**
+ * MEM-01 and MEM-05 (LBC-28): who adds, edits and archives members. Matches private.can_manage_members(); the
+ * database refuses everyone else with AUTH_FORBIDDEN. Restoring an archived member is SUPER_ADMIN_ROLES only.
+ */
+export const MEMBER_WRITE_ROLES: readonly StaffRoleName[] = ["super_admin", "secretary"];
+
 /** The one role that is held for a department, so granting it needs a department. */
 export const DEPARTMENT_SCOPED_ROLE: StaffRoleName = "department_head";
 

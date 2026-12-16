@@ -12,6 +12,10 @@ export const SHELL_COPY = {
     evening: "Good evening",
   },
   notifications: "Notifications",
+  /** The region where outcome messages ("Member saved") appear. */
+  toastRegion: "Updates",
+  dismissToast: "Dismiss",
+  closeDialog: "Close",
   /** A toggle: pressed means the dark theme is on. */
   darkThemeToggle: "Use dark theme",
   more: {

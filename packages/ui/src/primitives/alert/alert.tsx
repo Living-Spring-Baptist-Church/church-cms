@@ -10,6 +10,8 @@ export const alertVariants = cva("flex items-start gap-3 rounded-md border p-3 t
       destructive: "border-destructive bg-background text-destructive-text",
       info: "border-info bg-info-surface text-foreground",
       success: "border-success bg-success-surface text-foreground",
+      /** Something to check before going on, which does not stop the user (a likely duplicate). */
+      warning: "border-warning bg-warning-surface text-foreground",
     },
   },
   defaultVariants: { variant: "info" },
@@ -21,6 +23,7 @@ const ALERT_ICONS: Readonly<
   destructive: "circle-alert",
   info: "info",
   success: "check",
+  warning: "circle-alert",
 };
 
 export type AlertProps = ComponentProps<"div"> & VariantProps<typeof alertVariants>;

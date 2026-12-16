@@ -295,7 +295,7 @@ cross join (values
     '{"super_admin": "1", "secretary": "1"}'::jsonb, '0'),
   ('edit child', $$update public.members set last_name = 'Edited' where first_name = 'ChildKids'$$,
     '{"super_admin": "1", "secretary": "1", "head_children": "1"}'::jsonb, '0'),
-  ('archive adult', $$update public.members set archived_at = now() where first_name = 'AdultNoDept'$$,
+  ('archive adult', $$update public.members set archived_at = now(), archive_reason = 'Moved away' where first_name = 'AdultNoDept'$$,
     '{"super_admin": "1", "secretary": "1"}'::jsonb, '0')
 ) as actions (action, statement, allowed, otherwise);
 
@@ -398,7 +398,7 @@ select is(
   'should audit the GraphQL edit with the secretary as actor and the exact changed fields');
 
 select is(
-  pg_temp.graphql_as('secretary', $$mutation { updateMembersCollection(set: { archivedAt: "2026-10-07T10:00:00Z" }, filter: { firstName: { eq: "Nana Adwoa" } }) { affectedCount } }$$) #>> '{data,updateMembersCollection,affectedCount}',
+  pg_temp.graphql_as('secretary', $$mutation { updateMembersCollection(set: { archivedAt: "2026-10-07T10:00:00Z", archiveReason: "Moved away" }, filter: { firstName: { eq: "Nana Adwoa" } }) { affectedCount } }$$) #>> '{data,updateMembersCollection,affectedCount}',
   '1', 'should let the secretary archive a member through GraphQL');
 select is(
   jsonb_array_length(pg_temp.graphql_as('usher', $$query { memberNamesCollection(filter: { firstName: { eq: "Nana Adwoa" } }) { edges { node { id } } } }$$) #> '{data,memberNamesCollection,edges}'),
@@ -407,8 +407,8 @@ select is(
   jsonb_array_length(pg_temp.graphql_as('pastor', $$query { membersCollection(filter: { firstName: { eq: "Nana Adwoa" } }) { edges { node { id } } } }$$) #> '{data,membersCollection,edges}'),
   1, 'should show an archived member to the pastor');
 select is(
-  pg_temp.graphql_as('secretary', $$mutation { updateMembersCollection(set: { archivedAt: null }, filter: { firstName: { eq: "Nana Adwoa" } }) { affectedCount } }$$) #>> '{data,updateMembersCollection,affectedCount}',
-  '1', 'should let the secretary restore an archived member');
+  pg_temp.graphql_as('super_admin', $$mutation { updateMembersCollection(set: { archivedAt: null }, filter: { firstName: { eq: "Nana Adwoa" } }) { affectedCount } }$$) #>> '{data,updateMembersCollection,affectedCount}',
+  '1', 'should let the super admin restore an archived member (LBC-28: only a super admin restores)');
 select is(
   jsonb_array_length(pg_temp.graphql_as('usher', $$query { memberNamesCollection(filter: { firstName: { eq: "Nana Adwoa" } }) { edges { node { id } } } }$$) #> '{data,memberNamesCollection,edges}'),
   1, 'should show a restored member to the usher again');

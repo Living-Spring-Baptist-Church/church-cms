@@ -81,4 +81,9 @@ describe("ConfirmDialog", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+  it("should show extra content such as a reason field under the description", () => {
+    renderDialog({ children: <label htmlFor="reason">Reason</label> });
+
+    expect(screen.getByRole("dialog")).toHaveTextContent("Reason");
+  });
 });
