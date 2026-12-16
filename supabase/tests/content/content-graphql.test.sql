@@ -266,7 +266,7 @@ select is(pg_temp.type_fields('super_admin', 'Staff') @> '["approvedContentItems
   'should list the four content relationships on Staff');
 
 -- What anon can reach at all
-select is(pg_temp.query_names('anon'), '["contentItemsByPk", "contentItemsCollection", "node", "sermonsByPk", "sermonsCollection"]'::jsonb, 'should offer anon only the two content collections and node as queries');
+select is(pg_temp.query_names('anon'), '["contentItemsByPk", "contentItemsCollection", "node", "sermonsByPk", "sermonsCollection", "settingsByPk", "settingsCollection"]'::jsonb, 'should offer anon only the two content collections, the church profile (LBC-23) and node as queries');
 select is(pg_temp.graphql_as('anon', '{ __schema { mutationType { fields { name } } } }') #>> '{data,__schema,mutationType}', null, 'should offer anon no mutation at all');
 select is(pg_temp.graphql_as('anon', '{ __type(name: "Staff") { name } }') #>> '{data,__type}', null, 'should not show anon the Staff type');
 select is(pg_temp.graphql_as('anon', '{ __type(name: "ContentItemsFilter") { name } }') #>> '{data,__type,name}', 'ContentItemsFilter', 'should show anon the filter of the public columns');

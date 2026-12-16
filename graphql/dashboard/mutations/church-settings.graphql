@@ -1,0 +1,23 @@
+mutation UpdateChurchSettings(
+  $churchName: String!
+  $currency: String!
+  $timeZone: String!
+  $financeMode: String!
+  $logoPath: String
+) {
+  updateChurchSettings(
+    pChurchName: $churchName
+    pCurrency: $currency
+    pTimeZone: $timeZone
+    pFinanceMode: $financeMode
+    pLogoPath: $logoPath
+  ) {
+    id
+    churchName
+    currency
+    timeZone
+    financeMode
+    logoPath
+    updatedAt
+  }
+}
