@@ -1,9 +1,10 @@
 import { chooseSelectOption, openSelectOptions } from "@lbc/ui/testing/select-field";
-import { render, screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ActionResult } from "@core/errors/app-error";
+import { renderWithToaster } from "@test/render-with-toaster";
 
 import { AddRoleForm } from "./add-role-form";
 
@@ -12,7 +13,7 @@ const DEPARTMENT_ID = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 
 function renderForm(result: ActionResult = { ok: true, data: undefined }) {
   const grantRole = vi.fn().mockResolvedValue(result);
-  render(
+  renderWithToaster(
     <AddRoleForm
       staffId={STAFF_ID}
       availableRoles={["pastor", "department_head"]}
@@ -53,8 +54,10 @@ describe("AddRoleForm", () => {
       role: "pastor",
       departmentId: null,
     });
-    expect(await screen.findByText("Role added.")).toBeInTheDocument();
-    expect(roleField()).toHaveTextContent("Choose a role");
+    expect(await screen.findByText("Pastor role added")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(roleField()).toHaveTextContent("Choose a role");
+    });
   });
 
   it("should require a department for department head", async () => {

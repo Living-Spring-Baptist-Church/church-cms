@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { Toaster } from "@lbc/ui";
+
+import { SHELL_COPY } from "@core/copy/shell.copy";
 import { SITE_COPY } from "@core/copy/site.copy";
 import { buildColorSchemeScript } from "@helpers/theme.utils";
 
@@ -34,7 +37,11 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <Toaster regionLabel={SHELL_COPY.toastRegion} dismissLabel={SHELL_COPY.dismissToast}>
+          {children}
+        </Toaster>
+      </body>
     </html>
   );
 }

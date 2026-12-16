@@ -1,40 +1,25 @@
-import { Card, CardContent, CardHeader, Skeleton } from "@lbc/ui";
+import { Skeleton } from "@lbc/ui";
 
 import { PAGE_MAIN_CLASS_NAME } from "@core/data/shell.data";
 
-const SKELETON_CARD_KEYS = ["first", "second"] as const;
+const SKELETON_ROW_KEYS = ["first", "second", "third", "fourth"] as const;
 
-/** Mirrors the staff page: heading, the invite card, then staff cards. */
+/** Mirrors the staff page: heading and Invite staff button, then the staff table or cards. */
 export default function StaffSettingsLoading() {
   return (
     <main id="main-content" className={PAGE_MAIN_CLASS_NAME}>
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-8 w-1/3" />
-        <Skeleton className="h-4 w-2/3" />
+      <div className="flex flex-col gap-4 sm:flex-row sm:justify-between">
+        <div className="flex flex-1 flex-col gap-2">
+          <Skeleton className="h-8 w-1/3" />
+          <Skeleton className="h-4 w-2/3" />
+        </div>
+        <Skeleton className="h-11 w-32" />
       </div>
-      <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-1/2" />
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <Skeleton className="h-11 w-full" />
-          <Skeleton className="h-11 w-full" />
-          <Skeleton className="h-24 w-full" />
-        </CardContent>
-      </Card>
-      <ul className="grid gap-6 lg:grid-cols-2">
-        {SKELETON_CARD_KEYS.map((cardKey) => (
-          <li key={cardKey}>
-            <Card>
-              <CardHeader>
-                <Skeleton className="h-6 w-1/2" />
-                <Skeleton className="h-4 w-2/3" />
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
-                <Skeleton className="h-11 w-full" />
-                <Skeleton className="h-11 w-full" />
-              </CardContent>
-            </Card>
+      <Skeleton className="h-6 w-1/4" />
+      <ul className="flex flex-col gap-3">
+        {SKELETON_ROW_KEYS.map((rowKey) => (
+          <li key={rowKey}>
+            <Skeleton className="h-24 w-full lg:h-11" />
           </li>
         ))}
       </ul>

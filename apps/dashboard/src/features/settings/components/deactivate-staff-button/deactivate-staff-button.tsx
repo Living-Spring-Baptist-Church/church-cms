@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { Button, ConfirmDialog } from "@lbc/ui";
+import { Button, ConfirmDialog, showToast } from "@lbc/ui";
 
 import { STAFF_COPY } from "@core/copy/staff.copy";
 import type { StaffRoleActions } from "@core/types/staff.types";
@@ -36,6 +36,7 @@ export function DeactivateStaffButton({
       startTransition(() => {
         if (result.ok) {
           setIsOpen(false);
+          showToast(STAFF_COPY.deactivate.deactivated(fullName));
           return;
         }
         setErrorMessage(result.error.message);

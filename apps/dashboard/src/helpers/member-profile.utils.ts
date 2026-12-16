@@ -13,7 +13,10 @@ type MemberDuplicateNode = NonNullable<
   MemberDuplicatesQuery["listMemberDuplicates"]
 >["edges"][number]["node"];
 
-function fullNameOf(person: { readonly firstName: string; readonly lastName: string }): string {
+export function fullNameOf(person: {
+  readonly firstName: string;
+  readonly lastName: string;
+}): string {
   return `${person.firstName} ${person.lastName}`;
 }
 

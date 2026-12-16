@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { ActionResult } from "@core/errors/app-error";
+import { renderWithToaster } from "@test/render-with-toaster";
 
 import { DeactivateStaffButton } from "./deactivate-staff-button";
 
@@ -22,7 +23,7 @@ beforeAll(() => {
 
 function renderButton(result: ActionResult) {
   const deactivateStaff = vi.fn().mockResolvedValue(result);
-  render(
+  renderWithToaster(
     <DeactivateStaffButton
       staffId={STAFF_ID}
       fullName="Ama Mensah"
@@ -55,6 +56,7 @@ describe("DeactivateStaffButton", () => {
     await userEvent.click(screen.getByRole("button", { name: "Deactivate" }));
 
     expect(deactivateStaff).toHaveBeenCalledWith({ staffId: STAFF_ID });
+    expect(await screen.findByText("Ama Mensah deactivated")).toBeInTheDocument();
     expect(dialog).not.toHaveAttribute("open");
   });
 

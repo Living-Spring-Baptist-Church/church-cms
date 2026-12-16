@@ -270,7 +270,7 @@ Every screen that fetches or submits data has all three, not just the happy path
 - `core/errors/error-messages.data.ts` maps every error code to a plain message. Users never see raw backend text, codes or stack traces.
 - Partial data: render what resolved and flag what did not; a fully failed query shows the error state.
 - `error.tsx` and `global-error.tsx` catch anything unhandled and log it.
-- Validation errors appear inline next to the field, not only as a toast. Toasts are for outcomes ("Offering recorded").
+- Validation errors appear inline next to the field, not only as a toast. Toasts are for outcomes ("Offering recorded"). Every successful create, update, archive, restore, invite, role change or deactivation shows one through `showToast()`. Short create forms (an invite, a role) open in a `Dialog`; long forms such as a member stay full pages.
 - No scattered `try/catch` in components. Server actions return a typed result (`{ ok: true, data } | { ok: false, error: AppError }`).
 
 ## 16. Visual design and motion
@@ -324,7 +324,8 @@ pnpm verify          everything CI runs (see CLAUDE.md §6)
 
 Record real deviations here as they are discovered, with the majority pattern to follow. Never use a minority pattern as a precedent for new code.
 
-- `Sheet` (`packages/ui/src/primitives/sheet`) is built on the native modal `<dialog>` rather than shadcn's Radix Dialog: the browser gives focus containment, Escape and an inert page with no new dependency, and its enter and exit run as CSS transitions. If the shadcn `dialog` primitive is added later, decide in review whether `Sheet` moves onto it.
+- `Sheet` (`packages/ui/src/primitives/sheet`) is built on the native modal `<dialog>` rather than shadcn's Radix Dialog: the browser gives focus containment, Escape and an inert page with no new dependency, and its enter and exit run as CSS transitions. `Dialog` (LBC-62) follows the same approach rather than shadcn's Radix Dialog: both share `useNativeDialog` (`packages/ui/src/helpers`), and a select inside a `Dialog` portals its list into the dialog (`DialogPortalContext`) because the page behind a modal dialog is inert.
+- Toasts (LBC-62) are a small in-house store and `Toaster` in `packages/ui`, not `sonner`: the motion rules above (CSS transitions on the theme tokens, no animation library) and the native modal dialog (which makes a toast outside it inert) need control a library does not give. Mount `<Toaster>` once in the root layout and call `showToast(message)` after a successful mutation, before any client navigation; the store outlives the navigation. An open `Dialog` shows the toasts inside itself. Errors stay inline (§15).
 - The Radix Select parts in `packages/ui/src/primitives/select/` (trigger, content, item) are internal: they are not exported from `@lbc/ui`, and apps use them only through `SelectField`. Export them if a second kind of dropdown is ever needed.
 - Node command line scripts under `scripts/` report through `console` (the root ESLint config turns `no-console` off for them), so they are exempt from the logger rule in CLAUDE.md. App and package code still uses the logger.
 
