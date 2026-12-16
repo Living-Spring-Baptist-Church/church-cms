@@ -1,9 +1,10 @@
 import { chooseSelectOption } from "@lbc/ui/testing/select-field";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ActionResult } from "@core/errors/app-error";
+import { renderWithToaster } from "@test/render-with-toaster";
 
 import { InviteStaffForm } from "./invite-staff-form";
 
@@ -12,8 +13,11 @@ const DEPARTMENTS = [{ id: DEPARTMENT_ID, name: "Choir" }];
 
 function renderForm(result: ActionResult = { ok: true, data: undefined }) {
   const inviteStaff = vi.fn().mockResolvedValue(result);
-  render(<InviteStaffForm departments={DEPARTMENTS} inviteStaff={inviteStaff} />);
-  return { inviteStaff };
+  const onInvited = vi.fn();
+  renderWithToaster(
+    <InviteStaffForm departments={DEPARTMENTS} inviteStaff={inviteStaff} onInvited={onInvited} />,
+  );
+  return { inviteStaff, onInvited };
 }
 
 async function fillIn(email: string, fullName: string) {
@@ -23,7 +27,7 @@ async function fillIn(email: string, fullName: string) {
 
 describe("InviteStaffForm", () => {
   it("should send the invite with the chosen roles and confirm it", async () => {
-    const { inviteStaff } = renderForm();
+    const { inviteStaff, onInvited } = renderForm();
 
     await fillIn("new@demo.church", "New Person");
     await userEvent.click(screen.getByRole("checkbox", { name: "Usher" }));
@@ -36,7 +40,8 @@ describe("InviteStaffForm", () => {
       roles: ["secretary", "usher"],
       departmentId: null,
     });
-    expect(await screen.findByText("Invite sent to new@demo.church.")).toBeInTheDocument();
+    expect(await screen.findByText("Invite sent to new@demo.church")).toBeInTheDocument();
+    expect(onInvited).toHaveBeenCalledOnce();
     expect(screen.getByLabelText("Email")).toHaveValue("");
   });
 

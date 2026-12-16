@@ -1,2 +1,2 @@
-export { InviteStaffForm } from "./invite-staff-form/invite-staff-form";
+export { InviteStaffDialog } from "./invite-staff-dialog/invite-staff-dialog";
 export { StaffDirectory } from "./staff-directory/staff-directory";

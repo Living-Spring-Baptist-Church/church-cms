@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import { Alert, Button, CheckboxGroupField, FormField } from "@lbc/ui";
+import { Alert, Button, CheckboxGroupField, FormField, showToast } from "@lbc/ui";
 
 import { DEPARTMENT_SCOPED_ROLE, STAFF_ROLES } from "@core/auth/roles";
 import { STAFF_COPY } from "@core/copy/staff.copy";
@@ -21,16 +21,16 @@ import { DepartmentSelect } from "@features/settings/components/department-selec
 type InviteStaffFormProps = {
   departments: readonly DepartmentOption[];
   inviteStaff: (input: InviteStaffInput) => Promise<ActionResult>;
+  /** Called after the invite is sent, for example to close the dialog the form is in. */
+  onInvited?: () => void;
 };
-
-type FormOutcome = { readonly isSuccess: boolean; readonly message: string };
 
 const ROLE_OPTIONS = toRoleOptions(STAFF_ROLES);
 const EMPTY_INVITE: InviteStaffInput = { email: "", fullName: "", roles: [], departmentId: "" };
 
 /** SET-02: invites a person by email with their roles. Supabase Auth sends the invite email. */
-export function InviteStaffForm({ departments, inviteStaff }: InviteStaffFormProps) {
-  const [outcome, setOutcome] = useState<FormOutcome | null>(null);
+export function InviteStaffForm({ departments, inviteStaff, onInvited }: InviteStaffFormProps) {
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const {
     register,
@@ -47,16 +47,17 @@ export function InviteStaffForm({ departments, inviteStaff }: InviteStaffFormPro
   );
 
   const submit = handleSubmit((invite) => {
-    setOutcome(null);
+    setErrorMessage(null);
     startTransition(async () => {
       const result = await inviteStaff(invite);
       startTransition(() => {
         if (result.ok) {
           reset(EMPTY_INVITE);
-          setOutcome({ isSuccess: true, message: STAFF_COPY.invite.sent(invite.email) });
+          showToast(STAFF_COPY.invite.sent(invite.email));
+          onInvited?.();
           return;
         }
-        setOutcome({ isSuccess: false, message: result.error.message });
+        setErrorMessage(result.error.message);
       });
     });
   });
@@ -96,9 +97,7 @@ export function InviteStaffForm({ departments, inviteStaff }: InviteStaffFormPro
         <DepartmentSelect departments={departments} control={control} name="departmentId" />
       ) : null}
       <div aria-live="polite">
-        {outcome ? (
-          <Alert variant={outcome.isSuccess ? "success" : "destructive"}>{outcome.message}</Alert>
-        ) : null}
+        {errorMessage === null ? null : <Alert variant="destructive">{errorMessage}</Alert>}
       </div>
       <Button type="submit" disabled={isPending} aria-busy={isPending} className="self-start">
         {isPending ? STAFF_COPY.invite.submitting : STAFF_COPY.invite.submit}

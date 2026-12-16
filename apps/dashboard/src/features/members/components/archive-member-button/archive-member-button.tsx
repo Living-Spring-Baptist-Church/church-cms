@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { Button, ConfirmDialog, FormField } from "@lbc/ui";
+import { Button, ConfirmDialog, FormField, showToast } from "@lbc/ui";
 
 import { MEMBERS_COPY } from "@core/copy/members.copy";
 import { MEMBER_ARCHIVE_REASON_MAX_LENGTH } from "@core/data/members.data";
@@ -49,6 +49,7 @@ export function ArchiveMemberButton({
       startTransition(() => {
         if (result.ok) {
           closeDialog();
+          showToast(copy.archived(fullName));
           return;
         }
         setErrorMessage(result.error.message);

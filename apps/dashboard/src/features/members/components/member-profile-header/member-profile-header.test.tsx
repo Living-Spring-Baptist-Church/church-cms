@@ -1,9 +1,10 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ArchiveMemberAction, RestoreMemberAction } from "@core/types/members.types";
 import { buildMemberProfile, FAKE_MEMBER_ID } from "@test/member-profile-fakes";
+import { renderWithToaster } from "@test/render-with-toaster";
 
 import { MemberProfileHeader } from "./member-profile-header";
 
@@ -20,7 +21,7 @@ function renderHeader({
   canRestore = false,
   restoreMember = vi.fn<RestoreMemberAction>(),
 }: HeaderOptions = {}) {
-  render(
+  renderWithToaster(
     <MemberProfileHeader
       profile={buildMemberProfile({ isArchived, archiveReason: isArchived ? "Moved away" : null })}
       canWrite={canWrite}
@@ -61,6 +62,20 @@ describe("MemberProfileHeader", () => {
     expect(screen.getByText("Reason: Moved away")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Restore" })).not.toBeInTheDocument();
+  });
+
+  it("should restore for a super admin and confirm it in a toast", async () => {
+    const restoreMember = vi.fn<RestoreMemberAction>().mockResolvedValue({
+      ok: true,
+      data: undefined,
+    });
+    renderHeader({ isArchived: true, canRestore: true, restoreMember });
+
+    await userEvent.click(screen.getByRole("button", { name: "Restore" }));
+
+    expect(
+      await screen.findByText(`${buildMemberProfile().fullName} restored`),
+    ).toBeInTheDocument();
   });
 
   it("should let a super admin restore, and show a refusal plainly", async () => {

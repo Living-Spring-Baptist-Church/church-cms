@@ -2,18 +2,23 @@
 
 import { useState, useTransition } from "react";
 
-import { Alert, Button } from "@lbc/ui";
+import { Alert, Button, showToast } from "@lbc/ui";
 
 import { MEMBERS_COPY } from "@core/copy/members.copy";
 import type { RestoreMemberAction } from "@core/types/members.types";
 
 type RestoreMemberButtonProps = {
   memberId: string;
+  fullName: string;
   restoreMember: RestoreMemberAction;
 };
 
 /** MEM-05: brings an archived member back to the list. Super admin only; the page hides it from others. */
-export function RestoreMemberButton({ memberId, restoreMember }: RestoreMemberButtonProps) {
+export function RestoreMemberButton({
+  memberId,
+  fullName,
+  restoreMember,
+}: RestoreMemberButtonProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const copy = MEMBERS_COPY.restore;
@@ -23,9 +28,11 @@ export function RestoreMemberButton({ memberId, restoreMember }: RestoreMemberBu
     startTransition(async () => {
       const result = await restoreMember({ memberId });
       startTransition(() => {
-        if (!result.ok) {
-          setErrorMessage(result.error.message);
+        if (result.ok) {
+          showToast(copy.restored(fullName));
+          return;
         }
+        setErrorMessage(result.error.message);
       });
     });
   }

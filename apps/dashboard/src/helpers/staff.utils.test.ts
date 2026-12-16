@@ -6,6 +6,9 @@ import {
   determineStaffStatus,
   formatRoleLabels,
   rolesAvailableToAdd,
+  describeRoleAssignment,
+  formatDepartmentNames,
+  formatLastSignIn,
   toStaffMember,
 } from "./staff.utils";
 
@@ -59,6 +62,7 @@ describe("toStaffMember", () => {
       fullName: "Demo Head",
       email: "head@demo.church",
       status: "invited",
+      lastSignInAt: null,
       roles: [
         { id: "r1", role: "department_head", departmentId: "d1", departmentName: "Choir" },
         { id: "r2", role: "usher", departmentId: null, departmentName: null },
@@ -109,5 +113,55 @@ describe("formatRoleLabels", () => {
 
   it("should be empty when no roles are held", () => {
     expect(formatRoleLabels([])).toBe("");
+  });
+});
+
+describe("formatDepartmentNames", () => {
+  it("should list each led department once, in order", () => {
+    expect(
+      formatDepartmentNames([
+        { id: "r1", role: "department_head", departmentId: "d1", departmentName: "Choir" },
+        { id: "r2", role: "usher", departmentId: null, departmentName: null },
+        { id: "r3", role: "department_head", departmentId: "d2", departmentName: "Ushering" },
+        { id: "r4", role: "department_head", departmentId: "d1", departmentName: "Choir" },
+      ]),
+    ).toBe("Choir, Ushering");
+  });
+
+  it("should say none when no department is led", () => {
+    expect(
+      formatDepartmentNames([
+        { id: "r2", role: "usher", departmentId: null, departmentName: null },
+      ]),
+    ).toBe("None");
+  });
+});
+
+describe("formatLastSignIn", () => {
+  it("should show the date and time of the last sign-in", () => {
+    expect(formatLastSignIn("2026-12-01T09:30:00Z")).toContain("1 Dec 2026");
+  });
+
+  it("should say never before the first sign-in", () => {
+    expect(formatLastSignIn(null)).toBe("Never");
+  });
+});
+
+describe("describeRoleAssignment", () => {
+  it("should name a plain role by its label", () => {
+    expect(
+      describeRoleAssignment({ id: "r2", role: "usher", departmentId: null, departmentName: null }),
+    ).toBe("Usher");
+  });
+
+  it("should add the department to a department head role", () => {
+    expect(
+      describeRoleAssignment({
+        id: "r1",
+        role: "department_head",
+        departmentId: "d1",
+        departmentName: "Choir",
+      }),
+    ).toBe("Department head, Choir");
   });
 });

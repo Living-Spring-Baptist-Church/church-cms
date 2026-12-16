@@ -68,7 +68,11 @@ export function MemberProfileHeader({
         </Alert>
       ) : null}
       {profile.isArchived && canRestore ? (
-        <RestoreMemberButton memberId={profile.id} restoreMember={restoreMember} />
+        <RestoreMemberButton
+          memberId={profile.id}
+          fullName={profile.fullName}
+          restoreMember={restoreMember}
+        />
       ) : null}
     </header>
   );
