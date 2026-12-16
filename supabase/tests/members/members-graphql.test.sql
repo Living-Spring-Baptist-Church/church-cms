@@ -237,7 +237,7 @@ $$;
 -- name would make one relationship silently resolve to the wrong table)
 
 select is(pg_temp.type_fields('Members'),
-  '["adultConfirmed", "archivedAt", "archiveReason", "area", "areaId", "attendanceCheckinsCollection", "consentRecordedAt", "createdAt", "dateOfBirth", "email", "firstName", "firstVisitOn", "gender", "household", "householdId", "id", "joinedOn", "lastName", "maritalStatus", "memberDepartmentsCollection", "membershipNumber", "nodeId", "phone", "programParticipantsCollection", "smsOptOut", "staffCollection", "status", "updatedAt", "visitorFollowupsCollection"]'::jsonb,
+  '["adultConfirmed", "archivedAt", "archiveReason", "area", "areaId", "attendanceCheckinsCollection", "consentRecordedAt", "createdAt", "dateOfBirth", "email", "firstName", "firstVisitOn", "gender", "household", "householdId", "howHeard", "id", "joinedOn", "lastName", "maritalStatus", "memberDepartmentsCollection", "membershipNumber", "nodeId", "phone", "programParticipantsCollection", "smsOptOut", "staffCollection", "status", "updatedAt", "visitorFollowupsCollection"]'::jsonb,
   'should list exactly these fields on Members');
 select is(pg_temp.type_fields('Households'),
   '["address", "archivedAt", "createdAt", "id", "membersCollection", "name", "nodeId", "updatedAt"]'::jsonb,

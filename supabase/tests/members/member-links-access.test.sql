@@ -318,13 +318,13 @@ select is(
   pg_temp.run_as(label, $$insert into public.visitor_followups (member_id, assigned_to, notes, due_on) values ('60000000-0000-4000-8000-000000000003', null, 'NewFollow', current_date)$$),
   1::bigint,
   format('should let %s create a follow-up for an adult', label)
-) from actors where label in ('super_admin', 'secretary') order by label;
+) from actors where label in ('super_admin', 'secretary', 'pastor', 'usher_and_pastor') order by label;
 
 select throws_ok(
   pg_temp.attempt(label, $$insert into public.visitor_followups (member_id, notes) values ('60000000-0000-4000-8000-000000000003', 'NewFollow')$$),
   '42501', null,
   format('should reject %s creating a follow-up', label)
-) from actors where label not in ('super_admin', 'secretary') order by label;
+) from actors where label not in ('super_admin', 'secretary', 'pastor', 'usher_and_pastor') order by label;
 
 select throws_ok(
   pg_temp.attempt('secretary', $$insert into public.visitor_followups (member_id, notes) values ('60000000-0000-4000-8000-000000000006', 'MinorFollow')$$),
@@ -358,8 +358,8 @@ select is(
 
 select is(
   pg_temp.run_as(label, $$update public.visitor_followups set status = 'contacted' where notes = 'FollowAdult'$$),
-  case when label in ('super_admin', 'secretary') then 1 else 0 end::bigint,
-  format('should let %s move a follow-up on only if super admin or secretary', label)
+  case when label in ('super_admin', 'secretary', 'pastor', 'usher_and_pastor') then 1 else 0 end::bigint,
+  format('should let %s move a follow-up on only if super admin, pastor or secretary', label)
 ) from actors where label <> 'anon' order by label;
 
 select throws_ok(pg_temp.attempt('anon', $$update public.visitor_followups set status = 'done'$$), '42501', null, 'should deny anon updating follow-ups');

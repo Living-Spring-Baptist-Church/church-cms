@@ -1,0 +1,42 @@
+# MEM-02 (LBC-29). Follow-ups are read by super admin, pastor and secretary only, for visitors they may see (RLS);
+# every other role gets an empty list and an overdue count of 0. Overdue means not done and due before today in the
+# church time zone, for members who are not archived.
+query VisitorFollowups($first: Int!, $after: Cursor, $filter: VisitorFollowupsFilter) {
+  visitorFollowupsCollection(
+    first: $first
+    after: $after
+    filter: $filter
+    orderBy: [{ dueOn: AscNullsLast }, { createdAt: AscNullsLast }]
+  ) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        status
+        dueOn
+        notes
+        assignedTo
+        assignedStaff {
+          id
+          fullName
+        }
+        member {
+          id
+          firstName
+          lastName
+          phone
+          status
+          firstVisitOn
+          howHeard
+        }
+      }
+    }
+  }
+}
+
+query OverdueVisitorFollowupCount {
+  getOverdueVisitorFollowupCount
+}
