@@ -85,6 +85,8 @@ The Supabase CLI is pinned in `packages/db` (**supabase 2.117.0**) and runs thro
 
 First run: `pnpm db:start` (the first start downloads the Docker images and takes a few minutes), then copy `.env.example` to `.env.local` and fill it in from `pnpm db:status`. `.env.local` is gitignored; never commit keys.
 
+Attendance edit window (LBC-43): an usher can record or change a service's headcount until the end of the seventh day after the service day (church time zone). After that only the secretary or super admin can, and the usher gets `AUTH_FORBIDDEN`. The seeded October 2026 services are past that window, so sign in as `secretary@demo.church` to change their counts, or use an upcoming generated Sunday as the usher.
+
 ### Hosted demo project (manual, one time)
 
 The demo runs on the Supabase **free** plan with seed data only (ADR-004, ADR-016). A church account owner does this once:
