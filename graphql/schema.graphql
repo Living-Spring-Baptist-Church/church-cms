@@ -94,6 +94,23 @@ input BooleanListFilter {
   overlaps: [Boolean!]
 }
 
+enum ContactMethod {
+  email
+  phone
+  sms
+  whatsapp
+}
+
+"""
+Boolean expression comparing fields on type "ContactMethod"
+"""
+input ContactMethodFilter {
+  eq: ContactMethod
+  in: [ContactMethod!]
+  is: FilterIs
+  neq: ContactMethod
+}
+
 type ContentItems implements Node {
   body: String
   expiresAt: Datetime
@@ -312,6 +329,23 @@ input IntListFilter {
 
 """A Javascript Object Notation value serialized as a string"""
 scalar JSON
+
+enum MemberHowJoined {
+  baptism
+  other
+  profession_of_faith
+  transfer
+}
+
+"""
+Boolean expression comparing fields on type "MemberHowJoined"
+"""
+input MemberHowJoinedFilter {
+  eq: MemberHowJoined
+  in: [MemberHowJoined!]
+  is: FilterIs
+  neq: MemberHowJoined
+}
 
 enum MemberStatus {
   active

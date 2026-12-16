@@ -143,7 +143,30 @@ create table members (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   archived_at timestamptz,
-  archive_reason text                            -- required when archiving, cleared on restore (LBC-28)
+  archive_reason text,                           -- required when archiving, cleared on restore (LBC-28)
+  -- Extended profile (LBC-63), all optional, saved by updateMemberProfileDetails and setMemberPhoto:
+  preferred_name text, photo_path text,          -- photo in the private member-photos bucket, under <member id>/
+  second_phone text,                             -- +233 and 9 digits, like phone
+  preferred_contact_method contact_method,       -- phone, sms, email, whatsapp
+  occupation text, employer text, nationality text, primary_language text,
+  emergency_contact_name text, emergency_contact_relationship text, emergency_contact_phone text,
+  married_on date, saved_on date, baptised_on date, baptism_place text,
+  how_joined member_how_joined,                  -- transfer, baptism, profession_of_faith, other
+  leadership_titles text[]                       -- at most 10, each at most 200 characters
+);
+
+create table member_medical_notes (  -- LBC-63, one row per member; super admin and children's ministry heads only
+  id uuid primary key default gen_random_uuid(),
+  member_id uuid not null unique references members(id),
+  allergies text, medical_notes text            -- at most 4000 characters each
+);
+
+create table member_pastoral_notes ( -- LBC-63, append-only; pastor only
+  id uuid primary key default gen_random_uuid(),
+  member_id uuid not null references members(id),
+  author_id uuid not null default auth.uid() references staff(id),
+  body text not null,                           -- at most 4000 characters
+  created_at timestamptz not null default now()
 );
 -- is_minor computed in a view/function from date_of_birth,
 -- used by RLS to protect children's records
@@ -532,6 +555,15 @@ using (status = 'published' and publish_at <= now()
 - `getOverdueVisitorFollowupCount` counts follow-ups not done, due before today in the church time zone, for non-archived members, as the caller sees them (zero for other roles). New visitors this month are `newVisitorCount` in `getMemberStatistics`.
 - SQL-standard functions that return a table row return the whole row (`returning members`), never `*`: a begin atomic body expands `*` when created, so adding a column would break it (42P13).
 
+**Extended member profile (LBC-63, owner approved 16 Dec 2026).** The profile tabs are gated by the database, section by section:
+
+- Profile details (the LBC-63 columns on `members`) follow member visibility: whoever may read the member reads them. `updateMemberProfileDetails` saves them (super admin or secretary, replace-all like `updateMember`, `security invoker` so the minors rules hold): phones normalised by `private.normalise_phone`, enum values passed as text, texts at most `private.member_profile_text_max_length()` (200), dates not in the future, at most `private.member_leadership_titles_max_count()` (10) titles. A separate function rather than more `updateMember` parameters keeps the core form and the profile tab independent and each function short.
+- Photo: `setMemberPhoto(pMemberId, pPhotoPath)` (super admin or secretary) stores a safe path under `<member id>/` (also a check constraint). The `member-photos` bucket is private (png, jpeg, webp, 2 MiB). Its storage policies check `exists (select 1 from members ...)` as the caller, so a photo is readable exactly by those who may read the member, and uploaded, replaced or deleted by super admin or secretary for members they may read.
+- Medical notes live in `member_medical_notes`, not on `members`, so no members query can leak them. Read and written (`saveMemberMedicalNotes`, upsert, replace-all) only by a super admin (aal2) and by the head of a children's ministry department for the non-archived children of the department they head (`private.can_access_member_medical_notes`). The secretary, pastor and everyone else are denied. No deletes.
+- Pastoral notes live in `member_pastoral_notes`: append-only (no update or delete grant), pastor (aal2) only, author always the caller. The PRD is silent; the super admin is excluded pending the owner's confirmation.
+- Activity: `listMemberActivity(pMemberId)` reads the `security_invoker` view `member_activity` (also a read-only collection): the `members` audit rows of members the caller may read, with action, actor name, time and changed field names, never old or new values. `private.member_audit_entries` (`security definer`, because app roles cannot read `audit.log`) returns rows only for super admin (aal2) and secretary; everyone else gets nothing.
+- Giving and account: nothing new; giving comes with the finance tickets and the account tab reuses the staff data.
+
 **Dashboard statistics (OVR-01, LBC-61).** The number cards and charts never decide visibility themselves: `member_statistics` and `member_group_counts` are `security_invoker` views and `getMemberStatistics` and `listMemberGroupCounts` are `security invoker` functions, so the members, member departments, areas and departments policies run as the caller and every number equals what that caller could count row by row (a pgTAP oracle proves it per role). Which people count is the owner's decision of 15 Dec 2026: members are active or inactive (`private.counted_member_statuses()`), visitors are counted on their own, and deceased, transferred and archived people are never counted. Super admin and pastor count everyone, the secretary adults and the children of a children's ministry, a department head their own department (and only that department in the department chart), an area leader the adults of their own areas; ushers, the treasurer, the content editor and two-factor roles at aal1 get zeros. pg_graphql exposes a function only when it returns the row type of a table or view it may select, so the views are granted to `authenticated` and also appear as read-only collections; `anon` has no grant on either view, either function or the `member_breakdown` type.
 
 Every policy gets a pgTAP test per role: "an usher cannot read `ledger_entries`", "a department head sees only their department".
@@ -611,6 +643,11 @@ comment on schema public is e'@graphql({"inflect_names": true})';
 | `createVisitor(pFirstName, pLastName, pConsentGiven, pPhone, pFirstVisitOn, pHowHeard)` | Mutation | `security invoker` function: adult visitor from the quick form, consent required; super admin or secretary (LBC-29) | MEM-02 |
 | `convertVisitorToMember(pMemberId, pJoinedOn)` | Mutation | function: visitor to active with a join date, same record; super admin, pastor or secretary (LBC-29) | MEM-02 |
 | `visitorFollowupsCollection`, `createVisitorFollowup(pMemberId, pAssignedTo, pDueOn, pNotes)`, `updateVisitorFollowup(pFollowupId, pStatus, pAssignedTo, pDueOn, pNotes)` | Query, Mutation | `visitor_followups` + RLS and functions; super admin, pastor and secretary only (LBC-29) | MEM-02 |
+| `updateMemberProfileDetails(pMemberId, pPreferredName, pSecondPhone, pPreferredContactMethod, pOccupation, pEmployer, pNationality, pPrimaryLanguage, pEmergencyContactName, pEmergencyContactRelationship, pEmergencyContactPhone, pMarriedOn, pSavedOn, pBaptisedOn, pBaptismPlace, pHowJoined, pLeadershipTitles)` | Mutation | `security invoker` function, replace-all; super admin or secretary (LBC-63) | MEM-01 |
+| `setMemberPhoto(pMemberId, pPhotoPath)` | Mutation | function; path under the member id in the private `member-photos` bucket; super admin or secretary (LBC-63) | MEM-01 |
+| `memberMedicalNotesCollection`, `saveMemberMedicalNotes(pMemberId, pAllergies, pMedicalNotes)` | Query, Mutation | `member_medical_notes` + RLS and function; super admin and children's ministry heads for their children (LBC-63) | MEM-01 |
+| `memberPastoralNotesCollection`, `addMemberPastoralNote(pMemberId, pBody)` | Query, Mutation | `member_pastoral_notes` + RLS and function; append-only, pastor only (LBC-63) | MEM-01 |
+| `listMemberActivity(pMemberId)` | Query | stable `security invoker` function over the view `member_activity`: field names only; super admin and secretary (LBC-63) | MEM-01 |
 | `getOverdueVisitorFollowupCount` | Query | stable `security invoker` function: open follow-ups due before today that the caller sees (LBC-29) | MEM-02, OVR-01 |
 | `registerChild(firstName, lastName, departmentId, ...)` | Mutation | function: creates a child and links the children's ministry department in one step (LBC-42) | MEM-01 |
 | `convertVisitorToMember(memberId)` | Mutation | function | MEM-02 |

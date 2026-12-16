@@ -1,0 +1,76 @@
+# LBC-63: the extended member profile. updateMemberProfileDetails replaces every profile field: send them all.
+# Super admin or secretary. preferredContactMethod: phone, sms, email or whatsapp. howJoined: transfer, baptism,
+# profession_of_faith or other.
+mutation UpdateMemberProfileDetails(
+  $memberId: UUID!
+  $preferredName: String
+  $secondPhone: String
+  $preferredContactMethod: String
+  $occupation: String
+  $employer: String
+  $nationality: String
+  $primaryLanguage: String
+  $emergencyContactName: String
+  $emergencyContactRelationship: String
+  $emergencyContactPhone: String
+  $marriedOn: Date
+  $savedOn: Date
+  $baptisedOn: Date
+  $baptismPlace: String
+  $howJoined: String
+  $leadershipTitles: [String]
+) {
+  updateMemberProfileDetails(
+    pMemberId: $memberId
+    pPreferredName: $preferredName
+    pSecondPhone: $secondPhone
+    pPreferredContactMethod: $preferredContactMethod
+    pOccupation: $occupation
+    pEmployer: $employer
+    pNationality: $nationality
+    pPrimaryLanguage: $primaryLanguage
+    pEmergencyContactName: $emergencyContactName
+    pEmergencyContactRelationship: $emergencyContactRelationship
+    pEmergencyContactPhone: $emergencyContactPhone
+    pMarriedOn: $marriedOn
+    pSavedOn: $savedOn
+    pBaptisedOn: $baptisedOn
+    pBaptismPlace: $baptismPlace
+    pHowJoined: $howJoined
+    pLeadershipTitles: $leadershipTitles
+  ) {
+    id
+  }
+}
+
+# Upload the file to the private member-photos bucket under <memberId>/ first, then save its path here.
+# Send a null photoPath to remove the photo. Super admin or secretary.
+mutation SetMemberPhoto($memberId: UUID!, $photoPath: String) {
+  setMemberPhoto(pMemberId: $memberId, pPhotoPath: $photoPath) {
+    id
+    photoPath
+  }
+}
+
+# Replaces both fields. Super admin, or the head of a children's ministry for a child of that ministry.
+mutation SaveMemberMedicalNotes($memberId: UUID!, $allergies: String, $medicalNotes: String) {
+  saveMemberMedicalNotes(
+    pMemberId: $memberId
+    pAllergies: $allergies
+    pMedicalNotes: $medicalNotes
+  ) {
+    id
+    allergies
+    medicalNotes
+    updatedAt
+  }
+}
+
+# Pastor only. Notes are never edited or deleted.
+mutation AddMemberPastoralNote($memberId: UUID!, $body: String!) {
+  addMemberPastoralNote(pMemberId: $memberId, pBody: $body) {
+    id
+    body
+    createdAt
+  }
+}
