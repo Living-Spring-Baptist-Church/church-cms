@@ -5,7 +5,6 @@ import type {
 } from "@lbc/db/dashboard";
 import type { SelectOption } from "@lbc/ui";
 
-import { isStaffRoleName, VISITOR_CARE_ROLES } from "@core/auth/roles";
 import { VISITORS_COPY } from "@core/copy/visitors.copy";
 import { ROUTES } from "@core/data/routes.data";
 import {
@@ -29,7 +28,7 @@ import { withUnlistedChoice } from "@helpers/members.utils";
 
 type FollowUpConnection = VisitorFollowupsQuery["visitorFollowupsCollection"];
 type FollowUpNode = FollowUpConnection["edges"][number]["node"];
-type StaffNode = VisitorCareStaffQuery["staffCollection"]["edges"][number]["node"];
+type CareStaffNode = VisitorCareStaffQuery["visitorCareStaffCollection"]["edges"][number]["node"];
 
 function isFollowUpFilter(candidate: string): candidate is FollowUpFilter {
   return FOLLOW_UP_FILTERS.some((filter) => filter === candidate);
@@ -98,7 +97,7 @@ export function toFollowUpRow(node: FollowUpNode, today: string): FollowUpRow {
     dueOn: node.dueOn,
     notes: node.notes,
     assignedTo: node.assignedTo,
-    assigneeName: node.assignedStaff?.fullName ?? null,
+    assigneeName: node.assigneeName,
     isOverdue: isFollowUpOverdue({ status, dueOn: node.dueOn }, today),
     visitor: {
       id: node.member?.id ?? "",
@@ -116,18 +115,11 @@ export function toFollowUpPage(connection: FollowUpConnection, today: string): F
   };
 }
 
-function holdsVisitorCareRole(node: StaffNode): boolean {
-  return (node.staffRolesCollection?.edges ?? []).some(
-    ({ node: staffRole }) =>
-      isStaffRoleName(staffRole.role) && VISITOR_CARE_ROLES.includes(staffRole.role),
+/** The staff the database accepts as an assignee. The view's columns are nullable in the schema, never in fact. */
+export function toFollowUpAssignees(nodes: readonly CareStaffNode[]): readonly FollowUpAssignee[] {
+  return nodes.flatMap(({ id, fullName }) =>
+    id === null || fullName === null ? [] : [{ id, fullName }],
   );
-}
-
-/** The active staff the database accepts as an assignee: those holding a visitor care role. */
-export function toFollowUpAssignees(nodes: readonly StaffNode[]): readonly FollowUpAssignee[] {
-  return nodes
-    .filter(holdsVisitorCareRole)
-    .map((node) => ({ id: node.id, fullName: node.fullName }));
 }
 
 /** The plain words a follow-up row shows for its due date, assignee and notes. */

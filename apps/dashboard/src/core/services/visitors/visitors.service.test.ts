@@ -26,16 +26,8 @@ const EMPTY_PAGE = {
   visitorFollowupsCollection: { pageInfo: { hasNextPage: false, endCursor: null }, edges: [] },
 };
 const STAFF = {
-  staffCollection: {
-    edges: [
-      {
-        node: {
-          id: "staff-1",
-          fullName: "Esi Demo",
-          staffRolesCollection: { edges: [{ node: { id: "r1", role: "secretary" } }] },
-        },
-      },
-    ],
+  visitorCareStaffCollection: {
+    edges: [{ node: { id: "staff-1", fullName: "Esi Demo" } }],
   },
 };
 

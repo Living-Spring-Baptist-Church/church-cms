@@ -1,4 +1,4 @@
-import type { AppRole, VisitorFollowupsQuery } from "@lbc/db/dashboard";
+import type { VisitorFollowupsQuery } from "@lbc/db/dashboard";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -28,7 +28,7 @@ function buildNode(overrides: Partial<FollowUpNode> = {}): FollowUpNode {
     dueOn: "2026-12-10",
     notes: "Call after service",
     assignedTo: STAFF_ID,
-    assignedStaff: { id: STAFF_ID, fullName: "Esi Demo" },
+    assigneeName: "Esi Demo",
     member: {
       id: VISITOR_ID,
       firstName: "Yaw",
@@ -112,7 +112,7 @@ describe("toFollowUpPage", () => {
 describe("describeFollowUp", () => {
   it("should name a hidden assignee, a missing due date and missing notes plainly", () => {
     const [row] = toFollowUpPage(
-      buildConnection([buildNode({ assignedStaff: null, dueOn: null, notes: null })], false),
+      buildConnection([buildNode({ assigneeName: null, dueOn: null, notes: null })], false),
       TODAY,
     ).rows;
 
@@ -125,7 +125,7 @@ describe("describeFollowUp", () => {
 
   it("should say not assigned when nobody is assigned, and format the due date", () => {
     const [row] = toFollowUpPage(
-      buildConnection([buildNode({ assignedTo: null, assignedStaff: null })], false),
+      buildConnection([buildNode({ assignedTo: null, assigneeName: null })], false),
       TODAY,
     ).rows;
 
@@ -163,14 +163,12 @@ describe("follow-up form values", () => {
 });
 
 describe("toFollowUpAssignees", () => {
-  it("should keep only staff holding a super admin, pastor or secretary role", () => {
-    const roles = (role: AppRole) => ({ edges: [{ node: { id: `role-${role}`, role } }] });
-
+  it("should keep the care staff and drop a row with no id or name", () => {
     expect(
       toFollowUpAssignees([
-        { id: "a", fullName: "Pastor Demo", staffRolesCollection: roles("pastor") },
-        { id: "b", fullName: "Usher Demo", staffRolesCollection: roles("usher") },
-        { id: "c", fullName: "No Roles", staffRolesCollection: null },
+        { id: "a", fullName: "Pastor Demo" },
+        { id: null, fullName: "No Id" },
+        { id: "c", fullName: null },
       ]),
     ).toEqual([{ id: "a", fullName: "Pastor Demo" }]);
   });

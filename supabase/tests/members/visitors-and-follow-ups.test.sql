@@ -268,5 +268,42 @@ select is(
   '{"status": "active", "joinedOn": "2025-05-01", "firstVisitOn": "2025-04-06"}'::jsonb,
   'should expose convertVisitorToMember through GraphQL');
 
+-- Visitor care staff names: id and name only, to the visitor care roles only, without widening staff RLS.
+
+select is(pg_temp.value_as(label, $$select string_agg(full_name, ',' order by full_name) from public.visitor_care_staff$$, aal), 'pastor,secretary,super_admin', format('should list active visitor care staff to %s at %s', label, aal))
+from (values ('super_admin', 'aal2'), ('pastor', 'aal2'), ('secretary', 'aal2'), ('secretary', 'aal1')) as allowed (label, aal);
+select is(pg_temp.value_as(label, $$select count(*)::text from public.visitor_care_staff$$, aal), '0', format('should list no care staff to %s at %s', label, aal))
+from (values ('super_admin', 'aal1'), ('pastor', 'aal1'), ('head_choir', 'aal2'), ('head_children', 'aal2'), ('area_leader', 'aal2'), ('usher', 'aal2'), ('treasurer', 'aal2'), ('content_editor', 'aal2'), ('inactive_pastor', 'aal2')) as denied (label, aal);
+select is(pg_temp.try_as('anon', $$select 1 from public.visitor_care_staff$$), '42501', 'should refuse anonymous reads of care staff');
+select is(
+  (select array_agg(column_name::text order by ordinal_position) from information_schema.columns where table_schema = 'public' and table_name = 'visitor_care_staff'),
+  array['id', 'full_name'],
+  'should expose only the staff id and name');
+select is(pg_temp.value_as('secretary', $$select count(*)::text from public.staff$$), '1', 'should keep staff RLS: the secretary still reads only their own staff row');
+
+update public.visitor_followups set assigned_to = (select staff_id from actors where label = 'pastor')
+where id = (select visitor_followups.id from public.visitor_followups join public.members on members.id = visitor_followups.member_id where members.first_name = 'GqlVisit');
+
+select is(pg_temp.value_as(label, $$select public.assignee_name(visitor_followups) from public.visitor_followups join public.members on members.id = visitor_followups.member_id where members.first_name = 'GqlVisit'$$, aal), 'pastor', format('should show %s at %s the assignee name', label, aal))
+from (values ('super_admin', 'aal2'), ('pastor', 'aal2'), ('secretary', 'aal2'), ('secretary', 'aal1')) as allowed (label, aal);
+select is(
+  (select public.assignee_name(visitor_followups) from public.visitor_followups join public.members on members.id = visitor_followups.member_id where members.first_name = 'GqlVisit'),
+  null,
+  'should give no assignee name outside a visitor care session');
+create temp table followup_copy as
+select visitor_followups.* from public.visitor_followups join public.members on members.id = visitor_followups.member_id where members.first_name = 'GqlVisit';
+grant select on followup_copy to authenticated;
+select is(pg_temp.value_as(label, $$select coalesce(public.assignee_name(row(followup_copy.*)::public.visitor_followups), 'none') from followup_copy$$, aal), 'none', format('should give %s at %s no assignee name', label, aal))
+from (values ('super_admin', 'aal1'), ('pastor', 'aal1'), ('head_choir', 'aal2'), ('usher', 'aal2'), ('treasurer', 'aal2'), ('content_editor', 'aal2'), ('inactive_pastor', 'aal2')) as denied (label, aal);
+select is(pg_temp.try_as('anon', $$select public.assignee_name(visitor_followups) from public.visitor_followups$$), '42501', 'should refuse anonymous calls of assignee_name');
+select is(
+  pg_temp.graphql_as('secretary', format($$query { visitorFollowupsCollection(filter: { id: { eq: "%s" } }) { edges { node { assigneeName assignedStaff { id } } } } }$$, (select id from followup_copy))) #> '{data,visitorFollowupsCollection,edges,0,node}',
+  '{"assigneeName": "pastor", "assignedStaff": null}'::jsonb,
+  'should expose assigneeName through GraphQL where the staff relation is hidden by RLS');
+select is(
+  pg_temp.graphql_as('pastor', $$query { visitorCareStaffCollection(orderBy: [{ fullName: AscNullsLast }]) { edges { node { id fullName } } } }$$) #>> '{data,visitorCareStaffCollection,edges,0,node,fullName}',
+  'pastor',
+  'should expose visitorCareStaffCollection through GraphQL');
+
 select * from finish();
 rollback;

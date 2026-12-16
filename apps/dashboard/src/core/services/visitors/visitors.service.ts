@@ -60,7 +60,7 @@ export async function fetchMemberFollowUps(
   return { ok: true, data: toFollowUpPage(result.data.visitorFollowupsCollection, today) };
 }
 
-/** Staff the caller may read who can be assigned a follow-up. */
+/** Active staff who can be assigned a follow-up; empty for roles that do not care for visitors. */
 export async function fetchFollowUpAssignees(
   client: Client,
 ): Promise<Result<readonly FollowUpAssignee[]>> {
@@ -73,7 +73,7 @@ export async function fetchFollowUpAssignees(
     logReadFailure("Could not load the follow-up assignees", result.error);
     return result;
   }
-  const nodes = result.data.staffCollection.edges.map(({ node }) => node);
+  const nodes = result.data.visitorCareStaffCollection.edges.map(({ node }) => node);
   return { ok: true, data: toFollowUpAssignees(nodes) };
 }
 
