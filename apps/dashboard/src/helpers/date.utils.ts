@@ -43,3 +43,19 @@ export function partOfDayAt(moment: Date): PartOfDay {
   }
   return hour < EVENING_START_HOUR ? "afternoon" : "evening";
 }
+
+// A date with no time of day names the same calendar day everywhere, so it is read and shown in UTC.
+const DATE_ONLY_TIME_ZONE = "UTC";
+
+/** Formats an ISO date such as "2026-12-01" as "December 2026". Null when the date cannot be read. */
+export function formatMonthYear(isoDate: string): string | null {
+  const day = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(day.getTime())) {
+    return null;
+  }
+  return new Intl.DateTimeFormat(CHURCH_LOCALE, {
+    month: "long",
+    year: "numeric",
+    timeZone: DATE_ONLY_TIME_ZONE,
+  }).format(day);
+}

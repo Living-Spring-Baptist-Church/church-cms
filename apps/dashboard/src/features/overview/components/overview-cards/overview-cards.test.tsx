@@ -1,54 +1,73 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import type { OverviewData } from "@core/types/overview.types";
+import { buildMemberStatistics } from "@test/overview-fakes";
 
 import { OverviewCards } from "./overview-cards";
 
 const ATTENDANCE_HEADING = { level: 2, name: "Last Sunday's attendance" } as const;
-const VISITORS_HEADING = { level: 2, name: "New visitors this month" } as const;
+const MEMBERS_HEADING = { level: 2, name: "Members" } as const;
 const NO_CARDS_NOTE = "No figures are shown for your roles yet.";
+const MEMBER_STATISTICS = { ok: true, data: buildMemberStatistics() } as const;
 
 describe("OverviewCards", () => {
-  it("should show both cards as list items when the role may see both", () => {
-    const overview: OverviewData = {
-      lastSundayAttendance: { ok: true, data: null },
-      newVisitorsThisMonth: { ok: true, data: 4 },
-    };
-    render(<OverviewCards overview={overview} />);
+  it("should show the member statistics before attendance when the role may see both", () => {
+    render(
+      <OverviewCards
+        overview={{
+          memberStatistics: MEMBER_STATISTICS,
+          lastSundayAttendance: { ok: true, data: null },
+        }}
+      />,
+    );
 
-    expect(screen.getByRole("heading", ATTENDANCE_HEADING)).toBeInTheDocument();
-    expect(screen.getByRole("heading", VISITORS_HEADING)).toBeInTheDocument();
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    const headings = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(headings).toEqual(["Members", "Last Sunday's attendance"]);
     expect(screen.queryByText(NO_CARDS_NOTE)).not.toBeInTheDocument();
   });
 
-  it("should show only the attendance card for a role that may not see visitors", () => {
+  it("should show only the attendance card for a role that reads no member", () => {
     render(
       <OverviewCards
-        overview={{ lastSundayAttendance: { ok: true, data: null }, newVisitorsThisMonth: null }}
+        overview={{ memberStatistics: null, lastSundayAttendance: { ok: true, data: null } }}
       />,
     );
 
     expect(screen.getByRole("heading", ATTENDANCE_HEADING)).toBeInTheDocument();
-    expect(screen.queryByRole("heading", VISITORS_HEADING)).not.toBeInTheDocument();
-    expect(screen.queryByText(NO_CARDS_NOTE)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", MEMBERS_HEADING)).not.toBeInTheDocument();
+    expect(screen.queryByText("Total members")).not.toBeInTheDocument();
   });
 
-  it("should show only the visitors card for a role that may not see attendance", () => {
+  it("should show only the member statistics for a role that may not see attendance", () => {
     render(
       <OverviewCards
-        overview={{ lastSundayAttendance: null, newVisitorsThisMonth: { ok: true, data: 0 } }}
+        overview={{ memberStatistics: MEMBER_STATISTICS, lastSundayAttendance: null }}
       />,
     );
 
-    expect(screen.getByRole("heading", VISITORS_HEADING)).toBeInTheDocument();
+    expect(screen.getByRole("heading", MEMBERS_HEADING)).toBeInTheDocument();
     expect(screen.queryByRole("heading", ATTENDANCE_HEADING)).not.toBeInTheDocument();
     expect(screen.queryByText(NO_CARDS_NOTE)).not.toBeInTheDocument();
   });
 
+  it("should never show a second new visitor figure beside the first-time visitors card", () => {
+    render(
+      <OverviewCards
+        overview={{
+          memberStatistics: MEMBER_STATISTICS,
+          lastSundayAttendance: { ok: true, data: null },
+        }}
+      />,
+    );
+
+    expect(screen.queryByText("New visitors this month")).not.toBeInTheDocument();
+    expect(screen.getAllByText("First-time visitors this month")).toHaveLength(1);
+  });
+
   it("should show a plain note and no card when the role may see no figures", () => {
-    render(<OverviewCards overview={{ lastSundayAttendance: null, newVisitorsThisMonth: null }} />);
+    render(<OverviewCards overview={{ memberStatistics: null, lastSundayAttendance: null }} />);
 
     expect(screen.getByText(NO_CARDS_NOTE)).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();

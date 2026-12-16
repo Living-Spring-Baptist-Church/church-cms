@@ -88,7 +88,7 @@ for (const staffKey of SEED_STAFF_KEYS) {
       await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveCount(0);
       await expect(page.getByText(/giving/i)).toHaveCount(0);
       await expect(page.getByText(/GH₵|GHS|cedi/i)).toHaveCount(0);
-      if (expectation.cards.length === 0) {
+      if (expectation.cards.length === 0 && expectation.memberStatistics === null) {
         await expect(page.getByText("No figures are shown for your roles yet.")).toBeVisible();
       }
     });

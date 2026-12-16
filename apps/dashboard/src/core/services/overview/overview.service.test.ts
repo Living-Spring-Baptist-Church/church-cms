@@ -1,14 +1,10 @@
-import { LastSundayAttendanceDocument, NewVisitorsThisMonthDocument } from "@lbc/db/dashboard";
+import { LastSundayAttendanceDocument, MemberStatisticsDocument } from "@lbc/db/dashboard";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { StaffRoleName } from "@core/auth/roles";
 import { createAppError } from "@core/errors/app-error";
 
-import {
-  fetchLastSundayAttendance,
-  fetchNewVisitorsThisMonth,
-  loadOverview,
-} from "./overview.service";
+import { fetchLastSundayAttendance, fetchMemberStatistics, loadOverview } from "./overview.service";
 
 type QueryOptions = { readonly document: unknown };
 
@@ -110,57 +106,109 @@ describe("fetchLastSundayAttendance", () => {
   });
 });
 
-describe("fetchNewVisitorsThisMonth", () => {
-  it("should read the new visitors document", async () => {
-    mocks.runQuery.mockResolvedValue({ ok: true, data: { getNewVisitorsThisMonth: 5 } });
+function groupList(nodes: readonly unknown[]) {
+  return { pageInfo: { hasNextPage: false }, edges: nodes.map((node) => ({ node })) };
+}
 
-    await fetchNewVisitorsThisMonth(CLIENT);
+const STATISTICS_ROW = {
+  monthStartsOn: "2026-12-01",
+  totalCount: 120,
+  activeCount: 100,
+  visitorCount: 14,
+  newMemberCount: 3,
+  newVisitorCount: 5,
+};
+
+const STATISTICS_DATA = {
+  getMemberStatistics: STATISTICS_ROW,
+  areaCounts: groupList([
+    { groupKey: "north", groupName: "North Demo Area", isUnassigned: false, memberCount: 70 },
+  ]),
+  departmentCounts: groupList([]),
+  genderCounts: groupList([]),
+};
+
+describe("fetchMemberStatistics", () => {
+  it("should read the member statistics document with one page of 100 groups", async () => {
+    mocks.runQuery.mockResolvedValue({ ok: true, data: STATISTICS_DATA });
+
+    await fetchMemberStatistics(CLIENT);
 
     expect(mocks.runQuery).toHaveBeenCalledWith(
-      expect.objectContaining({ document: NewVisitorsThisMonthDocument }),
+      expect.objectContaining({ document: MemberStatisticsDocument, variables: { first: 100 } }),
     );
   });
 
-  it("should return the number of new visitors this month", async () => {
-    mocks.runQuery.mockResolvedValue({ ok: true, data: { getNewVisitorsThisMonth: 5 } });
+  it("should return the counts and the charts ready to draw", async () => {
+    mocks.runQuery.mockResolvedValue({ ok: true, data: STATISTICS_DATA });
 
-    await expect(fetchNewVisitorsThisMonth(CLIENT)).resolves.toEqual({ ok: true, data: 5 });
+    const result = await fetchMemberStatistics(CLIENT);
+
+    expect(result).toMatchObject({
+      ok: true,
+      data: {
+        monthStartsOn: "2026-12-01",
+        counts: { totalCount: 120, newVisitorCount: 5 },
+        charts: { area: { bars: [{ label: "North Demo Area", memberCount: 70 }] } },
+      },
+    });
   });
 
-  it("should return zero as a real count when no one visited for the first time", async () => {
-    mocks.runQuery.mockResolvedValue({ ok: true, data: { getNewVisitorsThisMonth: 0 } });
+  it("should read null counts and null charts as zeros and empty charts", async () => {
+    mocks.runQuery.mockResolvedValue({
+      ok: true,
+      data: {
+        getMemberStatistics: { ...STATISTICS_ROW, monthStartsOn: null, activeCount: null },
+        areaCounts: null,
+        departmentCounts: null,
+        genderCounts: null,
+      },
+    });
 
-    await expect(fetchNewVisitorsThisMonth(CLIENT)).resolves.toEqual({ ok: true, data: 0 });
+    const result = await fetchMemberStatistics(CLIENT);
+
+    expect(result).toMatchObject({
+      ok: true,
+      data: {
+        monthStartsOn: null,
+        counts: { totalCount: 120, activeCount: 0 },
+        charts: { area: { bars: [] }, department: { bars: [] }, gender: { bars: [] } },
+      },
+    });
   });
 
-  it("should treat a null count as a server error and log it", async () => {
-    mocks.runQuery.mockResolvedValue({ ok: true, data: { getNewVisitorsThisMonth: null } });
+  it("should treat a missing statistics row as a server error and log it, never as zeros", async () => {
+    mocks.runQuery.mockResolvedValue({
+      ok: true,
+      data: { ...STATISTICS_DATA, getMemberStatistics: null },
+    });
 
-    const result = await fetchNewVisitorsThisMonth(CLIENT);
+    const result = await fetchMemberStatistics(CLIENT);
 
     expect(result).toMatchObject({ ok: false, error: { code: "server" } });
+    expect(result).not.toHaveProperty("data");
     expect(mocks.error).toHaveBeenCalledWith(
-      "Could not load new visitors this month",
-      expect.objectContaining({ code: "server" }),
+      "Could not load the member statistics",
+      expect.objectContaining({ code: "server", detail: "getMemberStatistics returned null" }),
     );
   });
 
-  it("should pass a refused read through as an error and log its detail", async () => {
-    const failure = { ok: false, error: createAppError("forbidden", "AUTH_FORBIDDEN") };
+  it("should pass a failed read through as an error and log its detail", async () => {
+    const failure = { ok: false, error: createAppError("network", "socket closed") };
     mocks.runQuery.mockResolvedValue(failure);
 
-    await expect(fetchNewVisitorsThisMonth(CLIENT)).resolves.toBe(failure);
+    await expect(fetchMemberStatistics(CLIENT)).resolves.toBe(failure);
     expect(mocks.error).toHaveBeenCalledWith(
-      "Could not load new visitors this month",
-      expect.objectContaining({ code: "forbidden", detail: "AUTH_FORBIDDEN" }),
+      "Could not load the member statistics",
+      expect.objectContaining({ code: "network", detail: "socket closed" }),
     );
   });
 });
 
 function answerEachDocument(): void {
   mocks.runQuery.mockImplementation(({ document }) => {
-    if (document === NewVisitorsThisMonthDocument) {
-      return Promise.resolve({ ok: true, data: { getNewVisitorsThisMonth: 6 } });
+    if (document === MemberStatisticsDocument) {
+      return Promise.resolve({ ok: true, data: STATISTICS_DATA });
     }
     return Promise.resolve({ ok: true, data: serviceEdges(RECORDED_COUNTS) });
   });
@@ -171,37 +219,49 @@ function queriedDocuments(): readonly unknown[] {
 }
 
 describe("loadOverview", () => {
-  it("should read attendance but never new visitors for an usher", async () => {
+  it("should read attendance but never the member statistics for an usher", async () => {
     answerEachDocument();
 
     const overview = await loadOverview({ client: CLIENT, roles: ["usher"], asOf: AS_OF });
 
     expect(queriedDocuments()).toEqual([LastSundayAttendanceDocument]);
     expect(overview.lastSundayAttendance).toMatchObject({ ok: true });
-    expect(overview.newVisitorsThisMonth).toBeNull();
+    expect(overview.memberStatistics).toBeNull();
   });
 
   it.each<StaffRoleName>(["super_admin", "pastor", "secretary"])(
-    "should read both cards for %s",
+    "should read the member statistics and attendance for %s",
     async (role) => {
       answerEachDocument();
 
       const overview = await loadOverview({ client: CLIENT, roles: [role], asOf: AS_OF });
 
       expect(queriedDocuments()).toHaveLength(2);
-      expect(queriedDocuments()).toContain(NewVisitorsThisMonthDocument);
-      expect(overview.newVisitorsThisMonth).toEqual({ ok: true, data: 6 });
+      expect(queriedDocuments()).toContain(MemberStatisticsDocument);
+      expect(overview.memberStatistics).toMatchObject({ ok: true });
       expect(overview.lastSundayAttendance).toMatchObject({ ok: true });
     },
   );
 
-  it.each<StaffRoleName>(["treasurer", "department_head", "content_editor"])(
+  it.each<StaffRoleName>(["department_head", "area_leader"])(
+    "should read only the member statistics for %s",
+    async (role) => {
+      answerEachDocument();
+
+      const overview = await loadOverview({ client: CLIENT, roles: [role], asOf: AS_OF });
+
+      expect(queriedDocuments()).toEqual([MemberStatisticsDocument]);
+      expect(overview.lastSundayAttendance).toBeNull();
+    },
+  );
+
+  it.each<StaffRoleName>(["treasurer", "content_editor"])(
     "should never query any card for %s, who may see neither",
     async (role) => {
       const overview = await loadOverview({ client: CLIENT, roles: [role], asOf: AS_OF });
 
       expect(mocks.runQuery).not.toHaveBeenCalled();
-      expect(overview).toEqual({ lastSundayAttendance: null, newVisitorsThisMonth: null });
+      expect(overview).toEqual({ memberStatistics: null, lastSundayAttendance: null });
     },
   );
 
@@ -214,10 +274,10 @@ describe("loadOverview", () => {
     expect(mocks.runQuery).toHaveBeenCalledTimes(2);
   });
 
-  it("should still return attendance when the new visitors read fails", async () => {
+  it("should still return attendance when the member statistics read fails", async () => {
     mocks.runQuery.mockImplementation(({ document }) =>
       Promise.resolve(
-        document === NewVisitorsThisMonthDocument
+        document === MemberStatisticsDocument
           ? { ok: false, error: createAppError("network", "socket closed") }
           : { ok: true, data: serviceEdges(RECORDED_COUNTS) },
       ),
@@ -226,6 +286,6 @@ describe("loadOverview", () => {
     const overview = await loadOverview({ client: CLIENT, roles: ["secretary"], asOf: AS_OF });
 
     expect(overview.lastSundayAttendance).toMatchObject({ ok: true });
-    expect(overview.newVisitorsThisMonth).toMatchObject({ ok: false, error: { code: "network" } });
+    expect(overview.memberStatistics).toMatchObject({ ok: false, error: { code: "network" } });
   });
 });
