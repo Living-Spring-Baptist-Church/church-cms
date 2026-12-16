@@ -66,8 +66,10 @@ export function formatDepartmentNames(roles: readonly StaffRoleAssignment[]): st
 }
 
 /** When they last signed in, or "Never" before the invite is accepted. */
-export function formatLastSignIn(lastSignInAt: string | null): string {
-  return lastSignInAt === null ? STAFF_COPY.neverSignedIn : formatShortDateTime(lastSignInAt);
+export function formatLastSignIn(lastSignInAt: string | null, timeZone: string): string {
+  return lastSignInAt === null
+    ? STAFF_COPY.neverSignedIn
+    : formatShortDateTime(lastSignInAt, timeZone);
 }
 
 /** One role as read on screen: "Department head, Choir" for a department role. */

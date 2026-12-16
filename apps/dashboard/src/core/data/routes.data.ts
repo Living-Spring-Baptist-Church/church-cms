@@ -23,6 +23,7 @@ export const ROUTES = {
   audit: "/audit",
   settings: "/settings",
   settingsStaff: "/settings/staff",
+  settingsChurch: "/settings/church",
 } as const;
 
 /** The last segment of a member's edit page, /members/[id]/edit. */
