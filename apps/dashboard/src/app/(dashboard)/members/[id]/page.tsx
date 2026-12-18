@@ -20,6 +20,7 @@ import {
 } from "@core/services/members/member-profile.actions";
 import { loadMemberProfilePage } from "@core/services/members/member-profile-page.service";
 import { archiveMemberAction, restoreMemberAction } from "@core/services/members/members.actions";
+import { loadChurchTimeZone } from "@core/services/settings/settings.service";
 import { convertVisitorAction, saveFollowUpAction } from "@core/services/visitors/visitors.actions";
 import {
   MemberProfileHeader,
@@ -53,6 +54,7 @@ export default async function MemberProfilePage({ params, searchParams }: Member
     notFound();
   }
   const query = toUrlSearchParams(await searchParams);
+  const timeZone = await loadChurchTimeZone(client);
   const result = await loadMemberProfilePage({
     client,
     storage,
@@ -60,7 +62,7 @@ export default async function MemberProfilePage({ params, searchParams }: Member
     memberId: id,
     requestedTab: query.get(MEMBER_PROFILE_PARAMS.tab),
     requestedCursor: query.get(MEMBER_PROFILE_PARAMS.after),
-    today: toChurchIsoDate(new Date()),
+    today: toChurchIsoDate(new Date(), timeZone),
   });
   if (!result.ok) {
     throw new Error(result.error.message);
@@ -69,8 +71,7 @@ export default async function MemberProfilePage({ params, searchParams }: Member
     notFound();
   }
   const { profile: member, tabs, selectedTab } = result.data;
-  const canConvert =
-    hasRole(staff.roles, VISITOR_CARE_ROLES) && member.status === "visitor" && !member.isArchived;
+  const isOpenVisitor = member.status === "visitor" && !member.isArchived;
   return (
     <main id="main-content" className={PAGE_MAIN_CLASS_NAME}>
       <section aria-labelledby="member-heading" className="flex flex-col gap-6">
@@ -81,7 +82,7 @@ export default async function MemberProfilePage({ params, searchParams }: Member
           archiveMember={archiveMemberAction}
           restoreMember={restoreMemberAction}
           extraActions={
-            canConvert ? (
+            hasRole(staff.roles, VISITOR_CARE_ROLES) && isOpenVisitor ? (
               <ConvertVisitorButton
                 memberId={member.id}
                 fullName={member.fullName}
@@ -91,7 +92,7 @@ export default async function MemberProfilePage({ params, searchParams }: Member
           }
         />
         <MemberProfileTabs memberId={member.id} tabs={tabs} selectedTab={selectedTab}>
-          <MemberProfileTabPanel {...result.data} actions={TAB_ACTIONS} />
+          <MemberProfileTabPanel {...result.data} actions={TAB_ACTIONS} timeZone={timeZone} />
         </MemberProfileTabs>
       </section>
     </main>

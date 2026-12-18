@@ -71,10 +71,13 @@ function listOrNull(entries: readonly string[]): string | null {
 export function describeOverviewRows(
   profile: MemberProfile,
   loadedExtras: MemberProfileExtras | null,
+  timeZone: string,
 ): readonly ProfileTextRow[] {
   const extras = loadedExtras ?? EMPTY_MEMBER_PROFILE_EXTRAS;
   const consentRecordedOn =
-    profile.consentRecordedAt === null ? null : formatLongDate(new Date(profile.consentRecordedAt));
+    profile.consentRecordedAt === null
+      ? null
+      : formatLongDate(new Date(profile.consentRecordedAt), timeZone);
   return toRows([
     ["preferredName", profileFields.preferredName, extras.preferredName],
     ["phone", memberFields.phone, profile.phone],

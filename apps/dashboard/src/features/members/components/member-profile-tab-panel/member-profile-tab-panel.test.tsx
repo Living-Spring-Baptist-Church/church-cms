@@ -39,6 +39,7 @@ function renderPanel(
       after={null}
       permissions={NO_PERMISSIONS}
       actions={ACTIONS}
+      timeZone="Africa/Accra"
       {...overrides}
     />,
   );
@@ -89,6 +90,7 @@ describe("MemberProfileTabPanel", () => {
   it("should show attendance and the giving placeholder", () => {
     renderPanel({ tab: "attendance" });
     expect(screen.getByRole("heading", { name: "Recent attendance" })).toBeInTheDocument();
+    expect(screen.getByText(/13 December 2026 at 08:05/)).toBeInTheDocument();
   });
 
   it("should say Giving is coming soon", () => {

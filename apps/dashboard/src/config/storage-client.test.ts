@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createStorageClient } from "./storage-client";
+import { buildPublicObjectUrl, createStorageClient } from "./storage-client";
 
 const SUPABASE_URL = "http://127.0.0.1:54321";
 const PHOTO = { bucket: "member-photos", path: "m-1/photo 1.png" };
+const SIGNED_TARGET = { bucket: "member-photos", path: "m-1/a.png" };
 
 function jsonResponse(body: unknown, status: number) {
   return new Response(JSON.stringify(body), {
@@ -50,17 +51,27 @@ describe("createStorageClient", () => {
       ),
     );
 
-    await expect(createClient(fetchImplementation).createSignedUrl(PHOTO, 600)).resolves.toEqual({
+    await expect(
+      createClient(fetchImplementation).createSignedUrl(SIGNED_TARGET, 600),
+    ).resolves.toEqual({
       ok: true,
       data: `${SUPABASE_URL}/storage/v1/object/sign/member-photos/m-1/a.png?token=t`,
     });
-    expect(fetchImplementation.mock.calls[0]?.[1]?.body).toBe(JSON.stringify({ expiresIn: 600 }));
+    const [url, init] = fetchImplementation.mock.calls[0] ?? [];
+    expect(url).toBe(`${SUPABASE_URL}/storage/v1/object/sign/member-photos/m-1/a.png`);
+    expect(init?.method).toBe("POST");
+    expect(init?.headers).toMatchObject({
+      apikey: "anon",
+      Authorization: "Bearer token",
+      "Content-Type": "application/json",
+    });
+    expect(init?.body).toBe(JSON.stringify({ expiresIn: 600 }));
   });
 
   it("should fail as a server error when the signed URL response has an unexpected shape", async () => {
     const fetchImplementation = vi.fn<typeof fetch>(() => Promise.resolve(jsonResponse({}, 200)));
 
-    const signed = await createClient(fetchImplementation).createSignedUrl(PHOTO, 600);
+    const signed = await createClient(fetchImplementation).createSignedUrl(SIGNED_TARGET, 600);
 
     expect(signed.ok ? null : signed.error.code).toBe("server");
   });
@@ -88,11 +99,53 @@ describe("createStorageClient", () => {
     expect(uploaded.ok ? null : uploaded.error.code).toBe("forbidden");
   });
 
+  it("should read a refusal from the body status as forbidden", async () => {
+    const fetchImplementation = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse({ statusCode: "403", message: "RLS" }, 400));
+
+    const result = await createClient(fetchImplementation).upload(PHOTO, new Blob(["x"]));
+
+    expect(result).toMatchObject({ ok: false, error: { code: "forbidden" } });
+  });
+
+  it("should treat a rejected file as a validation failure", async () => {
+    const fetchImplementation = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response("not json", { status: 413 }));
+
+    await expect(
+      createClient(fetchImplementation).upload(PHOTO, new Blob(["x"])),
+    ).resolves.toMatchObject({
+      ok: false,
+      error: { code: "validation" },
+    });
+  });
+
+  it("should treat a storage outage as a server failure", async () => {
+    const fetchImplementation = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({}, 503));
+
+    await expect(
+      createClient(fetchImplementation).upload(PHOTO, new Blob(["x"])),
+    ).resolves.toMatchObject({
+      ok: false,
+      error: { code: "server" },
+    });
+  });
+
   it("should report a network failure", async () => {
-    const fetchImplementation = vi.fn<typeof fetch>(() => Promise.reject(new Error("offline")));
+    const fetchImplementation = vi.fn<typeof fetch>().mockRejectedValue(new Error("offline"));
 
     const removed = await createClient(fetchImplementation).remove(PHOTO);
 
     expect(removed.ok ? null : removed.error.code).toBe("network");
+  });
+});
+
+describe("buildPublicObjectUrl", () => {
+  it("should point at the public object path", () => {
+    expect(buildPublicObjectUrl(SUPABASE_URL, "church-logo", "logo-1.png")).toBe(
+      `${SUPABASE_URL}/storage/v1/object/public/church-logo/logo-1.png`,
+    );
   });
 });

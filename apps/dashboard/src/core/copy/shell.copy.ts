@@ -1,7 +1,7 @@
 export const SHELL_COPY = {
   skipLink: "Skip to main content",
   churchName: "Living Spring Baptist Church",
-  homeLinkLabel: "Living Spring Baptist Church home",
+  homeLinkLabel: (churchName: string) => `${churchName} home`,
   sidebarLabel: "Sidebar",
   mainNavLabel: "Main",
   notAvailable: "Not available yet",

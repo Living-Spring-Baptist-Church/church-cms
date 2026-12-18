@@ -20,7 +20,11 @@ function rowsOf(sections: readonly ProfileSection[]) {
 
 describe("describeOverviewRows", () => {
   it("should show the preferred name, work and the main details", () => {
-    const rows = describeOverviewRows(buildMemberProfile(), buildMemberProfileExtras());
+    const rows = describeOverviewRows(
+      buildMemberProfile(),
+      buildMemberProfileExtras(),
+      "Africa/Accra",
+    );
 
     expect(textOf(rows, "preferredName")).toBe("Maame Abena");
     expect(textOf(rows, "phone")).toBe("+233240000901");
@@ -28,10 +32,21 @@ describe("describeOverviewRows", () => {
     expect(textOf(rows, "gender")).toBe("Female");
   });
 
+  it("should show the consent date in the church time zone", () => {
+    const rows = describeOverviewRows(
+      buildMemberProfile({ consentRecordedAt: "2026-12-01T22:30:00Z" }),
+      null,
+      "Asia/Dubai",
+    );
+
+    expect(textOf(rows, "consent")).toBe("Wednesday, 2 December 2026");
+  });
+
   it("should say a confirmed adult has no date of birth, and leave missing extras unrecorded", () => {
     const rows = describeOverviewRows(
       buildMemberProfile({ dateOfBirth: null, adultConfirmed: true, consentRecordedAt: null }),
       null,
+      "Africa/Accra",
     );
 
     expect(textOf(rows, "dateOfBirth")).toBe("Confirmed adult, no date of birth");

@@ -19,6 +19,8 @@ type MemberPastoralNotesProps = {
   /** The pastor; the database refuses everyone else. */
   canAdd: boolean;
   addPastoralNote: MemberProfileTabActions["addPastoralNote"];
+  /** The church time zone for the note bylines. */
+  timeZone: string;
 };
 
 /** LBC-63 Pastoral notes: the pastor's private notes, newest first, and Add note. */
@@ -30,6 +32,7 @@ export function MemberPastoralNotes({
   olderHref,
   canAdd,
   addPastoralNote,
+  timeZone,
 }: MemberPastoralNotesProps) {
   const copy = MEMBER_PROFILE_COPY.pastoral;
   return (
@@ -58,7 +61,7 @@ export function MemberPastoralNotes({
                   <p className="text-sm text-muted-foreground">
                     {copy.byline(
                       note.authorName ?? copy.unknownAuthor,
-                      formatShortDateTime(note.createdAt),
+                      formatShortDateTime(note.createdAt, timeZone),
                     )}
                   </p>
                 </li>

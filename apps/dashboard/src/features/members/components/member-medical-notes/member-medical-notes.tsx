@@ -17,6 +17,8 @@ type MemberMedicalNotesProps = {
   notes: MedicalNotes | null;
   canEdit: boolean;
   saveMedicalNotes: MemberProfileTabActions["saveMedicalNotes"];
+  /** The church time zone for the last updated timestamp. */
+  timeZone: string;
 };
 
 /** LBC-63 Medical: allergies and medical notes, for the super admin and the child's ministry head only. */
@@ -26,6 +28,7 @@ export function MemberMedicalNotes({
   notes,
   canEdit,
   saveMedicalNotes,
+  timeZone,
 }: MemberMedicalNotesProps) {
   const copy = MEMBER_PROFILE_COPY;
   const hasNotes = notes !== null && (notes.allergies !== null || notes.medicalNotes !== null);
@@ -73,7 +76,7 @@ export function MemberMedicalNotes({
                 ]}
               />
               <p className="text-sm text-muted-foreground">
-                {copy.medical.updatedAt(formatShortDateTime(notes.updatedAt))}
+                {copy.medical.updatedAt(formatShortDateTime(notes.updatedAt, timeZone))}
               </p>
             </>
           ) : (

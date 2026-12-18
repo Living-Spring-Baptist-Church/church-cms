@@ -1,5 +1,3 @@
-import logoMark from "@lbc/ui/assets/brand/lbc-mark.png";
-import Image from "next/image";
 import Link from "next/link";
 
 import { Button, cn, Icon } from "@lbc/ui";
@@ -7,7 +5,9 @@ import { Button, cn, Icon } from "@lbc/ui";
 import type { StaffRoleName } from "@core/auth/roles";
 import { SHELL_COPY } from "@core/copy/shell.copy";
 import { ROUTES } from "@core/data/routes.data";
+import type { ChurchBrand } from "@core/types/settings.types";
 import { PAGE_INSET_CLASS_NAME, SIDEBAR_GHOST_BUTTON_CLASS_NAME } from "@core/data/shell.data";
+import { ChurchLogo } from "@features/shell/components/church-logo/church-logo";
 import { StaffAvatar } from "@features/shell/components/staff-avatar/staff-avatar";
 import { ThemeToggle } from "@features/shell/components/theme-toggle/theme-toggle";
 import { formatLongDate, partOfDayAt } from "@helpers/date.utils";
@@ -20,6 +20,10 @@ type AppTopBarProps = {
   roles: readonly StaffRoleName[];
   /** The moment the page was rendered, for the greeting and the date. */
   now: Date;
+  /** The church time zone from the church profile, for the greeting and the date. */
+  timeZone: string;
+  /** The church name and logo; phones show the logo here because they have no sidebar. */
+  brand: ChurchBrand;
 };
 
 const NOTIFICATIONS_NOTE_ID = "notifications-note";
@@ -28,8 +32,8 @@ const FOCUS_RING_CLASS_NAME =
 // Muted text on navy: the same 70% tone as the sidebar's hints, which keeps AA contrast.
 const MUTED_TEXT_CLASS_NAME = "text-sidebar-foreground/70";
 
-function buildGreeting(staffName: string, now: Date): string {
-  const greeting = SHELL_COPY.greetings[partOfDayAt(now)];
+function buildGreeting(staffName: string, now: Date, timeZone: string): string {
+  const greeting = SHELL_COPY.greetings[partOfDayAt(now, timeZone)];
   const firstName = firstNameOf(staffName);
   return firstName === "" ? greeting : `${greeting}, ${firstName}`;
 }
@@ -86,7 +90,7 @@ function AccountLink({ staffName, roles }: AccountLinkProps) {
  * notifications and the account link. Phones also get the church mark here, because they have
  * no sidebar.
  */
-export function AppTopBar({ staffName, roles, now }: AppTopBarProps) {
+export function AppTopBar({ staffName, roles, now, timeZone, brand }: AppTopBarProps) {
   return (
     <header
       className={cn(
@@ -96,17 +100,17 @@ export function AppTopBar({ staffName, roles, now }: AppTopBarProps) {
     >
       <Link
         href={ROUTES.home}
-        aria-label={SHELL_COPY.homeLinkLabel}
+        aria-label={SHELL_COPY.homeLinkLabel(brand.churchName)}
         className={cn("shrink-0 rounded-md md:hidden", FOCUS_RING_CLASS_NAME)}
       >
-        <Image src={logoMark} alt="" priority className="h-9 w-auto" />
+        <ChurchLogo logoUrl={brand.logoUrl} className="h-9 w-auto" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="truncate text-base font-semibold md:text-lg">
-          {buildGreeting(staffName, now)}
+          {buildGreeting(staffName, now, timeZone)}
         </p>
         <p className={cn("truncate text-xs md:text-sm", MUTED_TEXT_CLASS_NAME)}>
-          {formatLongDate(now)}
+          {formatLongDate(now, timeZone)}
         </p>
       </div>
       <ThemeToggle className={SIDEBAR_GHOST_BUTTON_CLASS_NAME} />

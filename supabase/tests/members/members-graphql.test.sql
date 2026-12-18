@@ -246,7 +246,7 @@ select is(pg_temp.type_fields('MemberDepartments'),
   '["department", "departmentId", "id", "member", "memberId", "nodeId"]'::jsonb,
   'should list exactly these fields on MemberDepartments');
 select is(pg_temp.type_fields('VisitorFollowups'),
-  '["assignedStaff", "assignedTo", "createdAt", "dueOn", "id", "member", "memberId", "nodeId", "notes", "status", "updatedAt"]'::jsonb,
+  '["assignedStaff", "assignedTo", "assigneeName", "createdAt", "dueOn", "id", "member", "memberId", "nodeId", "notes", "status", "updatedAt"]'::jsonb,
   'should list exactly these fields on VisitorFollowups, with the assigned staff member apart from the assignedTo id');
 select is(pg_temp.type_fields('MemberNames'),
   '["firstName", "id", "lastName", "nodeId", "status"]'::jsonb,

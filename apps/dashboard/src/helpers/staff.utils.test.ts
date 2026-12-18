@@ -139,11 +139,11 @@ describe("formatDepartmentNames", () => {
 
 describe("formatLastSignIn", () => {
   it("should show the date and time of the last sign-in", () => {
-    expect(formatLastSignIn("2026-12-01T09:30:00Z")).toContain("1 Dec 2026");
+    expect(formatLastSignIn("2026-12-01T09:30:00Z", "Africa/Accra")).toContain("1 Dec 2026");
   });
 
   it("should say never before the first sign-in", () => {
-    expect(formatLastSignIn(null)).toBe("Never");
+    expect(formatLastSignIn(null, "Africa/Accra")).toBe("Never");
   });
 });
 

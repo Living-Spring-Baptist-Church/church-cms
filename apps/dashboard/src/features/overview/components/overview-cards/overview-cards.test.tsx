@@ -14,6 +14,7 @@ describe("OverviewCards", () => {
   it("should show the member statistics before attendance when the role may see both", () => {
     render(
       <OverviewCards
+        timeZone="Africa/Accra"
         overview={{
           memberStatistics: MEMBER_STATISTICS,
           lastSundayAttendance: { ok: true, data: null },
@@ -32,6 +33,7 @@ describe("OverviewCards", () => {
   it("should show only the attendance card for a role that reads no member", () => {
     render(
       <OverviewCards
+        timeZone="Africa/Accra"
         overview={{
           memberStatistics: null,
           lastSundayAttendance: { ok: true, data: null },
@@ -48,6 +50,7 @@ describe("OverviewCards", () => {
   it("should show only the member statistics for a role that may not see attendance", () => {
     render(
       <OverviewCards
+        timeZone="Africa/Accra"
         overview={{
           memberStatistics: MEMBER_STATISTICS,
           lastSundayAttendance: null,
@@ -64,6 +67,7 @@ describe("OverviewCards", () => {
   it("should never show a second new visitor figure beside the first-time visitors card", () => {
     render(
       <OverviewCards
+        timeZone="Africa/Accra"
         overview={{
           memberStatistics: MEMBER_STATISTICS,
           lastSundayAttendance: { ok: true, data: null },
@@ -79,6 +83,7 @@ describe("OverviewCards", () => {
   it("should show a plain note and no card when the role may see no figures", () => {
     render(
       <OverviewCards
+        timeZone="Africa/Accra"
         overview={{ memberStatistics: null, lastSundayAttendance: null, overdueFollowUps: null }}
       />,
     );
@@ -90,6 +95,7 @@ describe("OverviewCards", () => {
   it("should show the overdue follow-ups count after attendance, linking to the overdue list", () => {
     render(
       <OverviewCards
+        timeZone="Africa/Accra"
         overview={{
           memberStatistics: null,
           lastSundayAttendance: { ok: true, data: null },
@@ -112,6 +118,7 @@ describe("OverviewCards", () => {
   it("should show a plain error with a retry when the overdue count fails", () => {
     render(
       <OverviewCards
+        timeZone="Africa/Accra"
         overview={{
           memberStatistics: null,
           lastSundayAttendance: null,

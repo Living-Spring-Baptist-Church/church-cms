@@ -23,6 +23,8 @@ type MemberActivityListProps = {
   activityPage: CursorPage<MemberActivityEntry>;
   newestHref: string | null;
   olderHref: string | null;
+  /** The church time zone for the audit timestamps. */
+  timeZone: string;
 };
 
 /** LBC-63 Activity: who changed the record and which fields, newest first. Never the values. */
@@ -30,6 +32,7 @@ export function MemberActivityList({
   activityPage,
   newestHref,
   olderHref,
+  timeZone,
 }: MemberActivityListProps) {
   const copy = MEMBER_PROFILE_COPY.activity;
   return (
@@ -57,7 +60,7 @@ export function MemberActivityList({
                 {activityPage.entries.map((entry) => (
                   <TableRow key={entry.id}>
                     <TableCell className="whitespace-nowrap">
-                      {formatShortDateTime(entry.occurredAt)}
+                      {formatShortDateTime(entry.occurredAt, timeZone)}
                     </TableCell>
                     <TableCell>{entry.actorName ?? copy.unknownActor}</TableCell>
                     <TableCell className="min-w-48">{describeMemberActivity(entry)}</TableCell>

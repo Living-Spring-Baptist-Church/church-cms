@@ -20,8 +20,10 @@ const MODULES: readonly NavigationModule[] = [
   },
 ];
 
+const BRAND = { churchName: "Living Spring Baptist Church", logoUrl: null };
+
 function renderSidebar() {
-  return render(<AppSidebar modules={MODULES} signOut={vi.fn(async () => {})} />);
+  return render(<AppSidebar modules={MODULES} signOut={vi.fn(async () => {})} brand={BRAND} />);
 }
 
 describe("AppSidebar", () => {

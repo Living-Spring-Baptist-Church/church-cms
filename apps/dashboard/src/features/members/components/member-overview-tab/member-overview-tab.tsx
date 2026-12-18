@@ -25,6 +25,8 @@ type MemberOverviewTabProps = {
   /** Super admin and secretary, on a record that is not archived. */
   canEdit: boolean;
   actions: Pick<MemberProfileTabActions, "uploadPhoto" | "removePhoto">;
+  /** The church time zone for the consent date. */
+  timeZone: string;
 };
 
 /** LBC-63 Overview: the photo, the status and the main personal details. */
@@ -34,6 +36,7 @@ export function MemberOverviewTab({
   photoUrl,
   canEdit,
   actions,
+  timeZone,
 }: MemberOverviewTabProps) {
   const copy = MEMBER_PROFILE_COPY;
   const hasPhoto = (extras?.photoPath ?? null) !== null;
@@ -74,7 +77,7 @@ export function MemberOverviewTab({
           section={{
             id: "overview",
             title: copy.sections.personal,
-            rows: describeOverviewRows(profile, extras),
+            rows: describeOverviewRows(profile, extras, timeZone),
           }}
           leadingDetails={[
             {

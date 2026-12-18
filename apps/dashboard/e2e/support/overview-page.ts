@@ -5,7 +5,8 @@ import { ALL_CARDS, ALL_QUICK_ACTIONS, DASHBOARD_NAME } from "./role-expectation
 
 export { DASHBOARD_NAME };
 
-export const CHURCH_NAME = "Living Spring Baptist Church";
+// The church profile name from supabase/seed.sql (LBC-23 shows it in the shell).
+export const CHURCH_NAME = "Living Spring Baptist Church (Demo)";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const MOBILE_PROJECT_NAME = "mobile-375";
 const NOT_AVAILABLE_NOTE = "Not available yet";

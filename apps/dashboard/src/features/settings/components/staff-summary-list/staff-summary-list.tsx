@@ -4,6 +4,7 @@ import { STAFF_COPY } from "@core/copy/staff.copy";
 import type { StaffMember } from "@core/types/staff.types";
 import { StaffRoleBadges } from "@features/settings/components/staff-role-badges/staff-role-badges";
 import { StaffStatusLabel } from "@features/settings/components/staff-status-label/staff-status-label";
+import { useChurchTimeZone } from "@features/shell/components/church-time-zone-provider/church-time-zone-provider";
 import { formatDepartmentNames, formatLastSignIn } from "@helpers/staff.utils";
 
 type StaffSummaryListProps = {
@@ -16,7 +17,10 @@ type StaffSummaryRow = {
   readonly content: ReactNode;
 };
 
-function describeStaffMember(staffMember: StaffMember): readonly StaffSummaryRow[] {
+function describeStaffMember(
+  staffMember: StaffMember,
+  timeZone: string,
+): readonly StaffSummaryRow[] {
   const { columns } = STAFF_COPY;
   return [
     {
@@ -38,16 +42,17 @@ function describeStaffMember(staffMember: StaffMember): readonly StaffSummaryRow
     {
       id: "lastSignIn",
       label: columns.lastSignIn,
-      content: formatLastSignIn(staffMember.lastSignInAt),
+      content: formatLastSignIn(staffMember.lastSignInAt, timeZone),
     },
   ];
 }
 
 /** One staff account's details as label and value pairs, in the staff table's column order. */
 export function StaffSummaryList({ staffMember }: StaffSummaryListProps) {
+  const timeZone = useChurchTimeZone();
   return (
     <dl className="flex flex-col divide-y divide-border text-sm">
-      {describeStaffMember(staffMember).map((row) => (
+      {describeStaffMember(staffMember, timeZone).map((row) => (
         <div
           key={row.id}
           className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2"

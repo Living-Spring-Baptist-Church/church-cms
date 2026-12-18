@@ -36,6 +36,8 @@ export type MemberProfileTabPanelProps = {
   after: string | null;
   permissions: MemberProfilePermissions;
   actions: MemberProfileTabActions & { readonly saveFollowUp: SaveFollowUpAction };
+  /** The church time zone for every timestamp shown in the tabs. */
+  timeZone: string;
 };
 
 function TabError({ memberId, tab }: { memberId: string; tab: MemberProfileTabId }) {
@@ -66,7 +68,7 @@ function pageLinks({ memberId, tab, after, nextCursor }: PageLinkOptions) {
 }
 
 function renderRestrictedTab(props: MemberProfileTabPanelProps): ReactNode {
-  const { profile, content, after, permissions, actions } = props;
+  const { profile, content, after, permissions, actions, timeZone } = props;
   const errorState = <TabError memberId={profile.id} tab={content.tab} />;
   if (content.tab === "medical") {
     return content.medicalNotes.ok ? (
@@ -76,6 +78,7 @@ function renderRestrictedTab(props: MemberProfileTabPanelProps): ReactNode {
         notes={content.medicalNotes.data}
         canEdit={permissions.canWriteMedicalNotes}
         saveMedicalNotes={actions.saveMedicalNotes}
+        timeZone={timeZone}
       />
     ) : (
       errorState
@@ -89,6 +92,7 @@ function renderRestrictedTab(props: MemberProfileTabPanelProps): ReactNode {
         notesPage={content.pastoralNotes.data}
         canAdd={permissions.canAddPastoralNotes}
         addPastoralNote={actions.addPastoralNote}
+        timeZone={timeZone}
         {...pageLinks({
           memberId: profile.id,
           tab: "pastoral",
@@ -104,6 +108,7 @@ function renderRestrictedTab(props: MemberProfileTabPanelProps): ReactNode {
     return content.activity.ok ? (
       <MemberActivityList
         activityPage={content.activity.data}
+        timeZone={timeZone}
         {...pageLinks({
           memberId: profile.id,
           tab: "activity",
@@ -141,7 +146,7 @@ function renderChurchTab(
 }
 
 function renderTab(props: MemberProfileTabPanelProps): ReactNode {
-  const { profile, extras, content, permissions, actions } = props;
+  const { profile, extras, content, permissions, actions, timeZone } = props;
   const copy = MEMBER_PROFILE_COPY;
   switch (content.tab) {
     case "overview":
@@ -152,6 +157,7 @@ function renderTab(props: MemberProfileTabPanelProps): ReactNode {
           photoUrl={content.photoUrl}
           canEdit={permissions.canWriteDetails && !profile.isArchived}
           actions={actions}
+          timeZone={timeZone}
         />
       );
     case "contact":
@@ -159,7 +165,7 @@ function renderTab(props: MemberProfileTabPanelProps): ReactNode {
     case "church":
       return renderChurchTab(props, content);
     case "attendance":
-      return <MemberAttendanceList attendance={profile.recentAttendance} />;
+      return <MemberAttendanceList attendance={profile.recentAttendance} timeZone={timeZone} />;
     case "giving":
       return (
         <MemberPlaceholderTab

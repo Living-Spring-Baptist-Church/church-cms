@@ -4,6 +4,8 @@ import { createAppError, type AppError, type Result } from "@core/errors/app-err
 import { classifyHttpStatus } from "@core/errors/backend-error-codes";
 
 const STORAGE_PATH = "/storage/v1";
+const OBJECT_PATH = "/storage/v1/object";
+const PUBLIC_OBJECT_PATH = `${OBJECT_PATH}/public`;
 const API_KEY_HEADER = "apikey";
 const AUTHORIZATION_HEADER = "Authorization";
 const CONTENT_TYPE_HEADER = "Content-Type";
@@ -11,7 +13,13 @@ const UPSERT_HEADER = "x-upsert";
 const JSON_CONTENT_TYPE = "application/json";
 const BEARER_PREFIX = "Bearer";
 
+const HTTP_BAD_REQUEST = 400;
+const HTTP_SERVER_ERROR = 500;
+const HTTP_UNAUTHORIZED = 401;
+const HTTP_FORBIDDEN = 403;
+
 const SIGNED_URL_SCHEMA = z.object({ signedURL: z.string().min(1) });
+const ERROR_BODY_SCHEMA = z.object({ statusCode: z.coerce.number() });
 
 export type StorageClientOptions = {
   readonly supabaseUrl: string;
@@ -27,14 +35,37 @@ export type StorageObject = {
   readonly path: string;
 };
 
-export type StorageClient = {
+export interface StorageClient {
   upload(target: StorageObject, file: Blob): Promise<Result<undefined>>;
   createSignedUrl(target: StorageObject, expiresInSeconds: number): Promise<Result<string>>;
   remove(target: StorageObject): Promise<Result<undefined>>;
-};
+}
+
+/** The public URL of an object in a public bucket. */
+export function buildPublicObjectUrl(supabaseUrl: string, bucket: string, path: string): string {
+  return `${supabaseUrl}${PUBLIC_OBJECT_PATH}/${bucket}/${path}`;
+}
 
 function encodePath(path: string): string {
   return path.split("/").map(encodeURIComponent).join("/");
+}
+
+// Storage answers some refusals as HTTP 400 with the real status in the body.
+async function readStatus(response: Response): Promise<number> {
+  try {
+    const parsed = ERROR_BODY_SCHEMA.safeParse(await response.json());
+    return parsed.success ? parsed.data.statusCode : response.status;
+  } catch {
+    return response.status;
+  }
+}
+
+function classifyStorageStatus(status: number, detail: string): AppError {
+  if (status === HTTP_UNAUTHORIZED || status === HTTP_FORBIDDEN) {
+    return createAppError(classifyHttpStatus(status), detail);
+  }
+  const isRejectedFile = status >= HTTP_BAD_REQUEST && status < HTTP_SERVER_ERROR;
+  return createAppError(isRejectedFile ? "validation" : "server", detail);
 }
 
 /**
@@ -43,7 +74,6 @@ function encodePath(path: string): string {
  */
 export function createStorageClient(options: StorageClientOptions): StorageClient {
   const { supabaseUrl, anonKey, accessToken, fetchImplementation = fetch } = options;
-  const storageUrl = `${supabaseUrl}${STORAGE_PATH}`;
   const authHeaders = {
     [API_KEY_HEADER]: anonKey,
     [AUTHORIZATION_HEADER]: `${BEARER_PREFIX} ${accessToken}`,
@@ -53,11 +83,10 @@ export function createStorageClient(options: StorageClientOptions): StorageClien
     try {
       const response = await fetchImplementation(url, init);
       if (!response.ok) {
-        const failure: AppError = createAppError(
-          classifyHttpStatus(response.status),
-          `Storage responded with HTTP ${String(response.status)}`,
-        );
-        return { ok: false, error: failure };
+        // Storage may answer a refusal with HTTP 400 and the real status in the body.
+        const status = await readStatus(response);
+        const detail = `Storage responded with HTTP ${String(status)}`;
+        return { ok: false, error: classifyStorageStatus(status, detail) };
       }
       return { ok: true, data: response };
     } catch (error) {
@@ -66,11 +95,14 @@ export function createStorageClient(options: StorageClientOptions): StorageClien
   }
 
   async function upload(target: StorageObject, file: Blob): Promise<Result<undefined>> {
-    const sent = await send(`${storageUrl}/object/${target.bucket}/${encodePath(target.path)}`, {
-      method: "POST",
-      headers: { ...authHeaders, [CONTENT_TYPE_HEADER]: file.type, [UPSERT_HEADER]: "false" },
-      body: file,
-    });
+    const sent = await send(
+      `${supabaseUrl}${OBJECT_PATH}/${target.bucket}/${encodePath(target.path)}`,
+      {
+        method: "POST",
+        headers: { ...authHeaders, [CONTENT_TYPE_HEADER]: file.type, [UPSERT_HEADER]: "false" },
+        body: file,
+      },
+    );
     return sent.ok ? { ok: true, data: undefined } : sent;
   }
 
@@ -79,7 +111,7 @@ export function createStorageClient(options: StorageClientOptions): StorageClien
     expiresInSeconds: number,
   ): Promise<Result<string>> {
     const sent = await send(
-      `${storageUrl}/object/sign/${target.bucket}/${encodePath(target.path)}`,
+      `${supabaseUrl}${STORAGE_PATH}/object/sign/${target.bucket}/${encodePath(target.path)}`,
       {
         method: "POST",
         headers: { ...authHeaders, [CONTENT_TYPE_HEADER]: JSON_CONTENT_TYPE },
@@ -93,11 +125,11 @@ export function createStorageClient(options: StorageClientOptions): StorageClien
     if (!parsed.success) {
       return { ok: false, error: createAppError("server", "Unexpected signed URL response shape") };
     }
-    return { ok: true, data: `${storageUrl}${parsed.data.signedURL}` };
+    return { ok: true, data: `${supabaseUrl}${STORAGE_PATH}${parsed.data.signedURL}` };
   }
 
   async function remove(target: StorageObject): Promise<Result<undefined>> {
-    const sent = await send(`${storageUrl}/object/${target.bucket}`, {
+    const sent = await send(`${supabaseUrl}${OBJECT_PATH}/${target.bucket}`, {
       method: "DELETE",
       headers: { ...authHeaders, [CONTENT_TYPE_HEADER]: JSON_CONTENT_TYPE },
       body: JSON.stringify({ prefixes: [target.path] }),
