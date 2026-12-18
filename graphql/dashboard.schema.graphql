@@ -343,6 +343,23 @@ input BooleanListFilter {
   overlaps: [Boolean!]
 }
 
+enum ContactMethod {
+  email
+  phone
+  sms
+  whatsapp
+}
+
+"""
+Boolean expression comparing fields on type "ContactMethod"
+"""
+input ContactMethodFilter {
+  eq: ContactMethod
+  in: [ContactMethod!]
+  is: FilterIs
+  neq: ContactMethod
+}
+
 type ContentItems implements Node {
   approvedBy: UUID
   approvedByStaff: Staff
@@ -882,6 +899,62 @@ input IntListFilter {
 """A Javascript Object Notation value serialized as a string"""
 scalar JSON
 
+"""
+Change history of the members the signed-in user may read (LBC-63): what happened, who did it and which fields changed, never the values. Super admin and secretary only; empty for every other role. Read it through listMemberActivity.
+"""
+type MemberActivity implements Node {
+  action: String
+  actorName: String
+  changedFields: [String]
+  id: BigInt
+  memberId: UUID
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  occurredAt: Datetime
+}
+
+type MemberActivityConnection {
+  edges: [MemberActivityEdge!]!
+  pageInfo: PageInfo!
+}
+
+type MemberActivityEdge {
+  cursor: String!
+  node: MemberActivity!
+}
+
+input MemberActivityFilter {
+  action: StringFilter
+  actorName: StringFilter
+
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [MemberActivityFilter!]
+  changedFields: StringListFilter
+  id: BigIntFilter
+  memberId: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: MemberActivityFilter
+  occurredAt: DatetimeFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [MemberActivityFilter!]
+}
+
+input MemberActivityOrderBy {
+  action: OrderByDirection
+  actorName: OrderByDirection
+  id: OrderByDirection
+  memberId: OrderByDirection
+  occurredAt: OrderByDirection
+}
+
 enum MemberBreakdown {
   area
   department
@@ -1018,6 +1091,105 @@ input MemberGroupCountsOrderBy {
   memberCount: OrderByDirection
 }
 
+enum MemberHowJoined {
+  baptism
+  other
+  profession_of_faith
+  transfer
+}
+
+"""
+Boolean expression comparing fields on type "MemberHowJoined"
+"""
+input MemberHowJoinedFilter {
+  eq: MemberHowJoined
+  in: [MemberHowJoined!]
+  is: FilterIs
+  neq: MemberHowJoined
+}
+
+type MemberMedicalNotes implements Node {
+  allergies: String
+  createdAt: Datetime!
+  id: UUID!
+  medicalNotes: String
+  member: Members
+  memberId: UUID!
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  updatedAt: Datetime!
+}
+
+type MemberMedicalNotesConnection {
+  edges: [MemberMedicalNotesEdge!]!
+  pageInfo: PageInfo!
+}
+
+type MemberMedicalNotesEdge {
+  cursor: String!
+  node: MemberMedicalNotes!
+}
+
+input MemberMedicalNotesFilter {
+  allergies: StringFilter
+
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [MemberMedicalNotesFilter!]
+  createdAt: DatetimeFilter
+  id: UUIDFilter
+  medicalNotes: StringFilter
+  memberId: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: MemberMedicalNotesFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [MemberMedicalNotesFilter!]
+  updatedAt: DatetimeFilter
+}
+
+input MemberMedicalNotesInsertInput {
+  allergies: String
+  medicalNotes: String
+  memberId: UUID
+}
+
+type MemberMedicalNotesInsertResponse {
+  """Count of the records impacted by the mutation"""
+  affectedCount: Int!
+
+  """Array of records impacted by the mutation"""
+  records: [MemberMedicalNotes!]!
+}
+
+input MemberMedicalNotesOrderBy {
+  allergies: OrderByDirection
+  createdAt: OrderByDirection
+  id: OrderByDirection
+  medicalNotes: OrderByDirection
+  memberId: OrderByDirection
+  updatedAt: OrderByDirection
+}
+
+input MemberMedicalNotesUpdateInput {
+  allergies: String
+  medicalNotes: String
+}
+
+type MemberMedicalNotesUpdateResponse {
+  """Count of the records impacted by the mutation"""
+  affectedCount: Int!
+
+  """Array of records impacted by the mutation"""
+  records: [MemberMedicalNotes!]!
+}
+
 """
 Names and status of active members for ushers and the treasurer. Returns nothing to any other role. Minors are listed only to roles that may see every minor, and people with no date of birth are treated as minors unless an office user confirmed they are adults.
 """
@@ -1066,6 +1238,71 @@ input MemberNamesOrderBy {
   id: OrderByDirection
   lastName: OrderByDirection
   status: OrderByDirection
+}
+
+type MemberPastoralNotes implements Node {
+  author: Staff
+  authorId: UUID!
+  body: String!
+  createdAt: Datetime!
+  id: UUID!
+  member: Members
+  memberId: UUID!
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+}
+
+type MemberPastoralNotesConnection {
+  edges: [MemberPastoralNotesEdge!]!
+  pageInfo: PageInfo!
+}
+
+type MemberPastoralNotesEdge {
+  cursor: String!
+  node: MemberPastoralNotes!
+}
+
+input MemberPastoralNotesFilter {
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [MemberPastoralNotesFilter!]
+  authorId: UUIDFilter
+  body: StringFilter
+  createdAt: DatetimeFilter
+  id: UUIDFilter
+  memberId: UUIDFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: MemberPastoralNotesFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [MemberPastoralNotesFilter!]
+}
+
+input MemberPastoralNotesInsertInput {
+  body: String
+  memberId: UUID
+}
+
+type MemberPastoralNotesInsertResponse {
+  """Count of the records impacted by the mutation"""
+  affectedCount: Int!
+
+  """Array of records impacted by the mutation"""
+  records: [MemberPastoralNotes!]!
+}
+
+input MemberPastoralNotesOrderBy {
+  authorId: OrderByDirection
+  body: OrderByDirection
+  createdAt: OrderByDirection
+  id: OrderByDirection
+  memberId: OrderByDirection
 }
 
 """
@@ -1176,20 +1413,30 @@ type Members implements Node {
     """Sort order to apply to the collection"""
     orderBy: [AttendanceCheckinsOrderBy!]
   ): AttendanceCheckinsConnection
+  baptisedOn: Date
+  baptismPlace: String
   consentRecordedAt: Datetime
   createdAt: Datetime!
   dateOfBirth: Date
   email: String
+  emergencyContactName: String
+  emergencyContactPhone: String
+  emergencyContactRelationship: String
+  employer: String
   firstName: String!
   firstVisitOn: Date
   gender: String
   household: Households
   householdId: UUID
   howHeard: String
+  howJoined: MemberHowJoined
   id: UUID!
   joinedOn: Date
   lastName: String!
+  leadershipTitles: [String]
   maritalStatus: String
+  marriedOn: Date
+  medicalNotes: MemberMedicalNotes
   memberDepartmentsCollection(
     """Query values in the collection after the provided cursor"""
     after: Cursor
@@ -1215,10 +1462,40 @@ type Members implements Node {
     orderBy: [MemberDepartmentsOrderBy!]
   ): MemberDepartmentsConnection
   membershipNumber: String
+  nationality: String
 
   """Globally Unique Record Identifier"""
   nodeId: ID!
+  occupation: String
+  pastoralNotesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberPastoralNotesFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MemberPastoralNotesOrderBy!]
+  ): MemberPastoralNotesConnection
   phone: String
+  photoPath: String
+  preferredContactMethod: ContactMethod
+  preferredName: String
+  primaryLanguage: String
   programParticipantsCollection(
     """Query values in the collection after the provided cursor"""
     after: Cursor
@@ -1243,6 +1520,8 @@ type Members implements Node {
     """Sort order to apply to the collection"""
     orderBy: [ProgramParticipantsOrderBy!]
   ): ProgramParticipantsConnection
+  savedOn: Date
+  secondPhone: String
   smsOptOut: Boolean!
   staffCollection(
     """Query values in the collection after the provided cursor"""
@@ -1319,30 +1598,47 @@ input MembersFilter {
   archiveReason: StringFilter
   archivedAt: DatetimeFilter
   areaId: UUIDFilter
+  baptisedOn: DateFilter
+  baptismPlace: StringFilter
   consentRecordedAt: DatetimeFilter
   createdAt: DatetimeFilter
   dateOfBirth: DateFilter
   email: StringFilter
+  emergencyContactName: StringFilter
+  emergencyContactPhone: StringFilter
+  emergencyContactRelationship: StringFilter
+  employer: StringFilter
   firstName: StringFilter
   firstVisitOn: DateFilter
   gender: StringFilter
   householdId: UUIDFilter
   howHeard: StringFilter
+  howJoined: MemberHowJoinedFilter
   id: UUIDFilter
   joinedOn: DateFilter
   lastName: StringFilter
+  leadershipTitles: StringListFilter
   maritalStatus: StringFilter
+  marriedOn: DateFilter
   membershipNumber: StringFilter
+  nationality: StringFilter
   nodeId: IDFilter
 
   """Negates a filter"""
   not: MembersFilter
+  occupation: StringFilter
 
   """
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [MembersFilter!]
   phone: StringFilter
+  photoPath: StringFilter
+  preferredContactMethod: ContactMethodFilter
+  preferredName: StringFilter
+  primaryLanguage: StringFilter
+  savedOn: DateFilter
+  secondPhone: StringFilter
   smsOptOut: BooleanFilter
   status: MemberStatusFilter
   updatedAt: DatetimeFilter
@@ -1381,21 +1677,37 @@ input MembersOrderBy {
   archiveReason: OrderByDirection
   archivedAt: OrderByDirection
   areaId: OrderByDirection
+  baptisedOn: OrderByDirection
+  baptismPlace: OrderByDirection
   consentRecordedAt: OrderByDirection
   createdAt: OrderByDirection
   dateOfBirth: OrderByDirection
   email: OrderByDirection
+  emergencyContactName: OrderByDirection
+  emergencyContactPhone: OrderByDirection
+  emergencyContactRelationship: OrderByDirection
+  employer: OrderByDirection
   firstName: OrderByDirection
   firstVisitOn: OrderByDirection
   gender: OrderByDirection
   householdId: OrderByDirection
   howHeard: OrderByDirection
+  howJoined: OrderByDirection
   id: OrderByDirection
   joinedOn: OrderByDirection
   lastName: OrderByDirection
   maritalStatus: OrderByDirection
+  marriedOn: OrderByDirection
   membershipNumber: OrderByDirection
+  nationality: OrderByDirection
+  occupation: OrderByDirection
   phone: OrderByDirection
+  photoPath: OrderByDirection
+  preferredContactMethod: OrderByDirection
+  preferredName: OrderByDirection
+  primaryLanguage: OrderByDirection
+  savedOn: OrderByDirection
+  secondPhone: OrderByDirection
   smsOptOut: OrderByDirection
   status: OrderByDirection
   updatedAt: OrderByDirection
@@ -1406,19 +1718,36 @@ input MembersUpdateInput {
   archiveReason: String
   archivedAt: Datetime
   areaId: UUID
+  baptisedOn: Date
+  baptismPlace: String
   consentRecordedAt: Datetime
   dateOfBirth: Date
   email: String
+  emergencyContactName: String
+  emergencyContactPhone: String
+  emergencyContactRelationship: String
+  employer: String
   firstName: String
   firstVisitOn: Date
   gender: String
   householdId: UUID
   howHeard: String
+  howJoined: MemberHowJoined
   joinedOn: Date
   lastName: String
+  leadershipTitles: [String]
   maritalStatus: String
+  marriedOn: Date
   membershipNumber: String
+  nationality: String
+  occupation: String
   phone: String
+  photoPath: String
+  preferredContactMethod: ContactMethod
+  preferredName: String
+  primaryLanguage: String
+  savedOn: Date
+  secondPhone: String
   smsOptOut: Boolean
   status: MemberStatus
 }
@@ -1434,6 +1763,7 @@ type MembersUpdateResponse {
 """The root type for creating and mutating data"""
 type Mutation {
   addInvitedStaff(pDepartmentId: UUID, pFullName: String!, pRoles: [String]!, pStaffId: UUID!): Staff
+  addMemberPastoralNote(pBody: String!, pMemberId: UUID!): MemberPastoralNotes
   approveContent(pId: UUID!): ContentItems
   approveSermon(pId: UUID!): Sermons
   archiveContent(pId: UUID!): ContentItems
@@ -1509,6 +1839,12 @@ type Mutation {
   """Adds one or more `MemberDepartments` records to the collection"""
   insertIntoMemberDepartmentsCollection(objects: [MemberDepartmentsInsertInput!]!): MemberDepartmentsInsertResponse
 
+  """Adds one or more `MemberMedicalNotes` records to the collection"""
+  insertIntoMemberMedicalNotesCollection(objects: [MemberMedicalNotesInsertInput!]!): MemberMedicalNotesInsertResponse
+
+  """Adds one or more `MemberPastoralNotes` records to the collection"""
+  insertIntoMemberPastoralNotesCollection(objects: [MemberPastoralNotesInsertInput!]!): MemberPastoralNotesInsertResponse
+
   """Adds one or more `Members` records to the collection"""
   insertIntoMembersCollection(objects: [MembersInsertInput!]!): MembersInsertResponse
 
@@ -1538,7 +1874,9 @@ type Mutation {
   returnContentToDraft(pId: UUID!): ContentItems
   returnSermonToDraft(pId: UUID!): Sermons
   revokeRole(pDepartmentId: UUID, pRole: String!, pStaffId: UUID!): StaffRoles
+  saveMemberMedicalNotes(pAllergies: String, pMedicalNotes: String, pMemberId: UUID!): MemberMedicalNotes
   setMemberDepartments(pDepartmentIds: [UUID]!, pMemberId: UUID!): Members
+  setMemberPhoto(pMemberId: UUID!, pPhotoPath: String): Members
   submitContentForReview(pId: UUID!): ContentItems
   submitSermonForReview(pId: UUID!): Sermons
 
@@ -1607,6 +1945,23 @@ type Mutation {
     set: HouseholdsUpdateInput!
   ): HouseholdsUpdateResponse!
   updateMember(pAdultConfirmed: Boolean = false, pAreaId: UUID, pConsentGiven: Boolean!, pDateOfBirth: Date, pEmail: String, pFirstName: String!, pFirstVisitOn: Date, pGender: String, pHouseholdId: UUID, pJoinedOn: Date, pLastName: String!, pMaritalStatus: String, pMemberId: UUID!, pMembershipNumber: String, pPhone: String, pSmsOptOut: Boolean = false, pStatus: String!): Members
+
+  """Updates zero or more records in the `MemberMedicalNotes` collection"""
+  updateMemberMedicalNotesCollection(
+    """
+    The maximum number of records in the collection permitted to be affected
+    """
+    atMost: Int! = 1
+
+    """Restricts the mutation's impact to records matching the criteria"""
+    filter: MemberMedicalNotesFilter
+
+    """
+    Fields that are set will be updated for all records matching the `filter`
+    """
+    set: MemberMedicalNotesUpdateInput!
+  ): MemberMedicalNotesUpdateResponse!
+  updateMemberProfileDetails(pBaptisedOn: Date, pBaptismPlace: String, pEmergencyContactName: String, pEmergencyContactPhone: String, pEmergencyContactRelationship: String, pEmployer: String, pHowJoined: String, pLeadershipTitles: [String], pMarriedOn: Date, pMemberId: UUID!, pNationality: String, pOccupation: String, pPreferredContactMethod: String, pPreferredName: String, pPrimaryLanguage: String, pSavedOn: Date, pSecondPhone: String): Members
 
   """Updates zero or more records in the `Members` collection"""
   updateMembersCollection(
@@ -2158,6 +2513,31 @@ type Query {
     """Sort order to apply to the collection"""
     orderBy: [HouseholdsOrderBy!]
   ): HouseholdsConnection!
+  listMemberActivity(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberActivityFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MemberActivityOrderBy!]
+    pMemberId: UUID!
+  ): MemberActivityConnection
   listMemberDuplicates(
     """Query values in the collection after the provided cursor"""
     after: Cursor
@@ -2241,6 +2621,38 @@ type Query {
     pStatus: String
   ): MembersConnection
 
+  """Retrieve a record of type `MemberActivity` by its primary key"""
+  memberActivityByPk(
+    """The record's `id` value"""
+    id: BigInt!
+  ): MemberActivity
+
+  """A pagable collection of type `MemberActivity`"""
+  memberActivityCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberActivityFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MemberActivityOrderBy!]
+  ): MemberActivityConnection!
+
   """Retrieve a record of type `MemberDepartments` by its primary key"""
   memberDepartmentsByPk(
     """The record's `id` value"""
@@ -2299,6 +2711,38 @@ type Query {
     orderBy: [MemberGroupCountsOrderBy!]
   ): MemberGroupCountsConnection!
 
+  """Retrieve a record of type `MemberMedicalNotes` by its primary key"""
+  memberMedicalNotesByPk(
+    """The record's `id` value"""
+    id: UUID!
+  ): MemberMedicalNotes
+
+  """A pagable collection of type `MemberMedicalNotes`"""
+  memberMedicalNotesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberMedicalNotesFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MemberMedicalNotesOrderBy!]
+  ): MemberMedicalNotesConnection!
+
   """Retrieve a record of type `MemberNames` by its primary key"""
   memberNamesByPk(
     """The record's `id` value"""
@@ -2330,6 +2774,38 @@ type Query {
     """Sort order to apply to the collection"""
     orderBy: [MemberNamesOrderBy!]
   ): MemberNamesConnection!
+
+  """Retrieve a record of type `MemberPastoralNotes` by its primary key"""
+  memberPastoralNotesByPk(
+    """The record's `id` value"""
+    id: UUID!
+  ): MemberPastoralNotes
+
+  """A pagable collection of type `MemberPastoralNotes`"""
+  memberPastoralNotesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberPastoralNotesFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MemberPastoralNotesOrderBy!]
+  ): MemberPastoralNotesConnection!
 
   """A pagable collection of type `MemberStatistics`"""
   memberStatisticsCollection(
@@ -3096,6 +3572,30 @@ type Staff implements Node {
     """Sort order to apply to the collection"""
     orderBy: [ContentItemsOrderBy!]
   ): ContentItemsConnection
+  authoredPastoralNotesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: MemberPastoralNotesFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [MemberPastoralNotesOrderBy!]
+  ): MemberPastoralNotesConnection
   authoredSermonsCollection(
     """Query values in the collection after the provided cursor"""
     after: Cursor

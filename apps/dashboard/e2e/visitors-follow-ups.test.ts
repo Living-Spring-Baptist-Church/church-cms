@@ -53,6 +53,12 @@ async function registerAsSecretary(browser: Browser, fullName: string): Promise<
   return profilePath;
 }
 
+async function openTab(page: Page, name: string): Promise<void> {
+  const tab = page.getByRole("tab", { name, exact: true });
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+}
+
 async function convertVisitor(page: Page, fullName: string): Promise<void> {
   await page.getByRole("button", { name: "Convert to member" }).click();
   const dialog = page.getByRole("dialog", { name: `Make ${fullName} a member?` });
@@ -61,7 +67,7 @@ async function convertVisitor(page: Page, fullName: string): Promise<void> {
   await expect(toast(page, `${fullName} is now a member`)).toBeVisible();
   await expect(page.getByRole("button", { name: "Convert to member" })).toHaveCount(0);
   await expect(
-    page.getByRole("region", { name: "Details" }).getByText("Active", { exact: true }),
+    page.getByRole("region", { name: "Personal details" }).getByText("Active", { exact: true }),
   ).toBeVisible();
 }
 
@@ -84,6 +90,7 @@ test.describe("visitor care as the secretary", () => {
       await page.keyboard.press("Escape");
       profilePath = await registerVisitor(page, fullName);
       await expect(toast(page, `${fullName} registered as a visitor`)).toBeVisible();
+      await openTab(page, "Church life");
       await expect(page.getByText(HOW_HEARD)).toBeVisible();
     });
 
@@ -122,6 +129,7 @@ test.describe("visitor care as the secretary", () => {
     await test.step("converts the visitor to a member, keeping the follow-up", async () => {
       await page.goto(profilePath);
       await convertVisitor(page, fullName);
+      await openTab(page, "Church life");
       const followUps = page.getByRole("region", { name: "Follow-ups" });
       await expect(
         followUps.getByText("Done", { exact: true }).filter({ visible: true }),

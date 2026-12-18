@@ -21,7 +21,7 @@ export function createSessionEdgeFunctionClient(accessToken: string): EdgeFuncti
   return createEdgeFunctionClient({ supabaseUrl, anonKey: supabaseAnonKey, accessToken });
 }
 
-/** A storage client that acts as the signed-in user, so storage policies apply. Server side only. */
+/** A Storage client that acts as the signed-in user, so the bucket policies apply. Server side only. */
 export function createSessionStorageClient(accessToken: string): StorageClient {
   const { supabaseUrl, supabaseAnonKey } = readPublicEnv(process.env);
   return createStorageClient({ supabaseUrl, anonKey: supabaseAnonKey, accessToken });

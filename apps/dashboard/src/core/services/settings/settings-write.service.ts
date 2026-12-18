@@ -11,10 +11,12 @@ import { buildLogoObjectPath } from "@helpers/settings.utils";
 
 /** Uploads a new logo under a fresh name and returns its path in the bucket. */
 export function uploadChurchLogo(storage: StorageClient, file: File): Promise<Result<string>> {
-  return storage.upload({
-    bucket: CHURCH_LOGO_BUCKET,
-    path: buildLogoObjectPath(file.type, randomUUID()),
-    file,
+  const path = buildLogoObjectPath(file.type, randomUUID());
+  return storage.upload({ bucket: CHURCH_LOGO_BUCKET, path }, file).then((result) => {
+    if (!result.ok) {
+      return result;
+    }
+    return { ok: true, data: path };
   });
 }
 

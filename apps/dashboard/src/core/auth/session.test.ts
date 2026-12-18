@@ -152,6 +152,7 @@ describe("requireRole", () => {
 
     expect(session.client).toBeDefined();
     expect(session.edgeFunctions).toBeDefined();
+    expect(session.storage).toBeDefined();
   });
 
   it("should show the not-found page to a role outside the allowed list", async () => {

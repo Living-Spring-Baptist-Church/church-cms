@@ -25,7 +25,7 @@ export type StaffSession = {
   readonly client: Client;
   /** Calls edge functions as the signed-in user. Server side only. */
   readonly edgeFunctions: EdgeFunctionClient;
-  /** Uploads files as the signed-in user. Server side only. */
+  /** Reads and writes Storage as the signed-in user. Server side only. */
   readonly storage: StorageClient;
 };
 

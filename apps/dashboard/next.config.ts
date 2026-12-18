@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@lbc/ui"],
   poweredByHeader: false,
   headers: () => createSecurityHeaderRoutes(),
-  // A church logo may be 1 MiB (LBC-23), over the 1 MB default for a server action body.
-  experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  // Covers a 2 MiB member photo (LBC-63) and a 1 MiB church logo (LBC-23), over the 1 MB default.
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
 };
 
 export default nextConfig;

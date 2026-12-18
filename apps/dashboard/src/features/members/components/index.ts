@@ -4,7 +4,9 @@ export { MemberFormSkeleton } from "./member-form-skeleton/member-form-skeleton"
 export { MemberListError } from "./member-list-error/member-list-error";
 export { MemberListResults } from "./member-list-results/member-list-results";
 export { MemberListSkeleton } from "./member-list-skeleton/member-list-skeleton";
-export { MemberProfileDetails } from "./member-profile-details/member-profile-details";
+export { MemberProfileDetailsForm } from "./member-profile-details-form/member-profile-details-form";
 export { MemberProfileHeader } from "./member-profile-header/member-profile-header";
 export { MemberProfileSkeleton } from "./member-profile-skeleton/member-profile-skeleton";
+export { MemberProfileTabPanel } from "./member-profile-tab-panel/member-profile-tab-panel";
+export { MemberProfileTabs } from "./member-profile-tabs/member-profile-tabs";
 export { MemberSearchForm } from "./member-search-form/member-search-form";

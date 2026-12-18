@@ -60,6 +60,9 @@ export function toMemberProfile(node: MemberProfileNode): MemberProfile {
     area: node.area,
     departments: readDepartments(node),
     recentAttendance: readAttendance(node),
+    isInChildrensMinistry: (node.memberDepartmentsCollection?.edges ?? []).some(
+      ({ node: link }) => link.department?.isChildrensMinistry === true,
+    ),
   };
 }
 

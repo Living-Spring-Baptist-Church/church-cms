@@ -1,0 +1,121 @@
+# LBC-63: the profile tabs. Each section follows its own RLS, so a role that may not read it gets an empty result.
+
+query MemberProfileDetails($id: UUID!) {
+  membersCollection(filter: { id: { eq: $id } }) {
+    edges {
+      node {
+        id
+        preferredName
+        photoPath
+        secondPhone
+        preferredContactMethod
+        occupation
+        employer
+        nationality
+        primaryLanguage
+        emergencyContactName
+        emergencyContactRelationship
+        emergencyContactPhone
+        marriedOn
+        savedOn
+        baptisedOn
+        baptismPlace
+        howJoined
+        leadershipTitles
+      }
+    }
+  }
+}
+
+# Empty unless the caller is a super admin, or the head of a children's ministry reading a child of that ministry.
+query MemberMedicalNotes($memberId: UUID!) {
+  memberMedicalNotesCollection(filter: { memberId: { eq: $memberId } }) {
+    edges {
+      node {
+        id
+        allergies
+        medicalNotes
+        updatedAt
+      }
+    }
+  }
+}
+
+# Empty unless the caller is the pastor (aal2). Newest first.
+query MemberPastoralNotes($memberId: UUID!, $first: Int!, $after: Cursor) {
+  memberPastoralNotesCollection(
+    filter: { memberId: { eq: $memberId } }
+    orderBy: [{ createdAt: DescNullsLast }]
+    first: $first
+    after: $after
+  ) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        body
+        createdAt
+        author {
+          id
+          fullName
+        }
+      }
+    }
+  }
+}
+
+# Super admin and secretary; empty for others. Field names only, never values. Newest first.
+query MemberActivity($memberId: UUID!, $first: Int!, $after: Cursor) {
+  listMemberActivity(
+    pMemberId: $memberId
+    orderBy: [{ id: DescNullsLast }]
+    first: $first
+    after: $after
+  ) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        action
+        actorName
+        occurredAt
+        changedFields
+      }
+    }
+  }
+}
+
+# The staff account linked to a member (staff.member_id), for the Account tab. Email and last sign in are
+# visible to a super admin only, like the staff directory.
+query MemberStaffAccount($memberId: UUID!) {
+  staffCollection(filter: { memberId: { eq: $memberId } }, first: 1) {
+    edges {
+      node {
+        id
+        fullName
+        isActive
+        email
+        lastSignInAt
+        staffRolesCollection {
+          edges {
+            node {
+              id
+              role
+              departmentId
+              department {
+                id
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

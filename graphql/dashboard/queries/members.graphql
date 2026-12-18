@@ -92,6 +92,7 @@ query MemberProfile($id: UUID!, $attendanceFirst: Int!) {
               department {
                 id
                 name
+                isChildrensMinistry
               }
             }
           }

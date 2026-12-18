@@ -1,6 +1,7 @@
 import type { MemberProfileQuery } from "@lbc/db/dashboard";
 
 import type { MemberFormValues } from "@core/schemas/members.schema";
+import type { MemberProfileExtras } from "@core/types/member-profile.types";
 import type { MemberProfile } from "@core/types/members.types";
 
 // Invented people only: these names, numbers and places belong to nobody.
@@ -37,7 +38,12 @@ export function buildMemberProfileNode(
     area: { id: FAKE_AREA_ID, name: "East Demo Area" },
     memberDepartmentsCollection: {
       edges: [
-        { node: { id: "link-1", department: { id: FAKE_DEPARTMENT_ID, name: "Choir" } } },
+        {
+          node: {
+            id: "link-1",
+            department: { id: FAKE_DEPARTMENT_ID, name: "Choir", isChildrensMinistry: false },
+          },
+        },
         { node: { id: "link-2", department: null } },
       ],
     },
@@ -83,6 +89,7 @@ export function buildMemberProfile(overrides: Partial<MemberProfile> = {}): Memb
     recentAttendance: [
       { id: "checkin-1", checkedInAt: "2026-12-13T08:05:00Z", serviceName: "Sunday service" },
     ],
+    isInChildrensMinistry: false,
     ...overrides,
   };
 }
@@ -106,6 +113,31 @@ export function buildMemberFormValues(overrides: Partial<MemberFormValues> = {})
     status: "active",
     smsOptOut: false,
     consentGiven: true,
+    ...overrides,
+  };
+}
+
+export function buildMemberProfileExtras(
+  overrides: Partial<MemberProfileExtras> = {},
+): MemberProfileExtras {
+  return {
+    preferredName: "Maame Abena",
+    photoPath: null,
+    secondPhone: "+233200000902",
+    preferredContactMethod: "whatsapp",
+    occupation: "Teacher",
+    employer: "Demo Basic School",
+    nationality: "Ghanaian",
+    primaryLanguage: "Twi",
+    emergencyContactName: "Kofi Quaye",
+    emergencyContactRelationship: "Husband",
+    emergencyContactPhone: "+233240000903",
+    marriedOn: "2010-04-17",
+    savedOn: "2001-08-12",
+    baptisedOn: "2002-01-06",
+    baptismPlace: "Demo Baptist Church",
+    howJoined: "baptism",
+    leadershipTitles: ["Deaconess", "Choir leader"],
     ...overrides,
   };
 }

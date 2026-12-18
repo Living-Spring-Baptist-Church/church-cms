@@ -20,15 +20,22 @@ const SETTINGS = {
 
 describe("uploadChurchLogo", () => {
   it("should upload into the logo bucket under a fresh name", async () => {
-    const upload = vi.fn().mockResolvedValue({ ok: true, data: "logo-x.png" });
+    const upload = vi.fn().mockResolvedValue({ ok: true, data: undefined });
+    const storage = { upload, createSignedUrl: vi.fn(), remove: vi.fn() };
     const file = new File(["png"], "logo.png", { type: "image/png" });
 
-    await uploadChurchLogo({ upload }, file);
+    const result = await uploadChurchLogo(storage, file);
 
-    expect(upload).toHaveBeenCalledWith({
-      bucket: "church-logo",
-      path: expect.stringMatching(/^logo-[0-9a-f-]+\.png$/) as string,
+    expect(upload).toHaveBeenCalledWith(
+      {
+        bucket: "church-logo",
+        path: expect.stringMatching(/^logo-[0-9a-f-]+\.png$/) as string,
+      },
       file,
+    );
+    expect(result).toEqual({
+      ok: true,
+      data: expect.stringMatching(/^logo-[0-9a-f-]+\.png$/) as string,
     });
   });
 });

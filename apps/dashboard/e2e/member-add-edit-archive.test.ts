@@ -74,7 +74,7 @@ test.describe("adding, editing and archiving a member as the secretary", () => {
     });
 
     await test.step("edits the member with fresh consent", async () => {
-      await page.getByRole("link", { name: "Edit" }).click();
+      await page.getByRole("link", { name: "Edit", exact: true }).click();
       await expect(page.getByRole("heading", { level: 1, name: `Edit ${fullName}` })).toBeVisible();
       await expect(page.getByLabel("First name")).toHaveValue(firstName);
       await expect(page.getByRole("checkbox", { name: CONSENT_LABEL })).not.toBeChecked();
@@ -106,7 +106,7 @@ test.describe("adding, editing and archiving a member as the secretary", () => {
       await signInAsSuperAdmin(adminPage);
       await adminPage.goto(profilePath);
       await adminPage.getByRole("button", { name: "Restore" }).click();
-      await expect(adminPage.getByRole("link", { name: "Edit" })).toBeVisible();
+      await expect(adminPage.getByRole("link", { name: "Edit", exact: true })).toBeVisible();
       await expect(adminPage.getByText("This record is archived")).toHaveCount(0);
       await adminContext.close();
     });
