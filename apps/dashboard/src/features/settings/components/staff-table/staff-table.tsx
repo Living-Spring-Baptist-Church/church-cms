@@ -14,6 +14,7 @@ import type { StaffMember } from "@core/types/staff.types";
 import { StaffDetailsButton } from "@features/settings/components/staff-details-button/staff-details-button";
 import { StaffRoleBadges } from "@features/settings/components/staff-role-badges/staff-role-badges";
 import { StaffStatusLabel } from "@features/settings/components/staff-status-label/staff-status-label";
+import { useChurchTimeZone } from "@features/shell/components/church-time-zone-provider/church-time-zone-provider";
 import { formatDepartmentNames, formatLastSignIn } from "@helpers/staff.utils";
 
 type StaffTableProps = {
@@ -23,6 +24,7 @@ type StaffTableProps = {
 
 /** The staff accounts on wide screens. The name opens that person's details. */
 export function StaffTable({ staffMembers, onOpenDetails }: StaffTableProps) {
+  const timeZone = useChurchTimeZone();
   return (
     <Table scrollLabel={STAFF_COPY.tableScrollLabel}>
       <TableCaption className="sr-only">{STAFF_COPY.tableCaption}</TableCaption>
@@ -57,7 +59,7 @@ export function StaffTable({ staffMembers, onOpenDetails }: StaffTableProps) {
               <StaffStatusLabel status={staffMember.status} />
             </TableCell>
             <TableCell className="whitespace-nowrap tabular-nums">
-              {formatLastSignIn(staffMember.lastSignInAt)}
+              {formatLastSignIn(staffMember.lastSignInAt, timeZone)}
             </TableCell>
           </TableRow>
         ))}

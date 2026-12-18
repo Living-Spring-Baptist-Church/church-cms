@@ -5,9 +5,11 @@ import { requireStaff } from "@core/auth/session";
 import { SHELL_COPY } from "@core/copy/shell.copy";
 import { NAVIGATION_MODULES } from "@core/data/navigation.data";
 import { logoutAction } from "@core/services/auth/auth.actions";
+import { loadChurchBrand, loadChurchTimeZone } from "@core/services/settings/settings.service";
 import { AppSidebar } from "@features/shell/components/app-sidebar/app-sidebar";
 import { AppTabBar } from "@features/shell/components/app-tab-bar/app-tab-bar";
 import { AppTopBar } from "@features/shell/components/app-top-bar/app-top-bar";
+import { ChurchTimeZoneProvider } from "@features/shell/components/church-time-zone-provider/church-time-zone-provider";
 import { splitTabBarModules } from "@helpers/navigation.utils";
 
 type DashboardLayoutProps = {
@@ -20,7 +22,11 @@ type DashboardLayoutProps = {
  * signed-in roles may use: a sidebar from tablet width, a bottom tab bar on phones.
  */
 export default async function DashboardLayout({ children }: DashboardLayoutProps) {
-  const { profile } = await requireStaff();
+  const { profile, client } = await requireStaff();
+  const [brand, timeZone] = await Promise.all([
+    loadChurchBrand(client),
+    loadChurchTimeZone(client),
+  ]);
   const modules = filterByRoles(NAVIGATION_MODULES, profile.roles);
   return (
     <>
@@ -30,10 +36,16 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
       >
         {SHELL_COPY.skipLink}
       </a>
-      <AppSidebar modules={modules} signOut={logoutAction} />
+      <AppSidebar modules={modules} signOut={logoutAction} brand={brand} />
       <div className="flex min-h-dvh flex-col pb-above-tab-bar md:pb-0 md:pl-sidebar">
-        <AppTopBar staffName={profile.fullName} roles={profile.roles} now={new Date()} />
-        {children}
+        <AppTopBar
+          staffName={profile.fullName}
+          roles={profile.roles}
+          now={new Date()}
+          timeZone={timeZone}
+          brand={brand}
+        />
+        <ChurchTimeZoneProvider timeZone={timeZone}>{children}</ChurchTimeZoneProvider>
       </div>
       <AppTabBar modules={splitTabBarModules(modules)} signOut={logoutAction} />
     </>

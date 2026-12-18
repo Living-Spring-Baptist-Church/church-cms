@@ -203,3 +203,11 @@ insert into public.sermons (id, title, preacher, preached_on, series, scripture,
 values
   ('c2000000-0000-4000-8000-000000000001', 'Walking in Faith', 'Demo Pastor', '2026-09-27', 'Faith Series', 'Hebrews 11:1', 'Demo notes: faith is confidence in what we hope for.', 'https://www.youtube.com/watch?v=demo0000000', 'sermons/walking-in-faith.mp3', 'published', '2026-09-28 00:00:00+00', '10000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000002'),
   ('c2000000-0000-4000-8000-000000000002', 'Draft: Grace Upon Grace', 'Demo Pastor', '2026-10-04', 'Grace Series', 'John 1:16', null, null, null, 'draft', null, '10000000-0000-4000-8000-000000000007', null);
+
+-- Church profile (LBC-23): the migration creates the single row; the demo sets fixed values. No logo is uploaded.
+update public.settings
+set church_name = 'Living Spring Baptist Church (Demo)',
+  currency = 'GHS',
+  time_zone = 'Africa/Accra',
+  finance_mode = 'summary',
+  logo_path = null;

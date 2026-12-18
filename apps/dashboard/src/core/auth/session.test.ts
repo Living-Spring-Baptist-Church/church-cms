@@ -29,6 +29,7 @@ vi.mock("@core/auth/request-context", () => ({
 vi.mock("@core/auth/session-client", () => ({
   createSessionGraphqlClient: () => ({}),
   createSessionEdgeFunctionClient: () => ({}),
+  createSessionStorageClient: () => ({}),
 }));
 vi.mock("@core/services/staff/staff.service", () => ({
   fetchStaffProfile: mocks.fetchStaffProfile,

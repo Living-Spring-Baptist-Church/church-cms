@@ -7,6 +7,7 @@ import { requireRole } from "@core/auth/session";
 import { AUTH_COPY } from "@core/copy/auth.copy";
 import { PAGE_MAIN_CLASS_NAME } from "@core/data/shell.data";
 import { loadOverview } from "@core/services/overview/overview.service";
+import { loadChurchTimeZone } from "@core/services/settings/settings.service";
 import { createVisitorAction } from "@core/services/visitors/visitors.actions";
 import { OverviewCards, QuickActions } from "@features/overview/components";
 import { NewVisitorDialog } from "@features/visitors/components";
@@ -17,7 +18,10 @@ export const metadata: Metadata = { title: AUTH_COPY.home.pageTitle };
 /** The overview is for every recognised staff role. Each card and action then filters by role. */
 export default async function HomePage() {
   const { profile, client } = await requireRole(STAFF_ROLES);
-  const overview = await loadOverview({ client, roles: profile.roles, asOf: new Date() });
+  const [overview, timeZone] = await Promise.all([
+    loadOverview({ client, roles: profile.roles, asOf: new Date() }),
+    loadChurchTimeZone(client),
+  ]);
   return (
     <main id="main-content" className={PAGE_MAIN_CLASS_NAME}>
       <section aria-labelledby="home-heading" className="flex flex-col gap-8">
@@ -32,7 +36,7 @@ export default async function HomePage() {
             ) : null
           }
         />
-        <OverviewCards overview={overview} />
+        <OverviewCards overview={overview} timeZone={timeZone} />
         <Card>
           <CardHeader>
             <CardTitle as="h2">{AUTH_COPY.home.rolesLabel}</CardTitle>

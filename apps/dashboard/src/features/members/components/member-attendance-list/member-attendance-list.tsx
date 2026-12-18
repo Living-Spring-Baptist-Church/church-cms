@@ -19,10 +19,12 @@ import { formatServiceDateTime } from "@helpers/date.utils";
 
 type MemberAttendanceListProps = {
   attendance: readonly MemberAttendanceEntry[];
+  /** The church time zone the check-in times are shown in. */
+  timeZone: string;
 };
 
 /** MEM-01 profile: the latest services the person checked in to, newest first. */
-export function MemberAttendanceList({ attendance }: MemberAttendanceListProps) {
+export function MemberAttendanceList({ attendance, timeZone }: MemberAttendanceListProps) {
   const copy = MEMBERS_COPY.profile;
   return (
     <Card>
@@ -48,7 +50,7 @@ export function MemberAttendanceList({ attendance }: MemberAttendanceListProps) 
                 {attendance.map((entry) => (
                   <TableRow key={entry.id}>
                     <TableCell>{entry.serviceName ?? copy.unknownService}</TableCell>
-                    <TableCell>{formatServiceDateTime(entry.checkedInAt)}</TableCell>
+                    <TableCell>{formatServiceDateTime(entry.checkedInAt, timeZone)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

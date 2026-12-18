@@ -6,13 +6,16 @@ import {
   formatMonthYear,
   formatServiceDateTime,
   formatShortDateTime,
+  isValidTimeZone,
   partOfDayAt,
   toChurchIsoDate,
 } from "./date.utils";
 
+const ACCRA = "Africa/Accra";
+
 describe("formatServiceDateTime", () => {
   it("should show the weekday, date and time of a Sunday service in church time", () => {
-    const formatted = formatServiceDateTime("2026-10-25T08:00:00Z");
+    const formatted = formatServiceDateTime("2026-10-25T08:00:00Z", ACCRA);
 
     expect(formatted).toContain("Sunday");
     expect(formatted).toContain("25 October 2026");
@@ -20,13 +23,13 @@ describe("formatServiceDateTime", () => {
   });
 
   it("should format a timestamp that carries a UTC offset", () => {
-    expect(formatServiceDateTime("2026-10-25T08:00:00+00:00")).toContain("25 October 2026");
+    expect(formatServiceDateTime("2026-10-25T08:00:00+00:00", ACCRA)).toContain("25 October 2026");
   });
 });
 
 describe("formatLongDate", () => {
   it("should show the weekday and full date in church time", () => {
-    const formatted = formatLongDate(new Date("2026-12-01T09:30:00Z"));
+    const formatted = formatLongDate(new Date("2026-12-01T09:30:00Z"), ACCRA);
 
     expect(formatted).toContain("Tuesday");
     expect(formatted).toContain("1 December 2026");
@@ -49,18 +52,18 @@ describe("toChurchIsoDate", () => {
 
 describe("partOfDayAt", () => {
   it("should greet with morning before noon in church time", () => {
-    expect(partOfDayAt(new Date("2026-12-01T00:00:00Z"))).toBe("morning");
-    expect(partOfDayAt(new Date("2026-12-01T11:59:00Z"))).toBe("morning");
+    expect(partOfDayAt(new Date("2026-12-01T00:00:00Z"), ACCRA)).toBe("morning");
+    expect(partOfDayAt(new Date("2026-12-01T11:59:00Z"), ACCRA)).toBe("morning");
   });
 
   it("should greet with afternoon from noon until five", () => {
-    expect(partOfDayAt(new Date("2026-12-01T12:00:00Z"))).toBe("afternoon");
-    expect(partOfDayAt(new Date("2026-12-01T16:59:00Z"))).toBe("afternoon");
+    expect(partOfDayAt(new Date("2026-12-01T12:00:00Z"), ACCRA)).toBe("afternoon");
+    expect(partOfDayAt(new Date("2026-12-01T16:59:00Z"), ACCRA)).toBe("afternoon");
   });
 
   it("should greet with evening from five until midnight", () => {
-    expect(partOfDayAt(new Date("2026-12-01T17:00:00Z"))).toBe("evening");
-    expect(partOfDayAt(new Date("2026-12-01T23:59:00Z"))).toBe("evening");
+    expect(partOfDayAt(new Date("2026-12-01T17:00:00Z"), ACCRA)).toBe("evening");
+    expect(partOfDayAt(new Date("2026-12-01T23:59:00Z"), ACCRA)).toBe("evening");
   });
 });
 
@@ -80,9 +83,27 @@ describe("formatMonthYear", () => {
 
 describe("formatShortDateTime", () => {
   it("should show a short date and the time in church time", () => {
-    const formatted = formatShortDateTime("2026-12-01T09:30:00Z");
+    const formatted = formatShortDateTime("2026-12-01T09:30:00Z", ACCRA);
 
     expect(formatted).toContain("1 Dec 2026");
     expect(formatted).toContain("09:30");
+  });
+});
+
+describe("isValidTimeZone", () => {
+  it("should accept an IANA time zone name", () => {
+    expect(isValidTimeZone("Europe/London")).toBe(true);
+  });
+
+  it("should reject an empty or unknown name", () => {
+    expect(isValidTimeZone(" ")).toBe(false);
+    expect(isValidTimeZone("Mars/Olympus")).toBe(false);
+  });
+});
+
+describe("configured time zone", () => {
+  it("should show the time in the zone it is given", () => {
+    expect(formatShortDateTime("2026-12-01T09:30:00Z", "Asia/Dubai")).toContain("13:30");
+    expect(partOfDayAt(new Date("2026-12-01T09:00:00Z"), "Asia/Dubai")).toBe("afternoon");
   });
 });

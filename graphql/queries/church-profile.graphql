@@ -1,0 +1,11 @@
+query ChurchProfile {
+  settingsCollection(first: 1) {
+    edges {
+      node {
+        id
+        churchName
+        logoPath
+      }
+    }
+  }
+}

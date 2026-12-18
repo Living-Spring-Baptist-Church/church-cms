@@ -253,6 +253,21 @@ enum FilterIs {
   NULL
 }
 
+enum FinanceMode {
+  itemised
+  summary
+}
+
+"""
+Boolean expression comparing fields on type "FinanceMode"
+"""
+input FinanceModeFilter {
+  eq: FinanceMode
+  in: [FinanceMode!]
+  is: FilterIs
+  neq: FinanceMode
+}
+
 """
 Boolean expression comparing fields on type "Float"
 """
@@ -440,6 +455,38 @@ type Query {
     """Sort order to apply to the collection"""
     orderBy: [SermonsOrderBy!]
   ): SermonsConnection!
+
+  """Retrieve a record of type `Settings` by its primary key"""
+  settingsByPk(
+    """The record's `id` value"""
+    id: UUID!
+  ): Settings
+
+  """A pagable collection of type `Settings`"""
+  settingsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: SettingsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [SettingsOrderBy!]
+  ): SettingsConnection!
 }
 
 type Sermons implements Node {
@@ -522,6 +569,50 @@ input ServiceTypeFilter {
   in: [ServiceType!]
   is: FilterIs
   neq: ServiceType
+}
+
+type Settings implements Node {
+  churchName: String!
+  id: UUID!
+  logoPath: String
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+}
+
+type SettingsConnection {
+  edges: [SettingsEdge!]!
+  pageInfo: PageInfo!
+}
+
+type SettingsEdge {
+  cursor: String!
+  node: Settings!
+}
+
+input SettingsFilter {
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [SettingsFilter!]
+  churchName: StringFilter
+  id: UUIDFilter
+  logoPath: StringFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: SettingsFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [SettingsFilter!]
+}
+
+input SettingsOrderBy {
+  churchName: OrderByDirection
+  id: OrderByDirection
+  logoPath: OrderByDirection
 }
 
 """

@@ -702,6 +702,21 @@ enum FilterIs {
   NULL
 }
 
+enum FinanceMode {
+  itemised
+  summary
+}
+
+"""
+Boolean expression comparing fields on type "FinanceMode"
+"""
+input FinanceModeFilter {
+  eq: FinanceMode
+  in: [FinanceMode!]
+  is: FilterIs
+  neq: FinanceMode
+}
+
 """
 Boolean expression comparing fields on type "Float"
 """
@@ -1542,6 +1557,7 @@ type Mutation {
     """
     set: AreasUpdateInput!
   ): AreasUpdateResponse!
+  updateChurchSettings(pChurchName: String!, pCurrency: String!, pFinanceMode: String!, pLogoPath: String, pTimeZone: String!): Settings
 
   """Updates zero or more records in the `ContentItems` collection"""
   updateContentItemsCollection(
@@ -2507,6 +2523,38 @@ type Query {
     orderBy: [ServicesOrderBy!]
   ): ServicesConnection!
 
+  """Retrieve a record of type `Settings` by its primary key"""
+  settingsByPk(
+    """The record's `id` value"""
+    id: UUID!
+  ): Settings
+
+  """A pagable collection of type `Settings`"""
+  settingsCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: SettingsFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [SettingsOrderBy!]
+  ): SettingsConnection!
+
   """Retrieve a record of type `Staff` by its primary key"""
   staffByPk(
     """The record's `id` value"""
@@ -2890,6 +2938,65 @@ type ServicesUpdateResponse {
 
   """Array of records impacted by the mutation"""
   records: [Services!]!
+}
+
+type Settings implements Node {
+  churchName: String!
+  createdAt: Datetime!
+  currency: String!
+  financeMode: FinanceMode!
+  id: UUID!
+  logoPath: String
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  timeZone: String!
+  updatedAt: Datetime!
+}
+
+type SettingsConnection {
+  edges: [SettingsEdge!]!
+  pageInfo: PageInfo!
+}
+
+type SettingsEdge {
+  cursor: String!
+  node: Settings!
+}
+
+input SettingsFilter {
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [SettingsFilter!]
+  churchName: StringFilter
+  createdAt: DatetimeFilter
+  currency: StringFilter
+  financeMode: FinanceModeFilter
+  id: UUIDFilter
+  logoPath: StringFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: SettingsFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [SettingsFilter!]
+  timeZone: StringFilter
+  updatedAt: DatetimeFilter
+}
+
+input SettingsOrderBy {
+  churchName: OrderByDirection
+  createdAt: OrderByDirection
+  currency: OrderByDirection
+  financeMode: OrderByDirection
+  id: OrderByDirection
+  logoPath: OrderByDirection
+  timeZone: OrderByDirection
+  updatedAt: OrderByDirection
 }
 
 type Staff implements Node {

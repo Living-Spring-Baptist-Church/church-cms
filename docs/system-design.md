@@ -403,13 +403,13 @@ create table message_outbox (
 **System.**
 
 ```sql
-create table settings (               -- single row: church profile (SET-01)
-  id boolean primary key default true check (id),
+create table settings (               -- single row: church profile (SET-01, LBC-23)
+  id uuid primary key,               -- uuid because audit.record_change() needs one; unique index on (true) keeps one row
   church_name text not null,
-  currency char(3) not null default 'GHS',
-  time_zone text not null default 'Africa/Accra',
-  finance_mode text not null default 'summary',  -- summary | itemised
-  logo_path text
+  currency char(3) not null default 'GHS',       -- private.supported_currencies()
+  time_zone text not null default 'Africa/Accra', -- read by private.church_time_zone()
+  finance_mode finance_mode not null default 'summary',  -- enum: summary | itemised
+  logo_path text                     -- in the public church-logo bucket (1 MiB, png/jpeg/webp)
 );
 
 create table features (               -- paid modules switched on later

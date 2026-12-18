@@ -1,0 +1,15 @@
+query ChurchSettings {
+  settingsCollection(first: 1) {
+    edges {
+      node {
+        id
+        churchName
+        currency
+        timeZone
+        financeMode
+        logoPath
+        updatedAt
+      }
+    }
+  }
+}

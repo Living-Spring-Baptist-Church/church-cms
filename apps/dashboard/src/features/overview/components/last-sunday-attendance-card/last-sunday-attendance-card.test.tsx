@@ -14,7 +14,12 @@ const RECORDED_SERVICE: LastSundayAttendance = {
 
 describe("LastSundayAttendanceCard", () => {
   it("should show the title as the card heading", () => {
-    render(<LastSundayAttendanceCard result={{ ok: true, data: RECORDED_SERVICE }} />);
+    render(
+      <LastSundayAttendanceCard
+        timeZone="Africa/Accra"
+        result={{ ok: true, data: RECORDED_SERVICE }}
+      />,
+    );
 
     expect(
       screen.getByRole("heading", { level: 2, name: "Last Sunday's attendance" }),
@@ -22,7 +27,12 @@ describe("LastSundayAttendanceCard", () => {
   });
 
   it("should show each headcount group with its number", () => {
-    render(<LastSundayAttendanceCard result={{ ok: true, data: RECORDED_SERVICE }} />);
+    render(
+      <LastSundayAttendanceCard
+        timeZone="Africa/Accra"
+        result={{ ok: true, data: RECORDED_SERVICE }}
+      />,
+    );
 
     const men = screen.getByText("Men").closest("div");
     const visitors = screen.getByText("Visitors").closest("div");
@@ -33,14 +43,19 @@ describe("LastSundayAttendanceCard", () => {
   });
 
   it("should show the service name and its date in church time", () => {
-    render(<LastSundayAttendanceCard result={{ ok: true, data: RECORDED_SERVICE }} />);
+    render(
+      <LastSundayAttendanceCard
+        timeZone="Africa/Accra"
+        result={{ ok: true, data: RECORDED_SERVICE }}
+      />,
+    );
 
     expect(screen.getByText("Sunday First Service")).toBeInTheDocument();
     expect(screen.getByText(/25 October 2026 at 08:00/)).toBeInTheDocument();
   });
 
   it("should show the empty state when no Sunday service has been recorded", () => {
-    render(<LastSundayAttendanceCard result={{ ok: true, data: null }} />);
+    render(<LastSundayAttendanceCard timeZone="Africa/Accra" result={{ ok: true, data: null }} />);
 
     expect(screen.getByText("No Sunday service has been recorded yet.")).toBeInTheDocument();
   });
@@ -48,6 +63,7 @@ describe("LastSundayAttendanceCard", () => {
   it("should show the service but say no counts exist when attendance was not recorded", () => {
     render(
       <LastSundayAttendanceCard
+        timeZone="Africa/Accra"
         result={{ ok: true, data: { ...RECORDED_SERVICE, headcount: null } }}
       />,
     );
@@ -61,6 +77,7 @@ describe("LastSundayAttendanceCard", () => {
   it("should show the plain error message and a retry link when the read fails", () => {
     render(
       <LastSundayAttendanceCard
+        timeZone="Africa/Accra"
         result={{ ok: false, error: createAppError("network", "ECONNRESET on graphql") }}
       />,
     );

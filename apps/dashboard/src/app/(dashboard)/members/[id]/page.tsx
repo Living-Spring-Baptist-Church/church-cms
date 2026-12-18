@@ -12,6 +12,7 @@ import { requireRole } from "@core/auth/session";
 import { MEMBERS_COPY } from "@core/copy/members.copy";
 import { PAGE_MAIN_CLASS_NAME } from "@core/data/shell.data";
 import { fetchMemberProfile } from "@core/services/members/member-profile.service";
+import { loadChurchTimeZone } from "@core/services/settings/settings.service";
 import { archiveMemberAction, restoreMemberAction } from "@core/services/members/members.actions";
 import { convertVisitorAction, saveFollowUpAction } from "@core/services/visitors/visitors.actions";
 import { loadMemberFollowUps } from "@core/services/visitors/visitors.service";
@@ -41,8 +42,9 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
     notFound();
   }
   const canCare = hasRole(staff.roles, VISITOR_CARE_ROLES);
-  const [result, followUpsView] = await Promise.all([
+  const [result, timeZone, followUpsView] = await Promise.all([
     fetchMemberProfile(client, id),
+    loadChurchTimeZone(client),
     canCare ? loadMemberFollowUps(client, id, toChurchIsoDate(new Date())) : null,
   ]);
   if (!result.ok) {
@@ -72,7 +74,7 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
             ) : null
           }
         />
-        <MemberProfileDetails profile={member} />
+        <MemberProfileDetails profile={member} timeZone={timeZone} />
         {followUpsView === null ? null : (
           <VisitorFollowUps
             memberId={member.id}
@@ -83,7 +85,7 @@ export default async function MemberProfilePage({ params }: MemberProfilePagePro
             saveFollowUp={saveFollowUpAction}
           />
         )}
-        <MemberAttendanceList attendance={member.recentAttendance} />
+        <MemberAttendanceList attendance={member.recentAttendance} timeZone={timeZone} />
       </section>
     </main>
   );
