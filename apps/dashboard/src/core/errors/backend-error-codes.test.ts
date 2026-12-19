@@ -14,6 +14,7 @@ describe("classifyBackendCode", () => {
     ["STAFF_INVITE_RATE_LIMITED", "staff_invite_rate_limited"],
     ["STAFF_INVITE_UNAVAILABLE", "staff_invite_unavailable"],
     ["MEMBER_NUMBER_TAKEN", "member_number_taken"],
+    ["CONTENT_NOT_APPROVED", "content_not_approved"],
   ])("should map %s to %s", (backendCode, expected) => {
     expect(classifyBackendCode(backendCode)).toBe(expected);
   });

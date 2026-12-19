@@ -138,7 +138,6 @@ export const ROLE_EXPECTATIONS: Readonly<Record<SeedStaffKey, RoleExpectation>> 
       "Volunteers",
       "Messaging",
       "Forms",
-      "Content",
       "Reports",
     ],
     cards: [],

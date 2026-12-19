@@ -92,6 +92,17 @@ export const ATTENDANCE_LIST_ROLES: readonly StaffRoleName[] = [
   "department_head",
 ];
 
+/** CNT-07 (LBC-33): roles that read, draft and submit public content. Matches private.can_edit_content(). */
+export const CONTENT_EDIT_ROLES: readonly StaffRoleName[] = [
+  "super_admin",
+  "pastor",
+  "secretary",
+  "content_editor",
+];
+
+/** CNT-07 (LBC-33): roles that approve or unpublish public content. Matches private.can_approve_content(). */
+export const CONTENT_APPROVE_ROLES: readonly StaffRoleName[] = ["super_admin", "pastor"];
+
 /** The one role that is held for a department, so granting it needs a department. */
 export const DEPARTMENT_SCOPED_ROLE: StaffRoleName = "department_head";
 

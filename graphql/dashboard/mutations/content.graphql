@@ -1,0 +1,80 @@
+# CNT-07 (LBC-33): content item writes and workflow transitions. Status and approved_by are written only
+# by the workflow functions; direct insert/update covers draft content fields only.
+mutation CreateContentItem($object: ContentItemsInsertInput!) {
+  insertIntoContentItemsCollection(objects: [$object]) {
+    affectedCount
+    records {
+      id
+      kind
+      slug
+      status
+    }
+  }
+}
+
+mutation UpdateContentItem($id: UUID!, $set: ContentItemsUpdateInput!) {
+  updateContentItemsCollection(filter: { id: { eq: $id } }, set: $set, atMost: 1) {
+    affectedCount
+    records {
+      id
+      kind
+      slug
+      status
+    }
+  }
+}
+
+mutation SubmitContentForReview($id: UUID!) {
+  submitContentForReview(pId: $id) {
+    id
+    kind
+    slug
+    status
+    publishAt
+    approvedBy
+  }
+}
+
+mutation ApproveContent($id: UUID!) {
+  approveContent(pId: $id) {
+    id
+    kind
+    slug
+    status
+    publishAt
+    approvedBy
+  }
+}
+
+mutation PublishContent($id: UUID!) {
+  publishContent(pId: $id) {
+    id
+    kind
+    slug
+    status
+    publishAt
+    approvedBy
+  }
+}
+
+mutation ReturnContentToDraft($id: UUID!) {
+  returnContentToDraft(pId: $id) {
+    id
+    kind
+    slug
+    status
+    publishAt
+    approvedBy
+  }
+}
+
+mutation ArchiveContent($id: UUID!) {
+  archiveContent(pId: $id) {
+    id
+    kind
+    slug
+    status
+    publishAt
+    approvedBy
+  }
+}

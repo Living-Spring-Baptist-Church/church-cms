@@ -1,5 +1,6 @@
 import {
   ATTENDANCE_VIEW_ROLES,
+  CONTENT_EDIT_ROLES,
   FINANCE_ROLES,
   MEMBER_LIST_ROLES,
   STAFF_ROLES,
@@ -28,7 +29,7 @@ const REPORT_ROLES: readonly StaffRoleName[] = [
   "secretary",
   "department_head",
 ];
-const CONTENT_ROLES: readonly StaffRoleName[] = [
+const EVENTS_ROLES: readonly StaffRoleName[] = [
   "super_admin",
   "pastor",
   "secretary",
@@ -85,7 +86,7 @@ export const NAVIGATION_MODULES: readonly NavigationModule[] = [
     href: ROUTES.events,
     icon: "calendar-days",
     isAvailable: false,
-    allowedRoles: CONTENT_ROLES,
+    allowedRoles: EVENTS_ROLES,
   },
   {
     id: "programs",
@@ -140,8 +141,8 @@ export const NAVIGATION_MODULES: readonly NavigationModule[] = [
     label: SHELL_COPY.modules.content,
     href: ROUTES.content,
     icon: "file-text",
-    isAvailable: false,
-    allowedRoles: CONTENT_ROLES,
+    isAvailable: true,
+    allowedRoles: CONTENT_EDIT_ROLES,
   },
   {
     id: "reports",

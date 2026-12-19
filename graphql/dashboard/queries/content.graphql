@@ -1,0 +1,64 @@
+# CNT-07 (LBC-33): content items for the dashboard list and editor. RLS restricts reads to super admin,
+# pastor, secretary and content editor (private.can_edit_content()).
+query ContentItems($first: Int!, $after: Cursor, $filter: ContentItemsFilter) {
+  contentItemsCollection(
+    first: $first
+    after: $after
+    filter: $filter
+    orderBy: [{ updatedAt: DescNullsLast }, { createdAt: DescNullsLast }]
+  ) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        kind
+        slug
+        title
+        status
+        publishAt
+        expiresAt
+        authorId
+        approvedBy
+        createdAt
+        updatedAt
+        authorStaff {
+          fullName
+        }
+        approvedByStaff {
+          fullName
+        }
+      }
+    }
+  }
+}
+
+query ContentItemById($id: UUID!) {
+  contentItemsCollection(first: 1, filter: { id: { eq: $id } }) {
+    edges {
+      node {
+        id
+        kind
+        slug
+        title
+        body
+        imagePath
+        status
+        publishAt
+        expiresAt
+        authorId
+        approvedBy
+        createdAt
+        updatedAt
+        authorStaff {
+          fullName
+        }
+        approvedByStaff {
+          fullName
+        }
+      }
+    }
+  }
+}

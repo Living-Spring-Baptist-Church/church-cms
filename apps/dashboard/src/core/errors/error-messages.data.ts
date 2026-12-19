@@ -27,4 +27,6 @@ export const ERROR_MESSAGES: Readonly<Record<AppErrorCode, string>> = {
   invite_session_ended:
     "We could not finish setting your password. Open the invite link again, or ask your administrator for a new invite.",
   member_number_taken: "Another member already has this membership number.",
+  content_not_approved:
+    "A pastor or super admin must approve this item before it can be published.",
 };
