@@ -21,6 +21,7 @@ export const ROUTES = {
   forms: "/forms",
   reports: "/reports",
   content: "/content",
+  contentNew: "/content/new",
   audit: "/audit",
   settings: "/settings",
   settingsStaff: "/settings/staff",

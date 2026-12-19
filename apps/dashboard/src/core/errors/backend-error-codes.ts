@@ -12,6 +12,7 @@ const BACKEND_CODE_TO_APP_CODE: Readonly<Record<string, AppErrorCode>> = {
   STAFF_INVITE_RATE_LIMITED: "staff_invite_rate_limited",
   STAFF_INVITE_UNAVAILABLE: "staff_invite_unavailable",
   MEMBER_NUMBER_TAKEN: "member_number_taken",
+  CONTENT_NOT_APPROVED: "content_not_approved",
 };
 const VALIDATION_CODE_PREFIXES: readonly string[] = ["STAFF_", "FINANCE_", "CONTENT_"];
 

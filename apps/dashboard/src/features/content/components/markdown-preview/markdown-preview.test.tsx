@@ -1,0 +1,45 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { MarkdownPreview } from "./markdown-preview";
+
+describe("MarkdownPreview", () => {
+  it("should render empty copy when the source is blank", () => {
+    render(<MarkdownPreview source="   " />);
+    expect(screen.getByText("Nothing to preview yet.")).toBeInTheDocument();
+  });
+
+  it("should render formatted headings, lists, quotes, rules and safe links", () => {
+    const source = [
+      "# Heading One",
+      "## Heading Two",
+      "### Heading Three",
+      "",
+      "Visit [Church](https://example.church) with **bold**, *italic* and `code`.",
+      "",
+      "- Alpha",
+      "1. First",
+      "> Scripture quote",
+      "---",
+    ].join("\n");
+
+    render(<MarkdownPreview source={source} />);
+
+    expect(screen.getByRole("heading", { level: 2, name: "Heading One" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Heading Two" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 4, name: "Heading Three" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Church" })).toHaveAttribute(
+      "rel",
+      "noopener noreferrer",
+    );
+    expect(screen.getByText("Alpha")).toBeInTheDocument();
+    expect(screen.getByText("First")).toBeInTheDocument();
+    expect(screen.getByText("Scripture quote")).toBeInTheDocument();
+  });
+
+  it("should render raw HTML and unsafe link schemes as plain text", () => {
+    render(<MarkdownPreview source={"<script>alert(1)</script> [Click](javascript:alert(1))"} />);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByText(/<script>alert\(1\)<\/script>/)).toBeInTheDocument();
+  });
+});

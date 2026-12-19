@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   ARCHIVED_MEMBER_ROLES,
+  CONTENT_APPROVE_ROLES,
+  CONTENT_EDIT_ROLES,
   FINANCE_ROLES,
   MEMBER_LIST_ROLES,
   filterByRoles,
@@ -49,6 +51,15 @@ describe("ARCHIVED_MEMBER_ROLES", () => {
   it("should offer archived records only to the roles the database lets read them", () => {
     expect(ARCHIVED_MEMBER_ROLES).toEqual(["super_admin", "pastor", "secretary"]);
     expect(hasRole(["department_head", "area_leader"], ARCHIVED_MEMBER_ROLES)).toBe(false);
+  });
+});
+
+describe("CONTENT_EDIT_ROLES and CONTENT_APPROVE_ROLES", () => {
+  it("should allow only content roles to edit and only pastor or super admin to approve", () => {
+    expect(CONTENT_EDIT_ROLES).toEqual(["super_admin", "pastor", "secretary", "content_editor"]);
+    expect(CONTENT_APPROVE_ROLES).toEqual(["super_admin", "pastor"]);
+    expect(hasRole(["department_head", "usher", "treasurer"], CONTENT_EDIT_ROLES)).toBe(false);
+    expect(hasRole(["secretary", "content_editor"], CONTENT_APPROVE_ROLES)).toBe(false);
   });
 });
 
