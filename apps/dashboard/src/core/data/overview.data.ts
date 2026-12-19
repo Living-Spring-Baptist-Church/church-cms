@@ -1,4 +1,5 @@
 import {
+  ATTENDANCE_RECORD_ROLES,
   FINANCE_ROLES,
   MEMBER_LIST_ROLES,
   VISITOR_CARE_ROLES,
@@ -149,8 +150,8 @@ export const QUICK_ACTIONS: readonly RoleGatedLink[] = [
     id: "recordAttendance",
     label: OVERVIEW_COPY.quickActions.recordAttendance,
     href: ROUTES.attendance,
-    isAvailable: false,
-    allowedRoles: ["super_admin", "secretary", "usher"],
+    isAvailable: true,
+    allowedRoles: ATTENDANCE_RECORD_ROLES,
   },
   {
     id: "recordOffering",

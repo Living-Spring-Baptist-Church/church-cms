@@ -1,0 +1,72 @@
+export const ATTENDANCE_COPY = {
+  pageTitle: "Attendance",
+  heading: "Attendance",
+  description: "Record service headcounts quickly from your phone or review recent totals.",
+  serviceTypes: {
+    sunday: "Sunday",
+    midweek: "Midweek",
+    special: "Special",
+    program: "Program",
+  },
+  groups: {
+    men: "Men",
+    women: "Women",
+    children: "Children",
+    visitors: "Visitors",
+  },
+  stepper: {
+    listLabel: "Headcount by group",
+    decrease: (label: string) => `Decrease ${label.toLowerCase()}`,
+    increase: (label: string) => `Increase ${label.toLowerCase()}`,
+  },
+  form: {
+    heading: "Record headcount",
+    serviceLabel: "Service",
+    todayTag: "Today",
+    runningTotalLabel: "Total",
+    recordedMeta: (name: string, formattedTime: string) =>
+      `Last recorded by ${name} on ${formattedTime}.`,
+    unknownRecorder: "a staff member",
+    notRecordedYet: "No count recorded for this service yet.",
+    usherWindowLocked:
+      "Ushers can record or edit counts up to 7 days after a service. Ask the secretary or a super admin to change this count.",
+    save: "Save attendance",
+    update: "Update attendance",
+    saving: "Saving...",
+    savedToast: "Attendance saved",
+    savedBanner: (total: string, serviceName: string) =>
+      `Attendance saved: ${total} total for ${serviceName}.`,
+  },
+  validation: {
+    serviceRequired: "Choose a service.",
+    wholeNumber: "Enter a whole number from 0 to 100,000.",
+  },
+  recentServices: {
+    heading: "Recent services",
+    tableCaption: "Recent services and recorded attendance totals",
+    tableScrollLabel: "Recent services attendance table",
+    columns: {
+      service: "Service",
+      men: "Men",
+      women: "Women",
+      children: "Children",
+      visitors: "Visitors",
+      total: "Total",
+      recorded: "Recorded",
+      action: "Action",
+    },
+    notRecorded: "Not recorded",
+    recordedByOn: (name: string, formattedTime: string) => `${name}, ${formattedTime}`,
+    totalLabel: (total: string) => `${total} total`,
+    record: "Record",
+    edit: "Edit",
+    recordFor: (serviceName: string) => `Record attendance for ${serviceName}`,
+    editFor: (serviceName: string) => `Edit attendance for ${serviceName}`,
+    empty: "No services have been scheduled yet.",
+  },
+  empty: "No services have been scheduled yet. Ask the office to add services first.",
+  error: {
+    title: "Could not load attendance",
+    retry: "Try again",
+  },
+} as const;

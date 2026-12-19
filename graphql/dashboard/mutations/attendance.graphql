@@ -1,0 +1,26 @@
+mutation RecordAttendanceCounts(
+  $serviceId: UUID!
+  $men: Int!
+  $women: Int!
+  $children: Int!
+  $visitors: Int!
+) {
+  recordAttendanceCounts(
+    pServiceId: $serviceId
+    pMen: $men
+    pWomen: $women
+    pChildren: $children
+    pVisitors: $visitors
+  ) {
+    id
+    serviceId
+    men
+    women
+    children
+    visitors
+    recordedBy
+    recordedByName
+    createdAt
+    updatedAt
+  }
+}

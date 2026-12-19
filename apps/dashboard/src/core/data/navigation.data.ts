@@ -1,4 +1,5 @@
 import {
+  ATTENDANCE_VIEW_ROLES,
   FINANCE_ROLES,
   MEMBER_LIST_ROLES,
   STAFF_ROLES,
@@ -14,13 +15,6 @@ import type { NavigationModule } from "@core/types/navigation.types";
 // roles that open the member list (MEMBER_LIST_ROLES); usher and treasurer see names only, on other screens.
 // Follow-ups are visitor care (LBC-29). Groups, Check-in, Events, Volunteers and Forms (epic LBC-53) borrow the roles of the
 // closest existing module until the PRD lists them.
-const ATTENDANCE_ROLES: readonly StaffRoleName[] = [
-  "super_admin",
-  "pastor",
-  "secretary",
-  "usher",
-  "department_head",
-];
 const DEPARTMENT_LEADER_ROLES: readonly StaffRoleName[] = [
   "super_admin",
   "pastor",
@@ -74,8 +68,8 @@ export const NAVIGATION_MODULES: readonly NavigationModule[] = [
     label: SHELL_COPY.modules.attendance,
     href: ROUTES.attendance,
     icon: "clipboard-check",
-    isAvailable: false,
-    allowedRoles: ATTENDANCE_ROLES,
+    isAvailable: true,
+    allowedRoles: ATTENDANCE_VIEW_ROLES,
   },
   {
     id: "check-in",
@@ -83,7 +77,7 @@ export const NAVIGATION_MODULES: readonly NavigationModule[] = [
     href: ROUTES.checkIn,
     icon: "user-check",
     isAvailable: false,
-    allowedRoles: ATTENDANCE_ROLES,
+    allowedRoles: ATTENDANCE_VIEW_ROLES,
   },
   {
     id: "events",

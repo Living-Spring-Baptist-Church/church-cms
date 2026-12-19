@@ -1,0 +1,27 @@
+query RecentServicesAttendance($first: Int!) {
+  servicesCollection(
+    filter: { archivedAt: { is: NULL } }
+    orderBy: [{ startsAt: DescNullsLast }]
+    first: $first
+  ) {
+    edges {
+      node {
+        id
+        name
+        type
+        startsAt
+        attendanceCount {
+          id
+          men
+          women
+          children
+          visitors
+          recordedBy
+          recordedByName
+          createdAt
+          updatedAt
+        }
+      }
+    }
+  }
+}
