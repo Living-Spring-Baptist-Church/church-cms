@@ -61,6 +61,12 @@ describe("NAVIGATION_MODULES", () => {
     expect(membersModule?.isAvailable).toBe(true);
   });
 
+  it("should make the attendance module a link now that headcount recording is built (LBC-32)", () => {
+    const attendanceModule = NAVIGATION_MODULES.find((module) => module.id === "attendance");
+
+    expect(attendanceModule?.isAvailable).toBe(true);
+  });
+
   it("should show an usher the Dashboard, attendance and check-in only, not the member list", () => {
     expect(moduleIdsFor(["usher"])).toEqual(["dashboard", "attendance", "check-in"]);
   });

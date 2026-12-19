@@ -20,6 +20,10 @@ describe("Icon", () => {
     expect(ICON_NAMES).toEqual(expect.arrayContaining(["moon", "sun", "chevron-down"]));
   });
 
+  it("should offer the minus and plus stepper icons", () => {
+    expect(ICON_NAMES).toEqual(expect.arrayContaining(["minus", "plus"]));
+  });
+
   it("should merge a custom class name", () => {
     const { container } = render(<Icon name="check" className="size-6 text-success" />);
 

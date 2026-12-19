@@ -55,7 +55,6 @@ export const ALL_QUICK_ACTIONS = [
 
 /** Quick actions whose screen is not built yet: shown as disabled buttons with a note. */
 export const UNBUILT_QUICK_ACTIONS: readonly (typeof ALL_QUICK_ACTIONS)[number][] = [
-  "Record attendance",
   "Record offering",
 ];
 

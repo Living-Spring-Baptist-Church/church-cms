@@ -65,6 +65,33 @@ export const MEMBER_WRITE_ROLES: readonly StaffRoleName[] = ["super_admin", "sec
  */
 export const VISITOR_CARE_ROLES: readonly StaffRoleName[] = ["super_admin", "pastor", "secretary"];
 
+/** ATT-02 (LBC-32): who opens the attendance module (usability follows RLS for each role). */
+export const ATTENDANCE_VIEW_ROLES: readonly StaffRoleName[] = [
+  "super_admin",
+  "pastor",
+  "secretary",
+  "usher",
+  "department_head",
+];
+
+/** ATT-02 (LBC-31/32): who records headcounts. Matches private.can_record_attendance(). */
+export const ATTENDANCE_RECORD_ROLES: readonly StaffRoleName[] = [
+  "super_admin",
+  "secretary",
+  "usher",
+];
+
+/** LBC-43: office staff who may edit counts past the usher 7-day window. Matches private.is_office_staff(). */
+export const ATTENDANCE_OFFICE_ROLES: readonly StaffRoleName[] = ["super_admin", "secretary"];
+
+/** LBC-32 AC6: roles that see the recent services attendance list with totals. */
+export const ATTENDANCE_LIST_ROLES: readonly StaffRoleName[] = [
+  "super_admin",
+  "pastor",
+  "secretary",
+  "department_head",
+];
+
 /** The one role that is held for a department, so granting it needs a department. */
 export const DEPARTMENT_SCOPED_ROLE: StaffRoleName = "department_head";
 
