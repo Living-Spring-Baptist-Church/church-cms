@@ -1,0 +1,18 @@
+query ServiceTimes {
+  serviceTimesCollection(
+    orderBy: [{ dayOfWeek: AscNullsLast }, { startsAtTime: AscNullsLast }, { name: AscNullsLast }]
+  ) {
+    edges {
+      node {
+        id
+        name
+        dayOfWeek
+        startsAtTime
+        type
+        isActive
+        createdAt
+        updatedAt
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+mutation CreateServiceTime(
+  $name: String!
+  $dayOfWeek: Int!
+  $startsAtTime: Time!
+  $type: ServiceType!
+  $isActive: Boolean
+) {
+  insertIntoServiceTimesCollection(
+    objects: [
+      {
+        name: $name
+        dayOfWeek: $dayOfWeek
+        startsAtTime: $startsAtTime
+        type: $type
+        isActive: $isActive
+      }
+    ]
+  ) {
+    records {
+      id
+      name
+      dayOfWeek
+      startsAtTime
+      type
+      isActive
+      createdAt
+      updatedAt
+    }
+  }
+}
+
+mutation UpdateServiceTime(
+  $id: UUID!
+  $name: String
+  $dayOfWeek: Int
+  $startsAtTime: Time
+  $type: ServiceType
+  $isActive: Boolean
+) {
+  updateServiceTimesCollection(
+    filter: { id: { eq: $id } }
+    atMost: 1
+    set: {
+      name: $name
+      dayOfWeek: $dayOfWeek
+      startsAtTime: $startsAtTime
+      type: $type
+      isActive: $isActive
+    }
+  ) {
+    records {
+      id
+      name
+      dayOfWeek
+      startsAtTime
+      type
+      isActive
+      createdAt
+      updatedAt
+    }
+  }
+}
+
+mutation DeleteServiceTime($id: UUID!) {
+  deleteFromServiceTimesCollection(filter: { id: { eq: $id } }, atMost: 1) {
+    affectedCount
+    records {
+      id
+    }
+  }
+}
+
+mutation GenerateRecurringServicesFromSettings($weeks: Int) {
+  generateRecurringServicesFromSettings(pWeeks: $weeks)
+}

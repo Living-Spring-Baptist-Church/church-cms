@@ -1808,6 +1808,17 @@ type Mutation {
     filter: ProgramParticipantsFilter
   ): ProgramParticipantsDeleteResponse!
 
+  """Deletes zero or more records from the `ServiceTimes` collection"""
+  deleteFromServiceTimesCollection(
+    """
+    The maximum number of records in the collection permitted to be affected
+    """
+    atMost: Int! = 1
+
+    """Restricts the mutation's impact to records matching the criteria"""
+    filter: ServiceTimesFilter
+  ): ServiceTimesDeleteResponse!
+
   """Deletes zero or more records from the `StaffRoles` collection"""
   deleteFromStaffRolesCollection(
     """
@@ -1819,6 +1830,7 @@ type Mutation {
     filter: StaffRolesFilter
   ): StaffRolesDeleteResponse!
   generateRecurringServices(pTemplates: JSON!, pWeeks: Int): Int
+  generateRecurringServicesFromSettings(pWeeks: Int): Int
   grantRole(pDepartmentId: UUID, pRole: String!, pStaffId: UUID!): StaffRoles
 
   """Adds one or more `Areas` records to the collection"""
@@ -1856,6 +1868,9 @@ type Mutation {
 
   """Adds one or more `Sermons` records to the collection"""
   insertIntoSermonsCollection(objects: [SermonsInsertInput!]!): SermonsInsertResponse
+
+  """Adds one or more `ServiceTimes` records to the collection"""
+  insertIntoServiceTimesCollection(objects: [ServiceTimesInsertInput!]!): ServiceTimesInsertResponse
 
   """Adds one or more `Services` records to the collection"""
   insertIntoServicesCollection(objects: [ServicesInsertInput!]!): ServicesInsertResponse
@@ -2010,6 +2025,22 @@ type Mutation {
     """
     set: SermonsUpdateInput!
   ): SermonsUpdateResponse!
+
+  """Updates zero or more records in the `ServiceTimes` collection"""
+  updateServiceTimesCollection(
+    """
+    The maximum number of records in the collection permitted to be affected
+    """
+    atMost: Int! = 1
+
+    """Restricts the mutation's impact to records matching the criteria"""
+    filter: ServiceTimesFilter
+
+    """
+    Fields that are set will be updated for all records matching the `filter`
+    """
+    set: ServiceTimesUpdateInput!
+  ): ServiceTimesUpdateResponse!
 
   """Updates zero or more records in the `Services` collection"""
   updateServicesCollection(
@@ -2967,6 +2998,38 @@ type Query {
     orderBy: [SermonsOrderBy!]
   ): SermonsConnection!
 
+  """Retrieve a record of type `ServiceTimes` by its primary key"""
+  serviceTimesByPk(
+    """The record's `id` value"""
+    id: UUID!
+  ): ServiceTimes
+
+  """A pagable collection of type `ServiceTimes`"""
+  serviceTimesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ServiceTimesFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [ServiceTimesOrderBy!]
+  ): ServiceTimesConnection!
+
   """Retrieve a record of type `Services` by its primary key"""
   servicesByPk(
     """The record's `id` value"""
@@ -3281,6 +3344,111 @@ type SermonsUpdateResponse {
 
   """Array of records impacted by the mutation"""
   records: [Sermons!]!
+}
+
+type ServiceTimes implements Node {
+  createdAt: Datetime!
+  dayOfWeek: Int!
+  id: UUID!
+  isActive: Boolean!
+  name: String!
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  startsAtTime: Time!
+  type: ServiceType!
+  updatedAt: Datetime!
+}
+
+type ServiceTimesConnection {
+  edges: [ServiceTimesEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ServiceTimesDeleteResponse {
+  """Count of the records impacted by the mutation"""
+  affectedCount: Int!
+
+  """Array of records impacted by the mutation"""
+  records: [ServiceTimes!]!
+}
+
+type ServiceTimesEdge {
+  cursor: String!
+  node: ServiceTimes!
+}
+
+input ServiceTimesFilter {
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [ServiceTimesFilter!]
+  createdAt: DatetimeFilter
+  dayOfWeek: IntFilter
+  id: UUIDFilter
+  isActive: BooleanFilter
+  name: StringFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: ServiceTimesFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [ServiceTimesFilter!]
+  startsAtTime: TimeFilter
+  type: ServiceTypeFilter
+  updatedAt: DatetimeFilter
+}
+
+input ServiceTimesInsertInput {
+  createdAt: Datetime
+  dayOfWeek: Int
+  id: UUID
+  isActive: Boolean
+  name: String
+  startsAtTime: Time
+  type: ServiceType
+  updatedAt: Datetime
+}
+
+type ServiceTimesInsertResponse {
+  """Count of the records impacted by the mutation"""
+  affectedCount: Int!
+
+  """Array of records impacted by the mutation"""
+  records: [ServiceTimes!]!
+}
+
+input ServiceTimesOrderBy {
+  createdAt: OrderByDirection
+  dayOfWeek: OrderByDirection
+  id: OrderByDirection
+  isActive: OrderByDirection
+  name: OrderByDirection
+  startsAtTime: OrderByDirection
+  type: OrderByDirection
+  updatedAt: OrderByDirection
+}
+
+input ServiceTimesUpdateInput {
+  createdAt: Datetime
+  dayOfWeek: Int
+  id: UUID
+  isActive: Boolean
+  name: String
+  startsAtTime: Time
+  type: ServiceType
+  updatedAt: Datetime
+}
+
+type ServiceTimesUpdateResponse {
+  """Count of the records impacted by the mutation"""
+  affectedCount: Int!
+
+  """Array of records impacted by the mutation"""
+  records: [ServiceTimes!]!
 }
 
 enum ServiceType {

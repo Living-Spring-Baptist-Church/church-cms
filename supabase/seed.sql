@@ -211,3 +211,10 @@ set church_name = 'Living Spring Baptist Church (Demo)',
   time_zone = 'Africa/Accra',
   finance_mode = 'summary',
   logo_path = null;
+
+-- Service times fixture (LBC-45): fake weekly pattern for recurring service generation.
+insert into public.service_times (id, name, day_of_week, starts_at_time, type, is_active)
+values
+  ('b6000000-0000-4000-8000-000000000001', 'Sunday First Service', 7, '08:00', 'sunday', true),
+  ('b6000000-0000-4000-8000-000000000002', 'Sunday Second Service', 7, '10:30', 'sunday', true),
+  ('b6000000-0000-4000-8000-000000000003', 'Wednesday Bible Study', 3, '18:00', 'midweek', true);
