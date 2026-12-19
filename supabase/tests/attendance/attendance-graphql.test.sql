@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(60);
+select plan(66);
 
 -- Fixture: start from an empty congregation, events and identity model so the demo seed cannot influence the results.
 set local session_replication_role = replica;
@@ -268,7 +268,7 @@ select is(pg_temp.type_fields('Programs'),
   '["archivedAt", "createdAt", "department", "departmentId", "description", "endsOn", "id", "leadStaff", "leadStaffId", "name", "nodeId", "programParticipantsCollection", "servicesCollection", "startsOn", "updatedAt"]'::jsonb,
   'should list exactly these fields on Programs, with the department and the lead apart from their id fields');
 select is(pg_temp.type_fields('AttendanceCounts'),
-  '["children", "createdAt", "id", "men", "nodeId", "recordedBy", "recordedByStaff", "service", "serviceId", "updatedAt", "visitors", "women"]'::jsonb,
+  '["children", "createdAt", "id", "men", "nodeId", "recordedBy", "recordedByName", "recordedByStaff", "service", "serviceId", "updatedAt", "visitors", "women"]'::jsonb,
   'should list exactly these fields on AttendanceCounts, with the recording staff member apart from the recordedBy id');
 select is(pg_temp.type_fields('AttendanceCheckins'),
   '["checkedInAt", "checkedInBy", "checkedInByStaff", "id", "member", "memberId", "nodeId", "service", "serviceId"]'::jsonb,
@@ -436,6 +436,44 @@ select is(
 select is(
   pg_temp.graphql_as('usher', format('{ node(nodeId: "%s") { __typename } }', pg_temp.node_id_of('attendanceCheckinsCollection', 'bb400000-0000-4000-8000-000000000003'))) #>> '{data,node}',
   null, 'should not resolve the node id of a child''s check-in for the usher');
+
+-- recordedByName computed field (LBC-32)
+select is(
+  pg_temp.graphql_as('secretary', $$query { attendanceCountsCollection(filter: { serviceId: { eq: "bb200000-0000-4000-8000-000000000001" } }) { edges { node { recordedByName } } } }$$) #>> '{data,attendanceCountsCollection,edges,0,node,recordedByName}',
+  'usher', 'should resolve recordedByName to the recorder''s name for the secretary');
+select is(
+  pg_temp.graphql_as('pastor', $$query { attendanceCountsCollection(filter: { serviceId: { eq: "bb200000-0000-4000-8000-000000000001" } }) { edges { node { recordedByName } } } }$$) #>> '{data,attendanceCountsCollection,edges,0,node,recordedByName}',
+  'usher', 'should resolve recordedByName to the recorder''s name for the pastor');
+select is(
+  pg_temp.graphql_as('usher', $$query { attendanceCountsCollection(filter: { serviceId: { eq: "bb200000-0000-4000-8000-000000000001" } }) { edges { node { recordedByName } } } }$$) #>> '{data,attendanceCountsCollection,edges,0,node,recordedByName}',
+  'usher', 'should resolve recordedByName to the recorder''s name for an usher');
+select is(
+  pg_temp.graphql_as('head_choir', $$query { attendanceCountsCollection(filter: { serviceId: { eq: "bb200000-0000-4000-8000-000000000004" } }) { edges { node { recordedByName } } } }$$) #>> '{data,attendanceCountsCollection,edges,0,node,recordedByName}',
+  'usher', 'should resolve recordedByName for the head of the service program''s department');
+create function pg_temp.recorded_by_name_as(p_label text, p_count_id uuid)
+returns text
+language plpgsql
+as $$
+declare
+  v_original name := current_user;
+  v_count public.attendance_counts;
+  v_name text;
+begin
+  select * into v_count from public.attendance_counts where id = p_count_id;
+  perform set_config('request.jwt.claims', json_build_object('aal', 'aal2', 'role', 'authenticated', 'sub', (select staff_id from actors where label = p_label))::text, true);
+  perform set_config('role', 'authenticated', true);
+  v_name := public.recorded_by_name(v_count);
+  perform set_config('role', v_original::text, true);
+  perform set_config('request.jwt.claims', '', true);
+  return v_name;
+end;
+$$;
+select is(
+  pg_temp.recorded_by_name_as('treasurer', 'bb300000-0000-4000-8000-000000000001'),
+  null, 'should return null from recorded_by_name for the treasurer');
+select is(
+  pg_temp.recorded_by_name_as('head_youth', 'bb300000-0000-4000-8000-000000000002'),
+  null, 'should return null from recorded_by_name for a department head outside the service''s program');
 
 select * from finish();
 

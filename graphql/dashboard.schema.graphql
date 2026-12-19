@@ -213,6 +213,7 @@ type AttendanceCounts implements Node {
   """Globally Unique Record Identifier"""
   nodeId: ID!
   recordedBy: UUID!
+  recordedByName: String
   recordedByStaff: Staff
   service: Services
   serviceId: UUID!
