@@ -25,7 +25,7 @@ export function AuthScreen({
   return (
     <main
       id="main-content"
-      className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-6 px-4 py-8"
+      className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-8"
     >
       <Image src={logoFull} alt={AUTH_COPY.logoAlt} priority className="h-auto w-48 self-center" />
       <Card>

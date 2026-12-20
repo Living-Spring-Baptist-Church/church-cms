@@ -93,8 +93,10 @@ The demo runs on the Supabase **free** plan with seed data only (ADR-004, ADR-01
 
 1. Create a project at https://supabase.com/dashboard on the free plan, in the region closest to the church.
 2. `pnpm --filter @lbc/db supabase login`, then `pnpm --filter @lbc/db supabase link --project-ref <project-ref>`.
-3. `pnpm --filter @lbc/db supabase db push` to apply the migrations. Never enter real member data.
+3. `pnpm --filter @lbc/db supabase db push --include-seed` to apply the migrations and fake demo seed data. Never load `supabase/seed.local-auth.sql` or enter real member data.
 4. Put the project URL and anon key in the Vercel environment settings (see "Deployment on Vercel"), never in Git.
+
+For hosted demo credentials, idle pause/resume steps, the day-before-presentation checklist, weekly manual `pg_dump` backups and the Android mobile-data smoke test, see [`docs/runbook.md`](docs/runbook.md).
 
 To preview a production build locally, build first, then run `pnpm --filter @lbc/web exec next start --port 3001` (or the dashboard on 3000).
 
@@ -233,9 +235,12 @@ Set in the Vercel project settings, per environment, never in Git. `NEXT_PUBLIC_
 | ------------------------------- | --------------- | --------- | ----------------------- | ------------------ | ------------------------------------ |
 | `NEXT_PUBLIC_SUPABASE_URL`      | Yes             | Yes       | Hosted demo project URL | Same as Production | `http://127.0.0.1:54321`             |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes             | Yes       | Demo project anon key   | Same as Production | Local anon key from `pnpm db:status` |
+| `APP_ENV`                       | Yes             | No        | `demo`                  | `demo`             | `local`                              |
+| `PUBLIC_SITE_URL`               | Optional        | No        | `lbc-web` origin        | Optional preview   | `http://localhost:3001`              |
+| `REVALIDATION_SECRET`           | Optional        | Optional  | Shared random secret    | Optional           | Local shared secret                  |
 | `SUPABASE_SERVICE_ROLE_KEY`     | **Never**       | **Never** | **Never**               | **Never**          | **Never**                            |
 
-`APP_ENV` and `SENTRY_DSN` appear in `.env.example`, but no app reads them yet. Add them to this table and to Vercel in the ticket that first reads them.
+`APP_ENV=demo` displays the "Demo – fake data only" banner on every dashboard page, including `/login` and `/auth/accept-invite`. `SENTRY_DSN` appears in `.env.example`, but no app reads it yet. Add it to this table and to Vercel in the ticket that first reads it.
 
 **The Supabase service role key must never be added to either Vercel project, in any environment.** It bypasses RLS and lives only in Supabase edge function secrets (ADR-004, CLAUDE.md rule 8). `pnpm check:service-role-key`, part of `pnpm verify` and CI, fails when `service_role` is referenced under `apps/` or in any `vercel.json`. It cannot see the Vercel dashboard, so whoever edits the project's environment variables page checks this by hand. Preview deployments use the demo database because there is no separate staging project yet, so they hold fake data only.
 

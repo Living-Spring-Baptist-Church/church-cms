@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { isDemoEnvironment } from "@config/env";
 import { filterByRoles } from "@core/auth/roles";
 import { requireStaff } from "@core/auth/session";
 import { SHELL_COPY } from "@core/copy/shell.copy";
@@ -10,6 +11,7 @@ import { AppSidebar } from "@features/shell/components/app-sidebar/app-sidebar";
 import { AppTabBar } from "@features/shell/components/app-tab-bar/app-tab-bar";
 import { AppTopBar } from "@features/shell/components/app-top-bar/app-top-bar";
 import { ChurchTimeZoneProvider } from "@features/shell/components/church-time-zone-provider/church-time-zone-provider";
+import { DemoBanner } from "@features/shell/components/demo-banner/demo-banner";
 import { splitTabBarModules } from "@helpers/navigation.utils";
 
 type DashboardLayoutProps = {
@@ -45,6 +47,7 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
           timeZone={timeZone}
           brand={brand}
         />
+        {isDemoEnvironment() ? <DemoBanner /> : null}
         <ChurchTimeZoneProvider timeZone={timeZone}>{children}</ChurchTimeZoneProvider>
       </div>
       <AppTabBar modules={splitTabBarModules(modules)} signOut={logoutAction} />
