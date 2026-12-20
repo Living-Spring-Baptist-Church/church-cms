@@ -279,9 +279,7 @@ test.describe("member list QA break-it as secretary", () => {
       await expect(page.locator("[data-slot='empty-state']")).toBeVisible();
       await expectNoAxeViolations(page);
       await openMembers(page, `${MEMBERS_PATH}?page=3&size=20`);
-      await expect(resultsStatus(page)).toHaveText(
-        shownEntries(SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT),
-      );
+      await expect(resultsStatus(page)).toHaveText(shownEntries(41, 60, SECRETARY_MEMBER_COUNT));
       await expectNoAxeViolations(page);
     }
   });

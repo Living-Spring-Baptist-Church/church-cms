@@ -2,12 +2,48 @@
 -- walked cell by cell for every role, inactive staff, a signed-in user with no staff row and anon. Each cell is one
 -- statement run as a real database role, undone afterwards, compared with the outcome the PRD requires:
 --   a number = rows returned or affected, 42501 = denied by grants or RLS, AUTH = AUTH_FORBIDDEN, VALID = VALIDATION_FAILED.
--- Fixture: the demo seed plus a few extra rows added below, all rolled back. The seeded child Kofi belongs to the
--- children's ministry, so the secretary (treated like its head, LBC-42) reads and writes his check-ins and registrations.
+-- Fixture: isolate the small 5-service, 2-program anchor rows inside this rolled-back transaction so the full
+-- LBC-37 demo seed cannot shift matrix row counts, then add the QA rows below. The seeded child Kofi belongs to
+-- the children's ministry, so the secretary (treated like its head, LBC-42) reads and writes his check-ins and
+-- registrations.
 
 begin;
 
 select plan(480);
+
+set local session_replication_role = replica;
+delete from public.attendance_checkins;
+delete from public.attendance_counts;
+delete from public.program_participants;
+delete from public.services;
+delete from public.programs;
+set local session_replication_role = origin;
+
+insert into public.programs (id, name, description, department_id, lead_staff_id, starts_on, ends_on)
+values
+  ('b2000000-0000-4000-8000-000000000001', 'Children''s Holiday Programme', 'A demo week of games and Bible stories for children.', '20000000-0000-4000-8000-000000000003', null, '2026-12-19', '2026-12-23'),
+  ('b2000000-0000-4000-8000-000000000002', 'Choir Anniversary Concert', 'A demo evening of songs by the choir.', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000006', '2026-11-14', '2026-11-14');
+
+insert into public.services (id, name, type, starts_at, program_id)
+values
+  ('b1000000-0000-4000-8000-000000000001', 'Sunday First Service', 'sunday', '2026-10-04 08:00:00+00', null),
+  ('b1000000-0000-4000-8000-000000000002', 'Sunday Second Service', 'sunday', '2026-10-04 10:30:00+00', null),
+  ('b1000000-0000-4000-8000-000000000003', 'Sunday First Service', 'sunday', '2026-10-11 08:00:00+00', null),
+  ('b1000000-0000-4000-8000-000000000004', 'Harvest Thanksgiving Service', 'special', '2026-10-25 09:00:00+00', null),
+  ('b1000000-0000-4000-8000-000000000005', 'Children''s Holiday Programme Opening', 'program', '2026-12-19 09:00:00+00', 'b2000000-0000-4000-8000-000000000001');
+
+insert into public.attendance_counts (id, service_id, men, women, children, visitors, recorded_by)
+values
+  ('b3000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000001', 42, 58, 31, 4, '10000000-0000-4000-8000-000000000005');
+
+insert into public.attendance_checkins (id, service_id, member_id, checked_in_by)
+values
+  ('b4000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000005');
+
+insert into public.program_participants (id, program_id, member_id)
+values
+  ('b5000000-0000-4000-8000-000000000001', 'b2000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000003'),
+  ('b5000000-0000-4000-8000-000000000002', 'b2000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000002');
 
 insert into auth.users (instance_id,id,aud,role,email,email_confirmed_at,created_at,updated_at) values
  ('00000000-0000-0000-0000-000000000000','10000000-0000-4000-8000-000000000008','authenticated','authenticated','isec@x.org',now(),now(),now()),

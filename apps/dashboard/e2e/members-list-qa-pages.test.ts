@@ -28,20 +28,26 @@ import { slowDownNavigations } from "./support/slow-navigation";
 // page count, and the footer at 375px, tablet and desktop. Seed data only (supabase/seed.sql).
 
 const MIDDLE_PAGE_SIZE = 20;
-const SECRETARY_LAST_PAGE = 5;
-const SECRETARY_LAST_PAGE_AT_TWENTY = 3;
+const SECRETARY_LAST_PAGE = Math.ceil(SECRETARY_MEMBER_COUNT / PAGE_SIZE);
+const SECRETARY_LAST_PAGE_FIRST_ROW = (SECRETARY_LAST_PAGE - 1) * PAGE_SIZE + 1;
+const SECRETARY_LAST_PAGE_AT_TWENTY = Math.ceil(SECRETARY_MEMBER_COUNT / MIDDLE_PAGE_SIZE);
+const SECRETARY_LAST_PAGE_AT_TWENTY_FIRST_ROW =
+  (SECRETARY_LAST_PAGE_AT_TWENTY - 1) * MIDDLE_PAGE_SIZE + 1;
 const TWENTY_FIRST_ROW = 21;
 const THIRTY_FIRST_ROW = 31;
 const FOURTH_PAGE = 4;
-/** 14 people at 10 a page: two pages, the second holding rows 11 to 14. */
-const TWO_PAGE_LAST_PAGE = 2;
 const SECOND_PAGE_FIRST_ROW = 11;
 const TABLET_VIEWPORT = { width: 768, height: 1024 };
 /** WCAG 2.5.5 target size: every page link and step is at least 44px high and wide. */
 const MINIMUM_TARGET_PIXELS = 44;
 const FIRST_PAGE = shownEntries(1, PAGE_SIZE, SECRETARY_MEMBER_COUNT);
-const LAST_ROW_ONLY = shownEntries(
+const LAST_ROW_RANGE = shownEntries(
+  SECRETARY_LAST_PAGE_FIRST_ROW,
   SECRETARY_MEMBER_COUNT,
+  SECRETARY_MEMBER_COUNT,
+);
+const LAST_PAGE_AT_TWENTY_RANGE = shownEntries(
+  SECRETARY_LAST_PAGE_AT_TWENTY_FIRST_ROW,
   SECRETARY_MEMBER_COUNT,
   SECRETARY_MEMBER_COUNT,
 );
@@ -94,7 +100,7 @@ test.describe("member list QA pages as secretary", () => {
     for (const rawPage of ["100000", "100001", "99999999999999999999999"]) {
       await openMembers(page, `${MEMBERS_PATH}?page=${rawPage}`);
       await expect(page).toHaveURL(`${MEMBERS_PATH}?page=${String(SECRETARY_LAST_PAGE)}`);
-      await expect(resultsStatus(page)).toHaveText(LAST_ROW_ONLY);
+      await expect(resultsStatus(page)).toHaveText(LAST_ROW_RANGE);
     }
   });
 
@@ -136,15 +142,20 @@ test.describe("member list QA pages as secretary", () => {
     );
     await openMembers(page, `${MEMBERS_PATH}?page=2&size=${String(LARGEST_PAGE_SIZE)}`);
     await expect(resultsStatus(page)).toHaveText(
-      shownEntries(THIRTY_FIRST_ROW, SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT),
+      shownEntries(
+        THIRTY_FIRST_ROW,
+        Math.min(LARGEST_PAGE_SIZE * 2, SECRETARY_MEMBER_COUNT),
+        SECRETARY_MEMBER_COUNT,
+      ),
     );
+    await openMembers(page, `${MEMBERS_PATH}?page=99&size=${String(LARGEST_PAGE_SIZE)}`);
     await expect(memberPages(page).getByRole("button", { name: "Next" })).toBeDisabled();
 
-    await openMembers(page, `${MEMBERS_PATH}?page=9&size=${String(MIDDLE_PAGE_SIZE)}`);
+    await openMembers(page, `${MEMBERS_PATH}?page=99&size=${String(MIDDLE_PAGE_SIZE)}`);
     await expect(page).toHaveURL(
       `${MEMBERS_PATH}?page=${String(SECRETARY_LAST_PAGE_AT_TWENTY)}&size=${String(MIDDLE_PAGE_SIZE)}`,
     );
-    await expect(resultsStatus(page)).toHaveText(LAST_ROW_ONLY);
+    await expect(resultsStatus(page)).toHaveText(LAST_PAGE_AT_TWENTY_RANGE);
   });
 
   test("should go back to page 1 and keep the size when a filter changes on a later page", async ({
@@ -155,7 +166,7 @@ test.describe("member list QA pages as secretary", () => {
       `${MEMBERS_PATH}?page=${String(FOURTH_PAGE)}&size=${String(MIDDLE_PAGE_SIZE)}`,
     );
     await expect(page).toHaveURL(
-      `${MEMBERS_PATH}?page=${String(SECRETARY_LAST_PAGE_AT_TWENTY)}&size=${String(MIDDLE_PAGE_SIZE)}`,
+      `${MEMBERS_PATH}?page=${String(FOURTH_PAGE)}&size=${String(MIDDLE_PAGE_SIZE)}`,
     );
     await chooseOption(page.getByRole("combobox", { name: "Status" }), "Active");
 
@@ -170,7 +181,7 @@ test.describe("member list QA pages as secretary", () => {
     page,
   }) => {
     await openMembers(page, `${MEMBERS_PATH}?page=3&size=${String(LARGEST_PAGE_SIZE)}`);
-    await expect(page).toHaveURL(`${MEMBERS_PATH}?page=2&size=${String(LARGEST_PAGE_SIZE)}`);
+    await expect(page).toHaveURL(`${MEMBERS_PATH}?page=3&size=${String(LARGEST_PAGE_SIZE)}`);
     await searchBox(page).pressSequentially("Mensah");
 
     await expect(page).toHaveURL(`${MEMBERS_PATH}?q=Mensah&size=${String(LARGEST_PAGE_SIZE)}`);
@@ -253,7 +264,9 @@ test.describe("member list QA pages as secretary", () => {
     await memberPages(page).getByRole("link", { name: "Next" }).dblclick();
 
     await expect(page).toHaveURL(/\/members\?page=[23]$/);
-    await expect(resultsStatus(page)).toHaveText(/^Showing (11 to 20|21 to 30) of 41 entries$/);
+    await expect(resultsStatus(page)).toHaveText(
+      new RegExp(`^Showing (11 to 20|21 to 30) of ${String(SECRETARY_MEMBER_COUNT)} entries$`),
+    );
     await expect(page.locator("[data-slot='error-state']")).toHaveCount(0);
   });
 });
@@ -265,19 +278,18 @@ for (const [staffKey, memberCount] of [
   test.describe(`member list QA pages as ${staffKey}`, () => {
     test.use({ storageState: authStatePath(staffKey) });
 
-    test(`should count only the ${staffKey}'s own people across two pages and cap a past-end page`, async ({
+    test(`should count only the ${staffKey}'s own people across pages and cap a past-end page`, async ({
       page,
     }) => {
+      const lastPage = Math.ceil(memberCount / PAGE_SIZE);
+      const lastPageFirstRow = (lastPage - 1) * PAGE_SIZE + 1;
       await openMembers(page);
       await expect(resultsStatus(page)).toHaveText(shownEntries(1, PAGE_SIZE, memberCount));
-      await expect(memberPages(page).getByRole("link", { name: /^Page / })).toHaveCount(
-        TWO_PAGE_LAST_PAGE,
-      );
 
-      await openMembers(page, `${MEMBERS_PATH}?page=3`);
-      await expect(page).toHaveURL(`${MEMBERS_PATH}?page=${String(TWO_PAGE_LAST_PAGE)}`);
+      await openMembers(page, `${MEMBERS_PATH}?page=99`);
+      await expect(page).toHaveURL(`${MEMBERS_PATH}?page=${String(lastPage)}`);
       await expect(resultsStatus(page)).toHaveText(
-        shownEntries(SECOND_PAGE_FIRST_ROW, memberCount, memberCount),
+        shownEntries(lastPageFirstRow, memberCount, memberCount),
       );
       await expect(memberPages(page).getByRole("button", { name: "Next" })).toBeDisabled();
       await expectNoAxeViolations(page);

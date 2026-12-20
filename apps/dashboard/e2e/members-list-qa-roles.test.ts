@@ -20,13 +20,13 @@ import { signInAsSuperAdmin } from "./support/staff-admin";
 
 // LBC-27 QA: who sees what on /members, and what URL tampering cannot change. Seed data only (supabase/seed.sql).
 
-/** Every person who is not archived: 7 fixture people and 35 generated ones, minors included. */
-const EVERYONE_NOT_ARCHIVED_COUNT = 42;
-/** The secretary sees everyone but the youth minor. */
-const SECRETARY_VISIBLE_COUNT = 41;
-/** 42 people at 10 a page: the fifth page holds the last two. */
-const EVERYONE_LAST_PAGE = 5;
-const EVERYONE_LAST_PAGE_FIRST_ROW = 41;
+/** Every person who is not archived, minors included. */
+const EVERYONE_NOT_ARCHIVED_COUNT = 290;
+/** The secretary sees everyone except minors outside Children's Ministry. */
+const SECRETARY_VISIBLE_COUNT = 281;
+/** Last page and first row on it for the full non-archived list. */
+const EVERYONE_LAST_PAGE = Math.ceil(EVERYONE_NOT_ARCHIVED_COUNT / PAGE_SIZE);
+const EVERYONE_LAST_PAGE_FIRST_ROW = (EVERYONE_LAST_PAGE - 1) * PAGE_SIZE + 1;
 /** The youth minor (not in the children's ministry): only super admin and pastor may see him. */
 const YOUTH_MINOR_NAME = "Yaw Owusu";
 const YOUTH_MINOR_LAST_NAME = "Owusu";

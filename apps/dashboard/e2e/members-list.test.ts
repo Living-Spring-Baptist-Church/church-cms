@@ -37,8 +37,9 @@ import { chooseOption } from "./support/select-field";
 // LBC-27 (MEM-04, MEM-06): the member list, per role, at 375px and desktop (the two projects).
 
 const FIRST_PAGE_OF_EVERYONE = shownEntries(1, PAGE_SIZE, SECRETARY_MEMBER_COUNT);
-/** 41 people at 10 a page: page 5 holds the last one. */
-const SECRETARY_LAST_PAGE = 5;
+/** Total pages for the secretary list at the default page size. */
+const SECRETARY_LAST_PAGE = Math.ceil(SECRETARY_MEMBER_COUNT / PAGE_SIZE);
+const SECRETARY_LAST_PAGE_FIRST_ROW = (SECRETARY_LAST_PAGE - 1) * PAGE_SIZE + 1;
 const SECOND_PAGE_FIRST_ROW = 11;
 const SECOND_PAGE_LAST_ROW = 20;
 const THIRD_PAGE_FIRST_ROW = 21;
@@ -92,7 +93,7 @@ test.describe("member list as secretary", () => {
       .getByRole("link", { name: `Page ${String(SECRETARY_LAST_PAGE)}` })
       .click();
     await expect(resultsStatus(page)).toHaveText(
-      shownEntries(SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT),
+      shownEntries(SECRETARY_LAST_PAGE_FIRST_ROW, SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT),
     );
     await expect(memberPages(page).getByRole("button", { name: "Next" })).toBeDisabled();
   });
@@ -129,7 +130,7 @@ test.describe("member list as secretary", () => {
     await openMembers(page, `${MEMBERS_PATH}?page=99`);
     await expect(page).toHaveURL(`${MEMBERS_PATH}?page=${String(SECRETARY_LAST_PAGE)}`);
     await expect(resultsStatus(page)).toHaveText(
-      shownEntries(SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT),
+      shownEntries(SECRETARY_LAST_PAGE_FIRST_ROW, SECRETARY_MEMBER_COUNT, SECRETARY_MEMBER_COUNT),
     );
 
     await openMembers(page, `${MEMBERS_PATH}?q=nobody-has-this-name&page=3`);
@@ -263,9 +264,11 @@ test.describe("member list as department head", () => {
   }, testInfo) => {
     await openMembers(page, `${MEMBERS_PATH}?size=${String(LARGEST_PAGE_SIZE)}`);
 
-    await expect(resultsStatus(page)).toHaveText(allEntries(CHOIR_MEMBER_COUNT));
+    await expect(resultsStatus(page)).toHaveText(
+      shownEntries(1, Math.min(LARGEST_PAGE_SIZE, CHOIR_MEMBER_COUNT), CHOIR_MEMBER_COUNT),
+    );
     const entries = await memberEntries(page, testInfo).allInnerTexts();
-    expect(entries).toHaveLength(CHOIR_MEMBER_COUNT);
+    expect(entries).toHaveLength(Math.min(LARGEST_PAGE_SIZE, CHOIR_MEMBER_COUNT));
     entries.forEach((entryText) => {
       expect(entryText).toContain(CHOIR_NAME);
     });
@@ -280,9 +283,15 @@ test.describe("member list as area leader", () => {
   test("should list only the adults of their own area", async ({ page }, testInfo) => {
     await openMembers(page, `${MEMBERS_PATH}?size=${String(LARGEST_PAGE_SIZE)}`);
 
-    await expect(resultsStatus(page)).toHaveText(allEntries(AREA_LEADER_MEMBER_COUNT));
+    await expect(resultsStatus(page)).toHaveText(
+      shownEntries(
+        1,
+        Math.min(LARGEST_PAGE_SIZE, AREA_LEADER_MEMBER_COUNT),
+        AREA_LEADER_MEMBER_COUNT,
+      ),
+    );
     const entries = await memberEntries(page, testInfo).allInnerTexts();
-    expect(entries).toHaveLength(AREA_LEADER_MEMBER_COUNT);
+    expect(entries).toHaveLength(Math.min(LARGEST_PAGE_SIZE, AREA_LEADER_MEMBER_COUNT));
     entries.forEach((entryText) => {
       expect(entryText).toContain(NORTH_AREA_NAME);
     });

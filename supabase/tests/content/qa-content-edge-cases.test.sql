@@ -104,19 +104,20 @@ select is(pg_temp.anon_titles('Etc/GMT+12'), 'QA exp plus one second,QA pub minu
 select is(pg_temp.anon_titles('Africa/Accra'), 'QA exp plus one second,QA pub minus one second,QA pub now', 'should give the same rows when the zone is Africa/Accra');
 
 -- Error-based probing: a runtime error in a filter must never fire on a row the policy hides.
+-- Visible count = 13 live seed content items + 3 live QA fixture items = 16; visible sermons = 9.
 select is(
   pg_temp.outcome_as('anon', $q$select 1 from public.content_items where (case when title like 'QA hidden%' then 1 / (length(title) - length(title)) else 1 end) = 1$q$),
-  'ok 6',
+  'ok 16',
   'should not evaluate a failing expression on hidden drafts and in-review items when anon filters by title'
 );
 select is(
   pg_temp.outcome_as('anon', $q$select 1 from public.content_items where (case when title like 'QA hidden%' then title::int else 1 end) = 1$q$),
-  'ok 6',
+  'ok 16',
   'should not reveal a hidden title through a cast error when anon filters by it'
 );
 select is(
   pg_temp.outcome_as('anon', $q$select 1 from public.sermons where (case when title like 'Draft%' then 1 / (length(title) - length(title)) else 1 end) = 1$q$),
-  'ok 1',
+  'ok 9',
   'should not evaluate a failing expression on a hidden draft sermon'
 );
 select is(

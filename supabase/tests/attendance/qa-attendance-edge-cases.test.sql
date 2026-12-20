@@ -182,6 +182,7 @@ declare
   v_instants text;
 begin
   begin
+    delete from public.services where starts_at > now() and type in ('sunday', 'midweek');
     perform set_config('TimeZone', p_time_zone, true);
     perform set_config('request.jwt.claims', '{"aal":"aal2","role":"authenticated","sub":"10000000-0000-4000-8000-000000000004"}', true);
     perform set_config('role', 'authenticated', true);
