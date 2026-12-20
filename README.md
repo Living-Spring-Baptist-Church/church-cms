@@ -135,7 +135,20 @@ The dashboard signs staff in with email and password, then a six digit code from
 
 ### Signing in locally (development only)
 
-`pnpm db:seed-local-auth` loads `supabase/seed.local-auth.sql` into the **local** database container and gives every `@demo.church` staff member the password **`Dev-Only-Passw0rd`** (it meets the local password policy), so you can sign in as `super-admin@`, `pastor@`, `treasurer@`, `secretary@`, `usher@`, `department-head@`, `content-editor@` or `area-leader@demo.church`. This repository is public, so that password is not a secret and protects nothing. The file is deliberately **not** in `[db.seed] sql_paths`, so a reset, a push with seed data and CI never load it. The script only talks to the Docker container named after `project_id` and refuses to run when that container is not running. Order: `pnpm db:start`, `pnpm db:reset`, `pnpm db:seed-local-auth` (repeat the last two after every reset). Local sign in needs the Auth, API gateway and REST containers, so start the stack with:
+`pnpm db:seed-local-auth` loads `supabase/seed.local-auth.sql` into the **local** database container and gives every `@demo.church` staff member the password **`Dev-Only-Passw0rd`** (it meets the local password policy). This repository is public, so that password is not a secret and protects nothing. The file is deliberately **not** in `[db.seed] sql_paths`, so a reset, a push with seed data and CI never load it. The script only talks to the Docker container named after `project_id` and refuses to run when that container is not running. Order: `pnpm db:start`, `pnpm db:reset`, `pnpm db:seed-local-auth` (repeat the last two after every reset).
+
+| Email                         | Role            | Scope           | Two-factor required |
+| ----------------------------- | --------------- | --------------- | ------------------- |
+| `super-admin@demo.church`     | Super admin     | Full access     | Yes                 |
+| `pastor@demo.church`          | Pastor          | Full pastoral   | Yes                 |
+| `treasurer@demo.church`       | Treasurer       | Finance         | Yes                 |
+| `secretary@demo.church`       | Secretary       | Church office   | No                  |
+| `usher@demo.church`           | Usher           | Attendance      | No                  |
+| `department-head@demo.church` | Department head | Choir           | No                  |
+| `content-editor@demo.church`  | Content editor  | Public content  | No                  |
+| `area-leader@demo.church`     | Area leader     | North Demo Area | No                  |
+
+`supabase/seed.sql` creates a deterministic fake dataset (fixed random seed `0.2026`, rebuilt from zero by `pnpm db:reset`): 80 households, 300 members across 5 areas and 8 departments (including minors in Children's Ministry and Youth, fake `+233` phone numbers, `@example.org` emails and no real photos), 15 visitor follow-ups, 4 medical notes, 4 pastoral notes, 52 Sundays of 2026 services (two services per Sunday plus monthly midweek and special services) with plausible attendance trends, 4 programs, 21 content items across every workflow state, and 12 sermons with placeholder YouTube links. Local sign in needs the Auth, API gateway and REST containers, so start the stack with:
 
 ```
 pnpm db:start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor

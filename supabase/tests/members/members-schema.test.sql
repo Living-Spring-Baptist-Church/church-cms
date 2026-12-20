@@ -6,29 +6,29 @@ begin;
 
 select plan(123);
 
--- Seed fixture (supabase/seed.sql): a small fake congregation, no real data
+-- Seed fixture (supabase/seed.sql, LBC-37): realistic fake congregation, no real data
 
-select is((select count(*) from public.households), 3::bigint, 'should seed three households');
-select is((select count(*) from public.members), 44::bigint, 'should seed 44 members, the LBC-26 eight plus 36 generated for the member list (LBC-27)');
-select is((select count(*) from public.members where private.is_minor(date_of_birth, adult_confirmed)), 2::bigint, 'should seed two minors');
-select is((select count(*) from public.members where archived_at is not null), 2::bigint, 'should seed two archived members');
-select is((select count(*) from public.members where status = 'visitor'), 5::bigint, 'should seed five visitors');
+select is((select count(*) from public.households), 80::bigint, 'should seed 80 households');
+select is((select count(*) from public.members), 300::bigint, 'should seed 300 members');
+select is((select count(*) from public.members where private.is_minor(date_of_birth, adult_confirmed)), 42::bigint, 'should seed 42 minors');
+select is((select count(*) from public.members where archived_at is not null), 10::bigint, 'should seed ten archived members');
+select is((select count(*) from public.members where status = 'visitor'), 25::bigint, 'should seed 25 visitors');
 select is((select count(distinct status) from public.members), 5::bigint, 'should seed members in all five statuses');
 select is(
   (select count(*) from public.members as member
    join public.member_departments as link on link.member_id = member.id
    join public.departments on departments.id = link.department_id
    where private.is_minor(member.date_of_birth, member.adult_confirmed) and departments.is_childrens_ministry),
-  1::bigint,
-  'should seed one minor in the children''s ministry'
+  33::bigint,
+  'should seed 33 minors in the children''s ministry'
 );
-select is((select count(*) from (select member_id from public.member_departments group by member_id having count(*) = 2) as pairs), 7::bigint, 'should seed seven members in two departments (auxiliaries included)');
-select is((select count(*) from public.areas), 3::bigint, 'should seed three areas (LBC-27)');
+select is((select count(*) from (select member_id from public.member_departments group by member_id having count(*) = 2) as pairs), 43::bigint, 'should seed 43 members in two departments (auxiliaries included)');
+select is((select count(*) from public.areas), 5::bigint, 'should seed five areas');
 select is((select count(*) from public.areas where leader_staff_id = '10000000-0000-4000-8000-000000000020'), 1::bigint, 'should seed the demo area leader over one area');
-select is((select count(*) from public.members where membership_number is not null), 29::bigint, 'should seed 29 membership numbers and leave the other members blank');
-select is((select count(*) from public.members where membership_number ~ '^0'), 29::bigint, 'should keep the leading zeros of every seeded membership number');
+select is((select count(*) from public.members where membership_number is not null), 186::bigint, 'should seed 186 membership numbers and leave the other members blank');
+select is((select count(*) from public.members where membership_number ~ '^0'), 186::bigint, 'should keep the leading zeros of every seeded membership number');
 select is((select count(*) from public.departments where name in ('MENS', 'WMU', 'Youth')), 3::bigint, 'should seed the MENS, WMU and Youth auxiliaries');
-select is((select count(*) from public.visitor_followups), 1::bigint, 'should seed one follow-up');
+select is((select count(*) from public.visitor_followups), 15::bigint, 'should seed 15 follow-ups');
 select is((select count(*) from public.members where email is not null and email !~ '@example[.]org$'), 0::bigint, 'should use only example.org addresses');
 select is((select count(*) from public.staff where member_id is not null), 0::bigint, 'should leave the seeded staff unlinked to members');
 

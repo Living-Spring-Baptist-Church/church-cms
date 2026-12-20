@@ -7,8 +7,8 @@ import {
 } from "./support/overview-page";
 import { authStatePath, type SeedStaffKey } from "./support/seed-staff";
 
-// QA for OVR-01 (LBC-61): the exact numbers each seed role must see, worked out by hand from supabase/seed.sql
-// (36 live members: 31 active and 5 inactive; 5 visitors; 1 deceased and 2 archived transferred people left out;
+// QA for OVR-01 (LBC-61): the exact numbers each seed role must see from the LBC-37 demo dataset
+// (251 live counted members: 225 active and 26 inactive; 25 visitors; deceased and transferred excluded;
 // nobody joined or first visited in the current month). Written out so the test never reuses the app's logic.
 const MEMBERS_HEADING = "Members";
 const CARD_LABELS = [
@@ -48,70 +48,89 @@ type RoleNumbers = {
 
 const EXPECTED_NUMBERS: Partial<Record<SeedStaffKey, RoleNumbers>> = {
   pastor: {
-    cards: [36, 31, 5, 0, 0],
+    cards: [251, 225, 25, 0, 0],
     area: [
-      ["East Demo Area", 12],
-      ["North Demo Area", 11],
-      ["West Demo Area", 10],
-      ["No area", 3],
+      ["East Demo Area", 57],
+      ["North Demo Area", 56],
+      ["West Demo Area", 47],
+      ["Central Demo Area", 39],
+      ["South Demo Area", 39],
+      ["No area", 13],
     ],
     auxiliary: [
-      ["Choir", 10],
-      ["Youth", 10],
-      ["MENS", 6],
-      ["WMU", 4],
-      ["Children's Ministry", 1],
-      ["No auxiliary", 11],
+      ["MENS", 38],
+      ["Children's Ministry", 33],
+      ["Choir", 33],
+      ["WMU", 32],
+      ["Youth", 24],
+      ["Evangelism & Welfare", 17],
+      ["Ushering", 17],
+      ["Media & Tech", 13],
+      ["No auxiliary", 84],
     ],
     gender: [
-      ["Male", 20],
-      ["Female", 16],
+      ["Male", 130],
+      ["Female", 121],
     ],
   },
   secretary: {
-    cards: [35, 30, 5, 0, 0],
+    cards: [242, 216, 25, 0, 0],
     area: [
-      ["East Demo Area", 12],
-      ["North Demo Area", 11],
-      ["West Demo Area", 10],
-      ["No area", 2],
+      ["East Demo Area", 56],
+      ["North Demo Area", 55],
+      ["West Demo Area", 45],
+      ["Central Demo Area", 37],
+      ["South Demo Area", 37],
+      ["No area", 12],
     ],
     auxiliary: [
-      ["Choir", 10],
-      ["Youth", 9],
-      ["MENS", 6],
-      ["WMU", 4],
-      ["Children's Ministry", 1],
-      ["No auxiliary", 11],
+      ["MENS", 38],
+      ["Children's Ministry", 33],
+      ["Choir", 33],
+      ["WMU", 32],
+      ["Evangelism & Welfare", 17],
+      ["Ushering", 17],
+      ["Youth", 15],
+      ["Media & Tech", 13],
+      ["No auxiliary", 84],
     ],
     gender: [
-      ["Male", 19],
-      ["Female", 16],
+      ["Male", 125],
+      ["Female", 117],
     ],
   },
   departmentHead: {
-    cards: [10, 8, 4, 0, 0],
+    cards: [33, 28, 4, 0, 0],
     area: [
-      ["North Demo Area", 8],
+      ["North Demo Area", 13],
+      ["East Demo Area", 6],
+      ["Central Demo Area", 5],
+      ["West Demo Area", 4],
+      ["South Demo Area", 3],
       ["No area", 2],
     ],
-    auxiliary: [["Choir", 10]],
+    auxiliary: [["Choir", 33]],
     gender: [
-      ["Female", 5],
-      ["Male", 5],
+      ["Male", 19],
+      ["Female", 14],
     ],
   },
   areaLeader: {
-    cards: [10, 9, 4, 0, 0],
-    area: [["North Demo Area", 10]],
+    cards: [47, 27, 8, 0, 0],
+    area: [["North Demo Area", 47]],
     auxiliary: [
-      ["Choir", 8],
-      ["Youth", 2],
-      ["No auxiliary", 2],
+      ["Choir", 13],
+      ["MENS", 7],
+      ["WMU", 6],
+      ["Evangelism & Welfare", 5],
+      ["Ushering", 4],
+      ["Media & Tech", 3],
+      ["Youth", 3],
+      ["No auxiliary", 16],
     ],
     gender: [
-      ["Female", 5],
-      ["Male", 5],
+      ["Male", 25],
+      ["Female", 22],
     ],
   },
 };

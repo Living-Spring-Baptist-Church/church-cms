@@ -6,16 +6,16 @@ begin;
 
 select plan(107);
 
--- Seed fixture (supabase/seed.sql): a handful of fake events, no real data
+-- Seed fixture (supabase/seed.sql, LBC-37): a full year of fake 2026 services and plausible attendance trends
 
-select is((select count(*) from public.services), 5::bigint, 'should seed five services');
-select is((select count(*) from public.services where type = 'sunday' and starts_at < '2026-10-05'), 2::bigint, 'should seed two past Sunday services');
-select is((select count(*) from public.services where type = 'sunday' and starts_at > '2026-10-05'), 1::bigint, 'should seed one upcoming Sunday service');
-select is((select count(*) from public.services where type = 'special'), 1::bigint, 'should seed one special service');
+select is((select count(*) from public.services), 121::bigint, 'should seed 121 services across 2026');
+select is((select count(distinct (starts_at at time zone 'UTC')::date) from public.services where type = 'sunday'), 52::bigint, 'should seed 52 distinct Sundays in 2026');
+select is((select count(*) from public.services where type = 'sunday'), 104::bigint, 'should seed two services for each Sunday of 2026');
+select is((select count(*) from public.services where type = 'special'), 4::bigint, 'should seed four special services');
 select is((select count(*) from public.services where type = 'program' and program_id is not null), 1::bigint, 'should seed one program event linked to its program');
-select is((select count(*) from public.attendance_counts), 1::bigint, 'should seed one headcount');
-select is((select count(*) from public.attendance_counts where service_id = 'b1000000-0000-4000-8000-000000000001'), 1::bigint, 'should seed the headcount for the past first service');
-select is((select count(*) from public.programs), 2::bigint, 'should seed two programs');
+select is((select count(*) from public.attendance_counts), 115::bigint, 'should seed 115 headcounts across 2026');
+select is((select count(*) from public.attendance_counts where service_id = 'b1000000-0000-4000-8000-000000000001'), 1::bigint, 'should seed the anchor headcount for the 2026-10-04 first service');
+select is((select count(*) from public.programs), 4::bigint, 'should seed four programs');
 select is((select count(*) from public.program_participants where program_id = 'b2000000-0000-4000-8000-000000000001'), 2::bigint, 'should seed two participants in the children''s program');
 select is(
   (select count(*) from public.program_participants as participant
@@ -24,7 +24,7 @@ select is(
    join public.departments on departments.id = link.department_id
    where private.is_minor(members.date_of_birth, members.adult_confirmed) and departments.is_childrens_ministry),
   1::bigint, 'should seed one minor in the children''s ministry as a participant');
-select is((select count(*) from public.attendance_checkins), 1::bigint, 'should seed one check-in');
+select is((select count(*) from public.attendance_checkins), 16::bigint, 'should seed 16 check-ins');
 
 -- Objects
 

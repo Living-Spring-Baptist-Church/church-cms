@@ -2,19 +2,19 @@ import { expect, type Locator, type Page, type TestInfo } from "@playwright/test
 
 import { isMobileProject } from "./overview-page";
 
-// What the seed (supabase/seed.sql, LBC-27 fixture) gives each role on /members. Written out by hand on
+// What the seed (supabase/seed.sql, LBC-37 demo dataset) gives each role on /members. Written out by hand on
 // purpose, so the test does not reuse the app's own data. Every name and number is invented.
 export const MEMBERS_PATH = "/members";
 export const MEMBERS_HEADING = "Members";
-/** Adults plus the children's ministry child, not archived: 35 generated people and 6 fixture people. */
-export const SECRETARY_MEMBER_COUNT = 41;
-/** Kwame and Ama Mensah plus every third generated adult; never the child Kofi or the archived Akosua. */
-export const AREA_LEADER_MEMBER_COUNT = 14;
-/** The Choir: Esi Owusu, Kojo Boateng and every third generated adult. */
-export const CHOIR_MEMBER_COUNT = 14;
+/** Adults plus Children's Ministry minors, not archived. */
+export const SECRETARY_MEMBER_COUNT = 281;
+/** Adults of North Demo Area, never minors or archived records. */
+export const AREA_LEADER_MEMBER_COUNT = 55;
+/** Active Choir members visible to the Choir department head. */
+export const CHOIR_MEMBER_COUNT = 41;
 /** Rows on a page when the URL names no size. */
 export const PAGE_SIZE = 10;
-/** The largest size offered, which fits every role's whole seeded list on one page. */
+/** The largest size offered per page. */
 export const LARGEST_PAGE_SIZE = 30;
 
 export const PHONE_SEARCH = { typed: "024 100 0003", name: "Adwoa Ofori" } as const;
@@ -22,8 +22,8 @@ export const MEMBERSHIP_NUMBER_SEARCH = { typed: "0012", name: "Fiifi Ofori" } a
 export const ARCHIVED_MEMBER_NAME = "Akosua Darko";
 export const CHILD_MEMBER_NAME = "Kofi Mensah";
 export const NORTH_AREA_NAME = "North Demo Area";
-/** Generated visitors 9, 18, 27 and 36 all live in the North Demo Area. */
-export const NORTH_VISITOR_COUNT = 4;
+/** Visitors living in the North Demo Area. */
+export const NORTH_VISITOR_COUNT = 8;
 export const CHOIR_NAME = "Choir";
 
 /** The range line, written out here rather than taken from the app: "Showing 1 to 10 of 41 entries". */
