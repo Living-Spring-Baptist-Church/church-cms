@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { revalidatePublicPages } from "@config/revalidation-client";
 import { hasRole, SUPER_ADMIN_ROLES } from "@core/auth/roles";
 import { requireStaff } from "@core/auth/session";
 import { ROUTES } from "@core/data/routes.data";
@@ -45,5 +46,6 @@ export async function saveChurchSettingsAction(
   }
   // The name, logo and time zone show on every page, so the whole shell refreshes.
   revalidatePath(ROUTES.home, "layout");
+  await revalidatePublicPages([ROUTES.home]);
   return { ok: true, data: undefined };
 }

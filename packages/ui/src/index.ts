@@ -1,6 +1,25 @@
 export { cn } from "#helpers/cn.utils";
 export { dismissToast, showToast, type ToastVariant } from "#helpers/toast-store";
+export {
+  isSafeMarkdownUrl,
+  parseInlineMarkdown,
+  parseMarkdown,
+  type MarkdownBlock,
+  type MarkdownInline,
+} from "#helpers/markdown.utils";
 export { formatMoney } from "#helpers/money.utils";
+export {
+  buildColorSchemeScript,
+  chooseTheme,
+  DARK_COLOR_SCHEME_QUERY,
+  DARK_THEME_CLASS,
+  isDarkThemeApplied,
+  readStoredTheme,
+  subscribeToThemeChanges,
+  THEME_CHOICE_ATTRIBUTE,
+  THEME_NAMES,
+  type ThemeName,
+} from "#helpers/theme.utils";
 
 export { Icon, ICON_NAMES, type IconName, type IconProps } from "#icons/icon";
 export {
@@ -44,6 +63,11 @@ export { ConfirmDialog, type ConfirmDialogProps } from "#components/confirm-dial
 export { EmptyState, type EmptyStateProps } from "#components/empty-state/empty-state";
 export { ErrorState, type ErrorStateProps } from "#components/error-state/error-state";
 export { FormField, type FormFieldProps } from "#components/form-field/form-field";
+export {
+  MarkdownContent,
+  type MarkdownContentProps,
+  type MarkdownHeadingOffset,
+} from "#components/markdown-content/markdown-content";
 export { PageState, type PageStateProps } from "#components/page-state/page-state";
 export {
   Pagination,
@@ -58,3 +82,4 @@ export {
   type SelectOption,
 } from "#components/select-field/select-field";
 export { TextareaField, type TextareaFieldProps } from "#components/textarea-field/textarea-field";
+export { ThemeToggle, type ThemeToggleProps } from "#components/theme-toggle/theme-toggle";

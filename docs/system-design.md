@@ -426,13 +426,14 @@ create table message_outbox (
 **System.**
 
 ```sql
-create table settings (               -- single row: church profile (SET-01, LBC-23)
+create table settings (               -- single row: church profile (SET-01, LBC-23, LBC-34)
   id uuid primary key,               -- uuid because audit.record_change() needs one; unique index on (true) keeps one row
   church_name text not null,
   currency char(3) not null default 'GHS',       -- private.supported_currencies()
   time_zone text not null default 'Africa/Accra', -- read by private.church_time_zone()
   finance_mode finance_mode not null default 'summary',  -- enum: summary | itemised
-  logo_path text                     -- in the public church-logo bucket (1 MiB, png/jpeg/webp)
+  logo_path text,                    -- in the public church-logo bucket (1 MiB, png/jpeg/webp)
+  location text                      -- optional public address or area snippet (at most 200 characters)
 );
 
 create table features (               -- paid modules switched on later
@@ -450,7 +451,7 @@ create table lookup_values (          -- SET-03 editable lists
 );
 ```
 
-The public website reads only `content_items` and `sermons` rows where `status = 'published'` and `publish_at <= now()`, plus `services` for weekly activities.
+The public website reads only `content_items` and `sermons` rows where `status = 'published'` and `publish_at <= now()`, active `service_times` rows (`id`, `name`, `day_of_week`, `starts_at_time`, `type`), and the public columns of `settings` (`id`, `church_name`, `logo_path`, `time_zone`, `location`), plus `services` for weekly activities.
 
 ## Permissions (row-level security)
 

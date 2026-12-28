@@ -1,0 +1,52 @@
+query QuoteOfTheWeek {
+  contentItemsCollection(
+    first: 1
+    filter: { kind: { eq: quote } }
+    orderBy: [{ publishAt: DescNullsLast }, { id: DescNullsLast }]
+  ) {
+    edges {
+      node {
+        id
+        title
+        body
+        publishAt
+      }
+    }
+  }
+}
+
+query PublishedAnnouncements($limit: Int!) {
+  contentItemsCollection(
+    first: $limit
+    filter: { kind: { eq: announcement } }
+    orderBy: [{ publishAt: DescNullsLast }, { id: DescNullsLast }]
+  ) {
+    edges {
+      node {
+        id
+        title
+        body
+        imagePath
+        publishAt
+        expiresAt
+      }
+    }
+  }
+}
+
+query PublicServiceTimes {
+  serviceTimesCollection(
+    first: 20
+    orderBy: [{ dayOfWeek: AscNullsLast }, { startsAtTime: AscNullsLast }, { name: AscNullsLast }]
+  ) {
+    edges {
+      node {
+        id
+        name
+        dayOfWeek
+        startsAtTime
+        type
+      }
+    }
+  }
+}

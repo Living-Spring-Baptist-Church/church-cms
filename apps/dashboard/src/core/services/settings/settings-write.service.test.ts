@@ -16,6 +16,7 @@ const SETTINGS = {
   timeZone: "Africa/Accra",
   financeMode: "summary" as const,
   logoPath: null,
+  location: "Accra",
 };
 
 describe("uploadChurchLogo", () => {

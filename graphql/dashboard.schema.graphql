@@ -1911,7 +1911,7 @@ type Mutation {
     """
     set: AreasUpdateInput!
   ): AreasUpdateResponse!
-  updateChurchSettings(pChurchName: String!, pCurrency: String!, pFinanceMode: String!, pLogoPath: String, pTimeZone: String!): Settings
+  updateChurchSettings(pChurchName: String!, pCurrency: String!, pFinanceMode: String!, pLocation: String, pLogoPath: String, pTimeZone: String!): Settings
 
   """Updates zero or more records in the `ContentItems` collection"""
   updateContentItemsCollection(
@@ -3591,6 +3591,7 @@ type Settings implements Node {
   currency: String!
   financeMode: FinanceMode!
   id: UUID!
+  location: String
   logoPath: String
 
   """Globally Unique Record Identifier"""
@@ -3619,6 +3620,7 @@ input SettingsFilter {
   currency: StringFilter
   financeMode: FinanceModeFilter
   id: UUIDFilter
+  location: StringFilter
   logoPath: StringFilter
   nodeId: IDFilter
 
@@ -3639,6 +3641,7 @@ input SettingsOrderBy {
   currency: OrderByDirection
   financeMode: OrderByDirection
   id: OrderByDirection
+  location: OrderByDirection
   logoPath: OrderByDirection
   timeZone: OrderByDirection
   updatedAt: OrderByDirection

@@ -28,6 +28,13 @@ export const churchSettingsSchema = z.object({
     .trim()
     .nullable()
     .transform((path) => (path === "" ? null : path)),
+  /** Optional public address or location snippet; blank clears it. */
+  location: z
+    .string()
+    .trim()
+    .max(MAX_CHURCH_NAME_LENGTH, { error: validation.locationTooLong })
+    .nullable()
+    .transform((location) => (location === "" ? null : location)),
 });
 
 export type ChurchSettingsInput = z.input<typeof churchSettingsSchema>;

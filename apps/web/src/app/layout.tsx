@@ -1,41 +1,66 @@
-import type { Metadata } from "next";
+import { buildColorSchemeScript } from "@lbc/ui";
+import type { Metadata, Viewport } from "next";
 import { Cinzel, Inter } from "next/font/google";
-import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 import { SITE_COPY } from "@core/copy/site.copy";
+import { ROUTES } from "@core/data/routes.data";
+import { WEB_THEME_STORAGE_KEY } from "@core/data/site.data";
 import { loadChurchProfile } from "@core/services/church-profile/church-profile.service";
-import { SiteHeader } from "@features/site/components/site-header/site-header";
+import { SiteFooter, SiteHeader } from "@features/site/components";
+import { resolveSiteBaseUrl } from "@helpers/site.utils";
 
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const cinzel = Cinzel({ subsets: ["latin"], variable: "--font-cinzel", display: "swap" });
+const COLOR_SCHEME_SCRIPT = buildColorSchemeScript(WEB_THEME_STORAGE_KEY);
 
-export const metadata: Metadata = {
-  title: SITE_COPY.title,
-  description: SITE_COPY.description,
-  openGraph: {
-    title: SITE_COPY.title,
-    description: SITE_COPY.description,
-    siteName: SITE_COPY.title,
-    type: "website",
-  },
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await loadChurchProfile();
+  return {
+    metadataBase: resolveSiteBaseUrl(process.env),
+    title: { default: profile.churchName, template: `%s | ${profile.churchName}` },
+    description: SITE_COPY.description,
+    openGraph: {
+      title: profile.churchName,
+      description: SITE_COPY.description,
+      siteName: profile.churchName,
+      type: "website",
+      url: ROUTES.home,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: profile.churchName,
+      description: SITE_COPY.description,
+    },
+  };
+}
 
 type RootLayoutProps = {
   children: ReactNode;
 };
 
 export default async function RootLayout({ children }: RootLayoutProps) {
-  // Read per request, so a new name or logo shows as soon as the super admin saves it.
-  await connection();
   const profile = await loadChurchProfile();
   return (
-    <html lang="en" className={`${inter.variable} ${cinzel.variable}`}>
+    // The color scheme script adds the dark class before hydration, so React must not flag it.
+    <html lang="en" className={`${inter.variable} ${cinzel.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_SCRIPT }} />
+      </head>
       <body>
-        <SiteHeader profile={profile} />
-        {children}
+        <div className="flex min-h-screen flex-col">
+          <SiteHeader profile={profile} />
+          <div className="flex-1">{children}</div>
+          <SiteFooter profile={profile} />
+        </div>
       </body>
     </html>
   );

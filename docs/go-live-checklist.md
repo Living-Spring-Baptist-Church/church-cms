@@ -34,7 +34,7 @@ Everything here must be true **before any real member, child or financial data i
 - [ ] **HSTS preload decision recorded.** The apps send `max-age=63072000; includeSubDomains` without `preload` (README, "Security headers"). Preload only once every subdomain of the domain serves HTTPS.
 - [ ] Environment variables are set per environment. Production points at the production Supabase project; Preview does not (demo project or none).
 - [ ] CSP follow-up reviewed: nonce based `script-src` and `connect-src` (README, "Security headers").
-- [ ] Terms and Privacy pages exist and are linked from the public site footer.
+- [x] Terms and Privacy pages exist and are linked from the public site footer.
 
 ## Security
 
@@ -73,4 +73,4 @@ Everything here must be true **before any real member, child or financial data i
 - [ ] Secretary access to children's records is settled (LBC-42, option d: she is treated like a children's ministry head). Confirm with the church: which departments are flagged as children's ministry, that the secretary also sees those children's check-ins and follow-ups, and that she sees a household only when it is empty or holds someone she may see.
 - [ ] Ushers edit attendance within 7 days; later edits only by the secretary or super admin; all in the audit log (LBC-43).
 - [ ] Self-approval is allowed, logged and shown as "self-approved" (LBC-44); decide whether to switch it off for production.
-- [ ] Service times come from the `service_times` table (LBC-45).
+- [x] Service times come from the `service_times` table (LBC-45).

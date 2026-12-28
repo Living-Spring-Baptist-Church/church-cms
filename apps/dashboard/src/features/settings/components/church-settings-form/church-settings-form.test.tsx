@@ -15,6 +15,7 @@ const SETTINGS: ChurchSettings = {
   timeZone: "Africa/Accra",
   financeMode: "summary",
   logoPath: "logo-1.png",
+  location: "Accra",
   updatedAt: "2026-12-16T10:00:00Z",
 };
 const LOGO_URL = "http://127.0.0.1:54321/storage/v1/object/public/church-logo/logo-1.png";
@@ -34,6 +35,8 @@ describe("ChurchSettingsForm", () => {
 
     await user.clear(screen.getByLabelText("Church name"));
     await user.type(screen.getByLabelText("Church name"), "Grace Chapel");
+    await user.clear(screen.getByLabelText("Location"));
+    await user.type(screen.getByLabelText("Location"), "Independence Avenue");
     await chooseSelectOption(user, screen.getByLabelText("Currency"), "USD");
     await chooseSelectOption(user, screen.getByLabelText("Time zone"), "Europe/London");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
@@ -45,6 +48,7 @@ describe("ChurchSettingsForm", () => {
         timeZone: "Europe/London",
         financeMode: "summary",
         logoPath: "logo-1.png",
+        location: "Independence Avenue",
       },
       logoFile: null,
     });

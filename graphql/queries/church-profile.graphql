@@ -5,6 +5,8 @@ query ChurchProfile {
         id
         churchName
         logoPath
+        timeZone
+        location
       }
     }
   }
