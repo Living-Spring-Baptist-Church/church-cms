@@ -4,6 +4,7 @@ mutation UpdateChurchSettings(
   $timeZone: String!
   $financeMode: String!
   $logoPath: String
+  $location: String
 ) {
   updateChurchSettings(
     pChurchName: $churchName
@@ -11,6 +12,7 @@ mutation UpdateChurchSettings(
     pTimeZone: $timeZone
     pFinanceMode: $financeMode
     pLogoPath: $logoPath
+    pLocation: $location
   ) {
     id
     churchName
@@ -18,6 +20,7 @@ mutation UpdateChurchSettings(
     timeZone
     financeMode
     logoPath
+    location
     updatedAt
   }
 }

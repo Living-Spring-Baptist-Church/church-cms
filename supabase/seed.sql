@@ -636,13 +636,14 @@ values
   ('c2000000-0000-4000-8000-000000000019', 'In Review: A Generous Heart', 'Demo Pastor', '2026-10-11', 'Living as a Family', '2 Corinthians 9:6-8', 'Demo notes waiting for pastor review before publishing.', null, null, 'in_review', null, '10000000-0000-4000-8000-000000000007', null),
   ('c2000000-0000-4000-8000-000000000020', 'Scheduled: Hope for the New Year', 'Demo Pastor', '2026-12-27', 'Faith Series', 'Lamentations 3:22-24', 'Demo notes scheduled for future release.', 'https://www.youtube.com/watch?v=demo0000009', null, 'published', '2099-01-01 00:00:00+00', '10000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000002');
 
--- Church profile (LBC-23): the migration creates the single row; the demo sets fixed values. No logo is uploaded.
+-- Church profile (LBC-23, LBC-34): the migration creates the single row; the demo sets fixed values. No logo is uploaded.
 update public.settings
 set church_name = 'Living Spring Baptist Church (Demo)',
   currency = 'GHS',
   time_zone = 'Africa/Accra',
   finance_mode = 'summary',
-  logo_path = null;
+  logo_path = null,
+  location = 'Main Sanctuary, Independence Avenue, Accra (Demo)';
 
 -- Service times fixture (LBC-45): fake weekly pattern for recurring service generation.
 insert into public.service_times (id, name, day_of_week, starts_at_time, type, is_active)

@@ -5,7 +5,7 @@
 
 begin;
 
-select plan(70);
+select plan(76);
 
 -- 1. Demo seed rows exist before the test clears fixture tables.
 
@@ -192,9 +192,27 @@ select is(pg_temp.as_actor('pastor', 'select count(*) from public.service_times'
   'should hide service_times from a pastor at aal1');
 select is(pg_temp.as_actor('secretary', 'select count(*) from public.service_times', 'aal1'), '1',
   'should let a secretary read service_times at aal1');
-select is(pg_temp.as_actor('anon', 'select count(*) from public.service_times'),
+
+insert into public.service_times (id, name, day_of_week, starts_at_time, type, is_active)
+values ('5d000000-0000-4000-8000-000000000209', 'Hidden Inactive Service', 5, '19:00', 'midweek', false);
+
+select is(
+  pg_temp.as_actor('anon', $$select format('%s|%s|%s|%s|%s', id, name, day_of_week, to_char(starts_at_time, 'HH24:MI'), type) from public.service_times$$),
+  '5d000000-0000-4000-8000-000000000201|Fixture Sunday|7|08:00|sunday',
+  'should let anon read public columns of active service times');
+select is(pg_temp.as_actor('anon', 'select count(*) from public.service_times'), '1',
+  'should hide inactive service times from anon');
+select is(pg_temp.as_actor('anon', 'select is_active::text from public.service_times'),
   '42501 permission denied for table service_times',
-  'should deny anon select on service_times');
+  'should deny anon select on is_active');
+select is(pg_temp.as_actor('anon', 'select created_at::text from public.service_times'),
+  '42501 permission denied for table service_times',
+  'should deny anon select on created_at');
+select is(pg_temp.as_actor('anon', 'select updated_at::text from public.service_times'),
+  '42501 permission denied for table service_times',
+  'should deny anon select on updated_at');
+
+delete from public.service_times where id = '5d000000-0000-4000-8000-000000000209';
 
 -- INSERT matrix
 select is(
@@ -466,9 +484,23 @@ select is(
   '1',
   'should let a secretary delete a service time through GraphQL'
 );
+insert into public.service_times (name, day_of_week, starts_at_time, type, is_active)
+values
+  ('Public Sunday', 7, '09:00', 'sunday', true),
+  ('Inactive Hidden', 5, '19:00', 'midweek', false);
+
+select is(
+  pg_temp.as_actor('anon', $$select graphql.resolve('{ serviceTimesCollection { edges { node { id name dayOfWeek startsAtTime type } } } }') #>> '{data,serviceTimesCollection,edges,0,node,name}'$$),
+  'Public Sunday',
+  'should expose only active service times public columns to anon through GraphQL'
+);
 select ok(
-  pg_temp.as_actor('anon', $$select graphql.resolve('{ serviceTimesCollection { edges { node { name } } } }')::text$$) like '%"errors"%',
-  'should not expose serviceTimesCollection to anon through GraphQL'
+  pg_temp.as_actor('anon', $$select graphql.resolve('{ serviceTimesCollection { edges { node { isActive } } } }')::text$$) like '%"errors"%',
+  'should not expose isActive to anon through GraphQL'
+);
+select ok(
+  pg_temp.as_actor('anon', $$select graphql.resolve('{ serviceTimesCollection { edges { node { createdAt } } } }')::text$$) like '%"errors"%',
+  'should not expose createdAt to anon through GraphQL'
 );
 select ok(
   pg_temp.as_actor('anon', $$select graphql.resolve('mutation { generateRecurringServicesFromSettings(pWeeks: 1) }')::text$$) like '%"errors"%',

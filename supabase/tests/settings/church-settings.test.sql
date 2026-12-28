@@ -5,7 +5,7 @@
 
 begin;
 
-select plan(59);
+select plan(65);
 
 create temp table actors (label text primary key, staff_id uuid, is_active boolean not null default true);
 create temp table actor_roles (label text not null, role public.app_role not null);
@@ -126,15 +126,19 @@ select is(pg_temp.as_actor('anon', 'select church_name from public.settings'), '
   'should let anon read the church name');
 select is(pg_temp.as_actor('anon', 'select coalesce(logo_path, ''none'') from public.settings'), 'none',
   'should let anon read the logo path');
+select is(pg_temp.as_actor('anon', 'select time_zone from public.settings'), 'Africa/Accra',
+  'should let anon read the time zone');
+select is(pg_temp.as_actor('anon', 'select location from public.settings'), 'Main Sanctuary, Independence Avenue, Accra (Demo)',
+  'should let anon read the location');
 select is(pg_temp.as_actor('anon', 'select count(id) from public.settings'), '1', 'should let anon read the row id');
 select is(pg_temp.as_actor('anon', 'select currency from public.settings'), '42501 permission denied for table settings',
   'should refuse anon the currency');
-select is(pg_temp.as_actor('anon', 'select time_zone from public.settings'), '42501 permission denied for table settings',
-  'should refuse anon the time zone');
 select is(pg_temp.as_actor('anon', 'select finance_mode::text from public.settings'), '42501 permission denied for table settings',
   'should refuse anon the finance mode');
+select is(pg_temp.as_actor('anon', 'select created_at::text from public.settings'), '42501 permission denied for table settings',
+  'should refuse anon created_at');
 select is(pg_temp.as_actor('anon', 'select updated_at::text from public.settings'), '42501 permission denied for table settings',
-  'should refuse anon the timestamps');
+  'should refuse anon updated_at');
 
 -- No direct writes for anybody
 
@@ -175,9 +179,21 @@ select is(
     from public.update_church_settings('Living Spring Test', 'USD', 'Europe/London', 'itemised', '  ')$$),
   'itemised USD none', 'should change currency, time zone and finance mode, and clear the logo for an empty path');
 select is(
+  pg_temp.as_actor('super_admin', $$select coalesce(location, 'none')
+    from public.update_church_settings('Living Spring Test', 'USD', 'Europe/London', 'itemised', '  ', '  Independence Avenue, Accra  ')$$),
+  'Independence Avenue, Accra', 'should store the trimmed location');
+select is(
+  pg_temp.as_actor('super_admin', $$select coalesce(location, 'none')
+    from public.update_church_settings('Living Spring Test', 'USD', 'Europe/London', 'itemised', null, '   ')$$),
+  'none', 'should clear the location when blank');
+select is(
+  pg_temp.as_actor('super_admin', format($$select coalesce(location, 'none')
+    from public.update_church_settings('Living Spring Test', 'USD', 'Europe/London', 'itemised', null, %L)$$, repeat('l', 201))),
+  'P0001 VALIDATION_FAILED', 'should reject a location longer than the maximum length');
+select is(
   (select count(*) from audit.log
    where table_name = 'settings' and action = 'UPDATE' and actor_id = '5c000000-0000-4000-8000-000000000001'),
-  2::bigint, 'should audit each profile change with the super admin as actor');
+  4::bigint, 'should audit each profile change with the super admin as actor');
 select ok(
   exists (select 1 from audit.log
     where table_name = 'settings' and action = 'UPDATE'
@@ -239,16 +255,19 @@ select volatility_is('private', 'church_time_zone', array[]::text[], 'stable', '
 -- GraphQL: the public site reads the name and logo, the dashboard changes the profile
 
 select is(
-  pg_temp.as_actor('anon', $$select graphql.resolve('{ settingsCollection { edges { node { churchName logoPath } } } }') #>> '{data,settingsCollection,edges,0,node,churchName}'$$),
+  pg_temp.as_actor('anon', $$select graphql.resolve('{ settingsCollection { edges { node { churchName logoPath timeZone location } } } }') #>> '{data,settingsCollection,edges,0,node,churchName}'$$),
   repeat('n', 200), 'should give anon the church name through GraphQL');
+select is(
+  pg_temp.as_actor('anon', $$select graphql.resolve('{ settingsCollection { edges { node { timeZone location } } } }') #>> '{data,settingsCollection,edges,0,node,timeZone}'$$),
+  'America/New_York', 'should give anon the time zone and location through GraphQL');
 select ok(
   pg_temp.as_actor('anon', $$select graphql.resolve('{ settingsCollection { edges { node { currency } } } }')::text$$) like '%"errors"%',
   'should not expose the currency to anon through GraphQL');
 select ok(
-  pg_temp.as_actor('anon', $$select graphql.resolve('mutation { updateChurchSettings(pChurchName: "X", pCurrency: "GHS", pTimeZone: "Africa/Accra", pFinanceMode: "summary", pLogoPath: null) { churchName } }')::text$$) like '%"errors"%',
+  pg_temp.as_actor('anon', $$select graphql.resolve('mutation { updateChurchSettings(pChurchName: "X", pCurrency: "GHS", pTimeZone: "Africa/Accra", pFinanceMode: "summary", pLogoPath: null, pLocation: null) { churchName } }')::text$$) like '%"errors"%',
   'should not expose the update mutation to anon through GraphQL');
 select is(
-  pg_temp.as_actor('super_admin', $$select graphql.resolve('mutation { updateChurchSettings(pChurchName: "GraphQL Church", pCurrency: "GHS", pTimeZone: "Africa/Accra", pFinanceMode: "summary", pLogoPath: "logo.webp") { churchName timeZone logoPath } }') #>> '{data,updateChurchSettings,logoPath}'$$),
+  pg_temp.as_actor('super_admin', $$select graphql.resolve('mutation { updateChurchSettings(pChurchName: "GraphQL Church", pCurrency: "GHS", pTimeZone: "Africa/Accra", pFinanceMode: "summary", pLogoPath: "logo.webp", pLocation: "Accra Central") { churchName timeZone logoPath location } }') #>> '{data,updateChurchSettings,logoPath}'$$),
   'logo.webp', 'should let a super admin change the profile through GraphQL');
 select is(
   pg_temp.as_actor('treasurer', $$select graphql.resolve('{ settingsCollection { edges { node { churchName currency timeZone financeMode logoPath } } } }') #>> '{data,settingsCollection,edges,0,node,currency}'$$),

@@ -24,6 +24,10 @@ describe("Icon", () => {
     expect(ICON_NAMES).toEqual(expect.arrayContaining(["minus", "plus"]));
   });
 
+  it("should offer the public site clock, map pin and quote icons", () => {
+    expect(ICON_NAMES).toEqual(expect.arrayContaining(["clock", "map-pin", "quote"]));
+  });
+
   it("should merge a custom class name", () => {
     const { container } = render(<Icon name="check" className="size-6 text-success" />);
 

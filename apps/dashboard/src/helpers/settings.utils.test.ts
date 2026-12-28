@@ -13,6 +13,7 @@ const NODE = {
   timeZone: "Africa/Accra",
   financeMode: "summary" as const,
   logoPath: null,
+  location: "Accra",
   updatedAt: "2026-12-16T10:00:00Z",
 };
 

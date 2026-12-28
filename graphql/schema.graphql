@@ -490,6 +490,38 @@ type Query {
     orderBy: [SermonsOrderBy!]
   ): SermonsConnection!
 
+  """Retrieve a record of type `ServiceTimes` by its primary key"""
+  serviceTimesByPk(
+    """The record's `id` value"""
+    id: UUID!
+  ): ServiceTimes
+
+  """A pagable collection of type `ServiceTimes`"""
+  serviceTimesCollection(
+    """Query values in the collection after the provided cursor"""
+    after: Cursor
+
+    """Query values in the collection before the provided cursor"""
+    before: Cursor
+
+    """Filters to apply to the results set when querying from the collection"""
+    filter: ServiceTimesFilter
+
+    """Query the first `n` records in the collection"""
+    first: Int
+
+    """Query the last `n` records in the collection"""
+    last: Int
+
+    """
+    Skip n values from the after cursor. Alternative to cursor pagination. Backward pagination not supported.
+    """
+    offset: Int
+
+    """Sort order to apply to the collection"""
+    orderBy: [ServiceTimesOrderBy!]
+  ): ServiceTimesConnection!
+
   """Retrieve a record of type `Settings` by its primary key"""
   settingsByPk(
     """The record's `id` value"""
@@ -588,6 +620,56 @@ input SermonsOrderBy {
   videoUrl: OrderByDirection
 }
 
+type ServiceTimes implements Node {
+  dayOfWeek: Int!
+  id: UUID!
+  name: String!
+
+  """Globally Unique Record Identifier"""
+  nodeId: ID!
+  startsAtTime: Time!
+  type: ServiceType!
+}
+
+type ServiceTimesConnection {
+  edges: [ServiceTimesEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ServiceTimesEdge {
+  cursor: String!
+  node: ServiceTimes!
+}
+
+input ServiceTimesFilter {
+  """
+  Returns true only if all its inner filters are true, otherwise returns false
+  """
+  and: [ServiceTimesFilter!]
+  dayOfWeek: IntFilter
+  id: UUIDFilter
+  name: StringFilter
+  nodeId: IDFilter
+
+  """Negates a filter"""
+  not: ServiceTimesFilter
+
+  """
+  Returns true if at least one of its inner filters is true, otherwise returns false
+  """
+  or: [ServiceTimesFilter!]
+  startsAtTime: TimeFilter
+  type: ServiceTypeFilter
+}
+
+input ServiceTimesOrderBy {
+  dayOfWeek: OrderByDirection
+  id: OrderByDirection
+  name: OrderByDirection
+  startsAtTime: OrderByDirection
+  type: OrderByDirection
+}
+
 enum ServiceType {
   midweek
   program
@@ -608,10 +690,12 @@ input ServiceTypeFilter {
 type Settings implements Node {
   churchName: String!
   id: UUID!
+  location: String
   logoPath: String
 
   """Globally Unique Record Identifier"""
   nodeId: ID!
+  timeZone: String!
 }
 
 type SettingsConnection {
@@ -631,6 +715,7 @@ input SettingsFilter {
   and: [SettingsFilter!]
   churchName: StringFilter
   id: UUIDFilter
+  location: StringFilter
   logoPath: StringFilter
   nodeId: IDFilter
 
@@ -641,12 +726,15 @@ input SettingsFilter {
   Returns true if at least one of its inner filters is true, otherwise returns false
   """
   or: [SettingsFilter!]
+  timeZone: StringFilter
 }
 
 input SettingsOrderBy {
   churchName: OrderByDirection
   id: OrderByDirection
+  location: OrderByDirection
   logoPath: OrderByDirection
+  timeZone: OrderByDirection
 }
 
 """

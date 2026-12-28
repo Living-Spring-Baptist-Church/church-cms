@@ -9,12 +9,16 @@ const mocks = vi.hoisted(() => ({
   uploadChurchLogo: vi.fn(),
   requireStaff: vi.fn(),
   revalidatePath: vi.fn(),
+  revalidatePublicPages: vi.fn(),
   warn: vi.fn(),
 }));
 
 vi.mock("@core/services/settings/settings-write.service", () => ({
   updateChurchSettings: mocks.updateChurchSettings,
   uploadChurchLogo: mocks.uploadChurchLogo,
+}));
+vi.mock("@config/revalidation-client", () => ({
+  revalidatePublicPages: mocks.revalidatePublicPages,
 }));
 vi.mock("@core/auth/session", () => ({ requireStaff: mocks.requireStaff }));
 vi.mock("@core/auth/request-context", () => ({
@@ -31,6 +35,7 @@ const SETTINGS = {
   timeZone: "Africa/Accra",
   financeMode: "summary" as const,
   logoPath: "logo-old.png",
+  location: " Independence Avenue ",
 };
 const LOGO = new File(["png"], "logo.png", { type: "image/png" });
 
@@ -56,8 +61,10 @@ describe("saveChurchSettingsAction", () => {
     expect(mocks.updateChurchSettings).toHaveBeenCalledWith(CLIENT, {
       ...SETTINGS,
       churchName: "Grace Chapel",
+      location: "Independence Avenue",
     });
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
+    expect(mocks.revalidatePublicPages).toHaveBeenCalledWith(["/"]);
   });
 
   it("should upload a new logo and save its path", async () => {

@@ -21,6 +21,7 @@ const NODE = {
   timeZone: "Europe/London",
   financeMode: "summary",
   logoPath: "logo-1.png",
+  location: "Accra",
   updatedAt: "2026-12-16T10:00:00Z",
 };
 

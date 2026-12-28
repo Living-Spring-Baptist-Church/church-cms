@@ -7,6 +7,7 @@ export type ChurchSettings = {
   readonly timeZone: string;
   readonly financeMode: FinanceMode;
   readonly logoPath: string | null;
+  readonly location: string | null;
   /** Changes on every save, so the form can start again from the saved values. */
   readonly updatedAt: string;
 };

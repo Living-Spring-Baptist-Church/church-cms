@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, type Control } from "react-hook-form";
 
 import { Alert, Button, FormField, showToast } from "@lbc/ui";
 
@@ -28,6 +28,37 @@ type ChurchSettingsFormProps = {
 };
 
 const copy = SETTINGS_COPY.church;
+
+type ChurchProfileSelectFieldsProps = {
+  control: Control<ChurchSettingsInput, unknown, ChurchSettingsValues>;
+  timeZone: string;
+};
+
+function ChurchProfileSelectFields({ control, timeZone }: ChurchProfileSelectFieldsProps) {
+  return (
+    <>
+      <FormSelectField
+        control={control}
+        name="currency"
+        label={copy.currencyLabel}
+        options={CURRENCY_OPTIONS}
+      />
+      <FormSelectField
+        control={control}
+        name="timeZone"
+        label={copy.timeZoneLabel}
+        hint={copy.timeZoneHint}
+        options={toTimeZoneOptions(timeZone)}
+      />
+      <FormSelectField
+        control={control}
+        name="financeMode"
+        label={copy.financeModeLabel}
+        options={FINANCE_MODE_OPTIONS}
+      />
+    </>
+  );
+}
 
 /** SET-01: the church profile form. The server action and the database check every rule again. */
 export function ChurchSettingsForm({ settings, logoUrl, saveSettings }: ChurchSettingsFormProps) {
@@ -75,6 +106,12 @@ export function ChurchSettingsForm({ settings, logoUrl, saveSettings }: ChurchSe
         error={errors.churchName?.message}
         {...register("churchName")}
       />
+      <FormField
+        label={copy.locationLabel}
+        hint={copy.locationHint}
+        error={errors.location?.message}
+        {...register("location")}
+      />
       <ChurchLogoField
         savedLogoUrl={hasSavedLogo ? logoUrl : null}
         onFileChange={setLogoFile}
@@ -82,25 +119,7 @@ export function ChurchSettingsForm({ settings, logoUrl, saveSettings }: ChurchSe
           setValue("logoPath", null);
         }}
       />
-      <FormSelectField
-        control={control}
-        name="currency"
-        label={copy.currencyLabel}
-        options={CURRENCY_OPTIONS}
-      />
-      <FormSelectField
-        control={control}
-        name="timeZone"
-        label={copy.timeZoneLabel}
-        hint={copy.timeZoneHint}
-        options={toTimeZoneOptions(settings.timeZone)}
-      />
-      <FormSelectField
-        control={control}
-        name="financeMode"
-        label={copy.financeModeLabel}
-        options={FINANCE_MODE_OPTIONS}
-      />
+      <ChurchProfileSelectFields control={control} timeZone={settings.timeZone} />
       <div aria-live="polite">
         {errorMessage === null ? null : <Alert variant="destructive">{errorMessage}</Alert>}
       </div>

@@ -6,6 +6,7 @@
   "exports": {
     "./theme.css": "./theme.css",
     "./security-headers": "./src/security-headers.ts",
+    "./vitest-app-config": "./src/vitest-app-config.ts",
     "./eslint/base": "./eslint/base.mjs",
     "./eslint/react": "./eslint/react.mjs",
     "./eslint/next": "./eslint/next.mjs",

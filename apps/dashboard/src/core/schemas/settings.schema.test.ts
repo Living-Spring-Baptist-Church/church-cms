@@ -8,6 +8,7 @@ const VALID = {
   timeZone: "Africa/Accra",
   financeMode: "summary",
   logoPath: "",
+  location: "  Independence Avenue, Accra  ",
 };
 
 function firstMessage(input: unknown): string | undefined {
@@ -16,11 +17,21 @@ function firstMessage(input: unknown): string | undefined {
 }
 
 describe("churchSettingsSchema", () => {
-  it("should trim the name and turn an empty logo path into null", () => {
+  it("should trim the name and location and turn empty optional fields into null", () => {
     expect(churchSettingsSchema.parse(VALID)).toMatchObject({
       churchName: "Living Spring Baptist Church",
       logoPath: null,
+      location: "Independence Avenue, Accra",
     });
+    expect(churchSettingsSchema.parse({ ...VALID, location: "   " })).toMatchObject({
+      location: null,
+    });
+  });
+
+  it("should reject a location longer than 200 characters", () => {
+    expect(firstMessage({ ...VALID, location: "l".repeat(201) })).toBe(
+      "Use 200 characters or fewer.",
+    );
   });
 
   it("should require a name of at most 200 characters", () => {

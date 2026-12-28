@@ -10,28 +10,42 @@ function clientReturning(result: unknown) {
   return { query: () => ({ toPromise: () => Promise.resolve(result) }) } as never;
 }
 
-function profileNode(logoPath: string | null) {
+function profileNode(logoPath: string | null, location: string | null = "Independence Avenue") {
   return {
     data: {
-      settingsCollection: { edges: [{ node: { id: "1", churchName: "Grace Chapel", logoPath } }] },
+      settingsCollection: {
+        edges: [
+          {
+            node: {
+              id: "1",
+              churchName: "Grace Chapel",
+              logoPath,
+              timeZone: "Europe/London",
+              location,
+            },
+          },
+        ],
+      },
     },
   };
 }
 
 describe("fetchChurchProfile", () => {
-  it("should return the name and the public logo URL", async () => {
+  it("should return the name, logo URL, time zone and location", async () => {
     await expect(
       fetchChurchProfile(clientReturning(profileNode("logo-1.png")), SUPABASE_URL),
     ).resolves.toEqual({
       churchName: "Grace Chapel",
       logoUrl: `${SUPABASE_URL}/storage/v1/object/public/church-logo/logo-1.png`,
+      timeZone: "Europe/London",
+      location: "Independence Avenue",
     });
   });
 
-  it("should return no logo when none is set", async () => {
+  it("should return null for logo and location when unset", async () => {
     await expect(
-      fetchChurchProfile(clientReturning(profileNode(null)), SUPABASE_URL),
-    ).resolves.toMatchObject({ logoUrl: null });
+      fetchChurchProfile(clientReturning(profileNode(null, null)), SUPABASE_URL),
+    ).resolves.toMatchObject({ logoUrl: null, location: null });
   });
 
   it("should fall back to the default when the read fails or the row is missing", async () => {

@@ -15,6 +15,7 @@ type ChurchSettingsNode = {
   readonly timeZone: string;
   readonly financeMode: FinanceMode;
   readonly logoPath: string | null;
+  readonly location: string | null;
   readonly updatedAt: string;
 };
 
@@ -36,6 +37,7 @@ export function toChurchSettings(node: ChurchSettingsNode): ChurchSettings {
     timeZone: node.timeZone,
     financeMode: node.financeMode,
     logoPath: node.logoPath,
+    location: node.location,
     updatedAt: node.updatedAt,
   };
 }

@@ -8,7 +8,7 @@ export const SETTINGS_COPY = {
     pageTitle: "Church profile",
     heading: "Church profile",
     description:
-      "The church name, logo, currency, time zone and how offerings are recorded. Changes apply across the dashboard and the public website.",
+      "The church name, location, logo, currency, time zone and how offerings are recorded. Changes apply across the dashboard and the public website.",
     error: {
       title: "The church profile could not load",
       retry: "Try again",
@@ -16,6 +16,8 @@ export const SETTINGS_COPY = {
     empty:
       "The church profile has not been set up yet. Ask your developer to run the database setup.",
     nameLabel: "Church name",
+    locationLabel: "Location",
+    locationHint: "Optional address or area shown on the public home page.",
     currencyLabel: "Currency",
     timeZoneLabel: "Time zone",
     timeZoneHint: "Every date and time in the dashboard is shown in this time zone.",
@@ -30,6 +32,7 @@ export const SETTINGS_COPY = {
     validation: {
       nameRequired: "Enter the church name.",
       nameTooLong: "Use 200 characters or fewer.",
+      locationTooLong: "Use 200 characters or fewer.",
       currencyRequired: "Choose a currency.",
       timeZoneInvalid: "Choose a time zone.",
       financeModeRequired: "Choose how offerings are recorded.",
